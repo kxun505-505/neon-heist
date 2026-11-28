@@ -1085,24 +1085,11 @@
    * 黄昏：光晕强，往背景上投一层本色的光。白天：霓虹在阳光下光晕弱，改成彩色玻璃的质感，地上有一道彩色的透光阴影。
    */
   /*
-   * G v2「犯罪漫画」：不再是圆润的糖果管，而是被用旧的喷漆钢管。
-   * 硬投影 → 右下加粗的墨线 → 深暗面（近黑的紫）→ 中间调 → 窄的亮面 → 断续的刮痕式高光 → 暗面上两层交叉排线（不再是网点）→ 积灰 →
-   * 掉漆的碎片（露出灰钢）、划痕、少量深红色的干涸飞溅 → 缺口两端是锯断的斜口（露出钢的断面），金条两端是切角的平口。
-   * 磨损的位置按环的编号定死，跟着环一起转，不闪。
+   * G v3「犯罪漫画」：细一点的钢管（只在画面上画细，碰撞仍按 TUBE），干净的硬边明暗，不画脏。
+   * 硬投影 → 右下加粗的墨线 → 近黑的暗面 → 本色 → 窄亮面 → 右下一条实心墨块阴影 → 断续的奶白高光 →
+   * 几道划痕、少数掉漆小缺口、部分环上一道刀痕 → 缺口两端是锯断的斜口（露出钢的断面），金条两端是切角的平口。
+   * 痕迹的位置按环的编号定死，跟着环一起转，不闪。
    */
-  const hatchPat = {};
-  function hatch(cross) {
-    const k = cross ? 'x' : 'h';
-    if (!hatchPat[k]) {
-      const d = document.createElement('canvas'); d.width = d.height = 4; const x = d.getContext('2d');
-      x.strokeStyle = 'rgba(12,5,24,0.58)'; x.lineWidth = 0.9;
-      const ln = (a, b, c, e) => { x.beginPath(); x.moveTo(a, b); x.lineTo(c, e); x.stroke(); };
-      ln(0, 4, 4, 0); ln(-1, 1, 1, -1); ln(3, 5, 5, 3);
-      if (cross) { ln(0, 0, 4, 4); ln(-1, 3, 1, 5); ln(3, -1, 5, 1); }
-      hatchPat[k] = ctx.createPattern(d, 'repeat');
-    }
-    return hatchPat[k];
-  }
   let gSeed = 1;
   const wearCache = {};
   function wearOf(seed) {
@@ -1167,50 +1154,35 @@
     ctx.save(); ctx.translate(1, 1.7); path(); ctx.lineWidth = 3; ctx.fill('evenodd'); ctx.stroke(); ctx.restore();
     ctx.save();
     path(); ctx.clip('evenodd');
-    ctx.strokeStyle = mixHex(color, '#0f0820', 0.66); ctx.lineWidth = w + 2; center(0, 0); ctx.stroke();
-    ctx.strokeStyle = mixHex(color, '#2a1440', 0.2); ctx.lineWidth = w * 0.8; center(...o(0.12)); ctx.stroke();
-    ctx.strokeStyle = mixHex(color, '#fff1d6', 0.04); ctx.lineWidth = w * 0.44; center(...o(0.27)); ctx.stroke();
-    // 暗面的交叉排线
-    ctx.strokeStyle = hatch(false); ctx.lineWidth = w * 0.38; center(...o(-0.33)); ctx.stroke();
-    ctx.strokeStyle = hatch(true); ctx.lineWidth = w * 0.2; center(...o(-0.4)); ctx.stroke();
-    // 积灰：暗面边缘一段一段的脏
+    // 干净的三阶硬边：近黑的深色暗面 → 本色 → 窄亮面；右下一条实心的墨块阴影（不画排线、不画积灰）
+    ctx.strokeStyle = mixHex(color, '#0f0820', 0.58); ctx.lineWidth = w + 2; center(0, 0); ctx.stroke();
+    ctx.strokeStyle = color; ctx.lineWidth = w * 0.74; center(...o(0.14)); ctx.stroke();
+    ctx.strokeStyle = celLight(color); ctx.lineWidth = w * 0.26; center(...o(0.3)); ctx.stroke();
+    ctx.strokeStyle = 'rgba(15,8,32,0.5)'; ctx.lineWidth = w * 0.16; center(...o(-0.42)); ctx.stroke();
     ctx.lineCap = 'butt';
-    ctx.setLineDash([w * 0.6, w * 0.5, w * 1.7, w * 0.9, w * 0.3, w * 1.3]);
-    ctx.strokeStyle = 'rgba(14,6,26,0.42)'; ctx.lineWidth = w * 0.2; center(...o(-0.36)); ctx.stroke();
-    // 亮面：窄、断续（像金属漆被磨过）
-    ctx.setLineDash([w * 3, w * 0.7, w * 1.2, w * 2.2]);
-    ctx.strokeStyle = celLight(color); ctx.lineWidth = w * 0.12; center(...o(0.4)); ctx.stroke();
-    ctx.setLineDash([w * 0.9, w * 5, w * 0.5, w * 6]);
-    ctx.strokeStyle = CREAM; ctx.lineWidth = Math.max(1, w * 0.07); center(...o(0.43)); ctx.stroke();
+    ctx.setLineDash([w * 4, w * 0.9, w * 1.4, w * 3]);
+    ctx.strokeStyle = CREAM; ctx.lineWidth = Math.max(1, w * 0.1); center(...o(0.34)); ctx.stroke();
     ctx.setLineDash([]);
-    // 磨损
+    // 破坏痕迹：几道干净的划痕、少数几处掉漆的小缺口、部分环上一道刀痕
     if (geo) {
       const W = wearOf(gSeed);
-      for (const c of W.chips) {
-        const f = tubeFrame(geo, spin, w, c.t, c.s), l = c.l * w, hh = c.h * w;
+      for (const c of W.chips.slice(0, 4)) {
+        const f = tubeFrame(geo, spin, w, c.t, c.s * 1.1), l = c.l * w, hh = c.h * w;
         ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.ang);
         ctx.beginPath(); ctx.moveTo(-l * 0.5, -hh * 0.4); ctx.lineTo(-l * 0.1, -hh * 0.55); ctx.lineTo(l * 0.5, -hh * 0.05); ctx.lineTo(l * 0.15, hh * 0.5); ctx.lineTo(-l * 0.35, hh * 0.35); ctx.closePath();
-        ctx.fillStyle = c.rust ? '#9a4f2a' : '#b4afc9'; ctx.fill();
-        ctx.strokeStyle = 'rgba(14,6,26,0.9)'; ctx.lineWidth = 0.6; ctx.stroke();
+        ctx.fillStyle = '#c9c4da'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 0.6; ctx.stroke();
         ctx.restore();
       }
       ctx.lineCap = 'round';
-      for (const sc of W.scratches) {
+      for (const sc of W.scratches.slice(0, 4)) {
         const f = tubeFrame(geo, spin, w, sc.t, sc.s), l = sc.l * w * 0.5, dx = Math.cos(f.ang), dy = Math.sin(f.ang), tx = dx * l, ty = dy * l + sc.tilt * w * 0.25;
-        ctx.strokeStyle = 'rgba(14,6,26,0.5)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(f.x - tx, f.y - ty + 0.7); ctx.lineTo(f.x + tx, f.y + ty + 0.7); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,244,224,0.6)'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(f.x - tx, f.y - ty); ctx.lineTo(f.x + tx, f.y + ty); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,244,224,0.7)'; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.moveTo(f.x - tx, f.y - ty); ctx.lineTo(f.x + tx, f.y + ty); ctx.stroke();
       }
       if (W.gash) {
-        // 刀痕：斜着划过整根管子的一道深口，一侧是亮的断边
         const f = tubeFrame(geo, spin, w, W.gash.t, 0), dx = Math.cos(f.ang), dy = Math.sin(f.ang), nx = -dy, ny = dx, k = W.gash.tilt;
         const x0 = f.x - nx * w * 0.6 - dx * k * w * 0.35, y0 = f.y - ny * w * 0.6 - dy * k * w * 0.35, x1 = f.x + nx * w * 0.6 + dx * k * w * 0.35, y1 = f.y + ny * w * 0.6 + dy * k * w * 0.35;
-        ctx.lineCap = 'butt'; ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,244,224,0.75)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x0 - dx * 1.1, y0 - dy * 1.1); ctx.lineTo(x1 - dx * 1.1, y1 - dy * 1.1); ctx.stroke();
-      }
-      ctx.fillStyle = 'rgba(86,8,22,0.88)';
-      for (const p of W.spots) {
-        const f = tubeFrame(geo, spin, w, p.t + p.d, p.s);
-        ctx.beginPath(); ctx.arc(f.x, f.y, p.rad * w, 0, TAU); ctx.fill();
+        ctx.lineCap = 'butt'; ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,244,224,0.85)'; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x0 - dx * 1.2, y0 - dy * 1.2); ctx.lineTo(x1 - dx * 1.2, y1 - dy * 1.2); ctx.stroke();
       }
     }
     // 断口：露出的钢
@@ -1257,7 +1229,9 @@
   }
 
   // 圆弧管
+  const GTHIN = 0.72; // G v3：圆环只在画面上画细（碰撞和关卡仍按 TUBE）
   function arcTube(cx, cy, r, a0, a1, color, w, glow, full, spinAng) {
+    if (GLOOK) w *= GTHIN;
     const center = (dx, dy) => { ctx.beginPath(); ctx.arc(cx + dx, cy + dy, r, a0, a1); };
     const outline = () => {
       ctx.beginPath();
@@ -1399,9 +1373,9 @@
   // F：霓虹灯管的 7 种颜色，饱和度拉满（全屏饱和度最高的东西）
   const PALN = { '#ff3df2': '#ff2d8f', '#ff4d6d': '#ff2d8f', '#ffad42': '#ff7a1a', '#ffe45c': '#ffd21f', '#b6ff4a': '#8cff2e',
     '#28e7ff': '#00f0d4', '#3dffb0': '#00f0d4', '#4d8bff': '#2f8cff', '#a47bff': '#a050ff' };
-  // G v2：犯罪漫画色。往暗、往脏收：血红、锈橙、警示黄、毒绿、青铜绿、冷蓝、淤青紫（7 色仍然一眼分得开）
-  const PALC = { '#ff3df2': '#d62a4c', '#ff4d6d': '#d62a4c', '#ffad42': '#e0742a', '#ffe45c': '#ebc12a', '#b6ff4a': '#86b82c',
-    '#28e7ff': '#1f9e8f', '#3dffb0': '#1f9e8f', '#4d8bff': '#2f6bd0', '#a47bff': '#8048c0' };
+  // G v3：犯罪漫画色。饱和、干净、偏深：血红、橙、警示黄、毒绿、青绿、冷蓝、深紫（7 色一眼分得开）
+  const PALC = { '#ff3df2': '#d81b40', '#ff4d6d': '#d81b40', '#ffad42': '#ec761f', '#ffe45c': '#f0c218', '#b6ff4a': '#79bd2a',
+    '#28e7ff': '#14a392', '#3dffb0': '#14a392', '#4d8bff': '#2a62d6', '#a47bff': '#7a40c4' };
   const mixHex = (a, b, k) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), m = (s2) => Math.round(((x >> s2) & 255) * (1 - k) + ((y >> s2) & 255) * k); return 'rgb(' + m(16) + ',' + m(8) + ',' + m(0) + ')'; };
   // 漫画的暗面往紫色偏、亮面往奶白偏（不是简单的加黑加白）
   const celDark = (c) => mixHex(c, '#4a1f78', 0.42), celLight = (c) => mixHex(c, '#fff4e0', 0.5);
@@ -1439,7 +1413,7 @@
     if (lf > 0 && R.kind !== 'bar') {
       ctx.save();
       ctx.globalAlpha = 0.35 * lf;
-      ctx.strokeStyle = '#000'; ctx.lineWidth = TUBE + 4; ctx.lineCap = 'round';
+      ctx.strokeStyle = '#000'; ctx.lineWidth = (GLOOK ? TUBE * GTHIN : TUBE) + 4; ctx.lineCap = 'round';
       ringPath(R, cx + 3, cy + 7, ang)(); ctx.stroke();
       ctx.restore();
     }
@@ -1519,7 +1493,7 @@
     ctx.save(); ctx.rotate(-(dir + Math.PI / 2));
     ctx.fillStyle = 'rgba(5,0,15,0.4)'; ctx.beginPath(); ctx.ellipse(2.5, 5, w * 0.62, h * 0.62, dir + Math.PI / 2, 0, TAU); ctx.fill();
     ctx.restore();
-    if (HEIST) { if (REAL && !isBar) ctx.scale(0.85, 0.85); padlock(color, w, h, st, isBar, dir + Math.PI / 2); ctx.restore(); return; } // D：锁扣小 15%（只改画面，碰撞不变）
+    if (HEIST) { if (REAL && !isBar) ctx.scale(GLOOK ? 0.78 : 0.85, GLOOK ? 0.78 : 0.85); padlock(color, w, h, st, isBar, dir + Math.PI / 2); ctx.restore(); return; } // D：锁扣小 15%（只改画面，碰撞不变）
     ctx.fillStyle = 'rgba(10,2,25,0.95)';
     roundRect(-w / 2 - 1.5, -h / 2 - 1.5, w + 3, h + 3, 5); ctx.fill();
     // 套筒本体：与主环同色的烤漆，横向是圆柱明暗（光从上方来）
@@ -1599,7 +1573,6 @@
         ctx.fillStyle = '#d6d1e6'; ctx.beginPath(); ctx.arc(rx, ry, 1.1, 0, TAU); ctx.fill();
         ctx.strokeStyle = INK; ctx.lineWidth = 0.6; ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(150,72,30,0.7)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(w / 2 - 4, -h / 2 + 4.5); ctx.lineTo(w / 2 - 4.6, h / 2 - 6); ctx.stroke();
     } else if (ELOOK) {
       ctx.fillStyle = litGrad(rot, h * 0.62, [[0, lighten(base, 0.55)], [0.28, base], [0.7, darken(base, 0.3)], [1, darken(base, 0.6)]]);
       roundRect(-w / 2, -h / 2, w, h, 4); ctx.fill();
