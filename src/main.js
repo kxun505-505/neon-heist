@@ -15,7 +15,9 @@
   const TEST_TO = +((location.search.match(/[?&]testto=(\d+)/) || [])[1] || document.documentElement.dataset.testTo || 0);
   document.documentElement.classList.toggle('skin-heist', HEIST);
   document.documentElement.classList.toggle('test-solo', !!TEST_LEVEL);
-  const UNLOCK_ALL = !!TEST_LEVEL || /[?&]unlock/.test(location.search);
+  // 11-29 用户要求：测试期默认全解锁（1-100 关 + 全部章节/剧情），不用再手动带 ?unlock。
+  // 发布前把这行改回 /[?&]unlock/ 即可；想复现"新存档只有第 1 关能点"的锁链，访问时带 ?locked。
+  const UNLOCK_ALL = !!TEST_LEVEL || !/[?&]locked/.test(location.search);
   // 劫案皮肤的两种画法：A 'paint' 烤漆管（默认）；B 'cine' 电影感（高清金属 + 夕阳调色 + 胶片颗粒），?look=cine 或测试页上的切换按钮
   // 优先级：URL 的 ?look= > <html data-look>（正式外观写死，手机换了新版本不会被以前存下的画法拉回去）> localStorage（测试页的 A-G 切换）> 默认 paint
   let LOOK = (location.search.match(/[?&]look=([\w-]+)/) || [])[1] || document.documentElement.dataset.look || (() => { try { return localStorage.getItem('neonheist-look'); } catch (e) { return null; } })() || 'paint';

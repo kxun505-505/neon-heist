@@ -39,8 +39,8 @@ async function seed(p, n) {
   }, [PROGRESS_KEY, n]);
 }
 
-async function idle(p) {
-  await p.goto(URL + (URL.includes('?') ? '&' : '?') + 't=' + Date.now(), { waitUntil: 'networkidle' });
+async function idle(p, extra) {
+  await p.goto(URL + (URL.includes('?') ? '&' : '?') + (extra ? extra + '&' : '') + 't=' + Date.now(), { waitUntil: 'networkidle' });
   await p.waitForTimeout(700);
 }
 
@@ -48,11 +48,11 @@ async function idle(p) {
   const b = await webkit.launch();
   console.log('测试地址：' + URL);
 
-  // ---------- A. 全新存档 ----------
-  console.log('\n== A. 全新存档（第一次打开） ==');
+  // ---------- A. 全新存档（带 ?locked 复现正式版的锁链） ----------
+  console.log('\n== A. 全新存档（第一次打开，?locked） ==');
   {
     const { ctx, p } = await newPage(b);
-    await idle(p);
+    await idle(p, 'locked');
     const d = await p.evaluate(() => {
       const q = (s) => document.querySelectorAll(s);
       return {
@@ -119,12 +119,40 @@ async function idle(p) {
     await ctx.close();
   }
 
+  // ---------- A2. 默认全解锁（测试期：不带任何参数就是 1-100 关全开） ----------
+  console.log('\n== A2. 默认全解锁 ==');
+  {
+    const { ctx, p } = await newPage(b);
+    await idle(p);
+    const d = await p.evaluate(async () => {
+      const chips = [...document.querySelectorAll('#chapters .chip')];
+      const out = { chips: chips.map((c) => c.classList.contains('locked')), per: [], play: document.getElementById('playLabel').textContent.trim() };
+      for (let i = 0; i < chips.length; i++) {
+        chips[i].click();
+        await new Promise((r) => setTimeout(r, 260));
+        out.per.push({
+          cards: document.querySelectorAll('#levels .lvcard').length,
+          locked: document.querySelectorAll('#levels .lvcard.locked').length,
+          first: document.querySelector('#levels .lvcard .big')?.textContent.trim(),
+        });
+      }
+      out.albumLocked = document.querySelectorAll('#albumBody .aslot.locked').length;
+      return out;
+    });
+    ok(d.chips.every((l) => !l), '5 章默认全开放', d.chips);
+    ok(d.per.length === 5 && d.per.every((c) => c.cards === 20 && c.locked === 0), '每章 20 关全部可点', d.per);
+    ok(d.per.every((c, i) => c.first === String(i * 20 + 1)), '每章从 1/21/41/61/81 起编号', d.per.map((c) => c.first));
+    ok(/LEVEL 1/.test(d.play), 'PLAY 仍指向第 1 关（没清除进度语义）', d.play);
+    ok(p.errs.length === 0, '无 JS 报错 A2', p.errs);
+    await ctx.close();
+  }
+
   // ---------- B. 通关 1-5 关（这 5 关的奖励是剧情） ----------
   console.log('\n== B. 通关 1-5 关 ==');
   {
     const { ctx, p } = await newPage(b);
     await seed(p, 5);
-    await idle(p);
+    await idle(p, 'locked');
     const d = await p.evaluate(() => ({
       count: document.getElementById('albumCount').textContent.trim(),
       first: [...document.querySelectorAll('#albumStrip .ph')].slice(0, 3).map((c) => ({ cls: c.className, badge: c.querySelector('.badge')?.textContent.trim(), img: !!c.querySelector('img'), bg: /url/.test(c.style.backgroundImage) })),
