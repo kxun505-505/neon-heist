@@ -43,7 +43,9 @@
     MAX_BARS: 3,
     MAX_KNOBS: 3,
     MAX_BRIDGES: 2,
-    BOMB_FROM: 13,
+    // 11-29 用户：炸弹没有特别寓意，全部换回普通凸钉（len 16 / rad 7），不再投放炸弹。
+    // 想让炸弹回来，把这里改回 13 即可（gen.js 的炸弹投放代码还在）。
+    BOMB_FROM: Infinity,
     PATTERN_FROM: 16,
     PALETTE: ['#ff3df2', '#28e7ff', '#ffad42', '#b6ff4a', '#a47bff', '#ff4d6d', '#3dffb0'],
     HUES: {

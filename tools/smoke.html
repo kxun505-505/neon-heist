@@ -17,7 +17,7 @@
     let w = await load('../index.html');
     w.localStorage.clear();
     w.localStorage.setItem('neonloops-progress-v2', JSON.stringify({ 0: 800, 1: 2200, 2: 3200, 3: 6000, 4: 7000 }));
-    w = await load('../index.html?' + Date.now());
+    w = await load('../index.html?locked&' + Date.now()); // 默认全解锁了，这里要看正式版的锁链
     const errs = [];
     w.addEventListener('error', (e) => errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
     await sleep(600);

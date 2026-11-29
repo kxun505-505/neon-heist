@@ -1380,99 +1380,57 @@
     };
   }
 
+  /*
+   * 凸钉。楼上的 k.rad 决定末端尺寸（普通钉 7，炸弹 16）——11-29 用户要求：炸弹不再画成红球，
+   * 统一用普通锁扣的画法，只是尺寸大一号。碰撞在 core.js 里用的就是同一个 rad，
+   * 所以「看着多大就挡多大」，只是形状不再是特殊标记。
+   */
   function drawKnob(R, cx, cy, ang, k, glow) {
     const a = k.at + ang, c = Math.cos(a), s = Math.sin(a);
-    if (k.bomb) { drawBomb(R, cx, cy, ang, k); return; }
-    const r0 = R.r + TUBE / 2 - 2, r1 = R.r + k.len - KNOB * 0.6;
+    const rad = k.rad || KNOB;
+    const r0 = R.r + TUBE / 2 - 2, r1 = Math.max(r0 + 3, R.r + k.len - rad * 0.6);
     lineTube(cx + c * r0, cy + s * r0, cx + c * r1, cy + s * r1, R.color, STEM, glow);
-    if (HEIST) { drawSensor(R, cx + c * (R.r + k.len), cy + s * (R.r + k.len), a, k); return; }
+    if (HEIST) { drawSensor(R, cx + c * (R.r + k.len), cy + s * (R.r + k.len), a, k, rad); return; }
     // 末端方块
     ctx.save();
     ctx.translate(cx + c * (R.r + k.len), cy + s * (R.r + k.len));
     ctx.rotate(a);
+    const h = rad * 0.94; // 方头略小于碰撞圆，圆角吃掉一点，视觉上和判定基本一致
     ctx.fillStyle = 'rgba(12,2,30,0.85)';
-    roundRect(-KNOB - 1.5, -KNOB - 1.5, KNOB * 2 + 3, KNOB * 2 + 3, 4); ctx.fill();
-    const kg = ctx.createLinearGradient(0, -KNOB, 0, KNOB);
+    roundRect(-h - 1.5, -h - 1.5, h * 2 + 3, h * 2 + 3, 4); ctx.fill();
+    const kg = ctx.createLinearGradient(0, -h, 0, h);
     kg.addColorStop(0, darken(R.color, 0.4)); kg.addColorStop(0.3, lighten(R.color, 0.6)); kg.addColorStop(0.55, R.color); kg.addColorStop(1, darken(R.color, 0.45));
     ctx.fillStyle = kg;
-    roundRect(-KNOB, -KNOB, KNOB * 2, KNOB * 2, 3); ctx.fill();
+    roundRect(-h, -h, h * 2, h * 2, Math.max(3, rad * 0.26)); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.fillRect(-KNOB + 2, -KNOB * 0.45, KNOB * 2 - 4, 1.4);
+    ctx.fillRect(-h + 2, -h * 0.45, h * 2 - 4, Math.max(1.4, rad * 0.1));
     ctx.restore();
   }
 
-  /*
-   * 炸弹：半径 16 的大圆块（普通凸钉是 7）。规则上它只是一个更胖的凸钉——挡住别的环转动，
-   * 不判负、不会炸。画成一颗带钢箍的红球，一眼能和普通凸钉区分开。
-   * 尺寸跟着 k.rad 走，碰撞在 core.js 里用同一个数，所以不会出现「看着碰到了却不挡」。
-   */
-  function drawBomb(R, cx, cy, ang, k) {
-    const a = k.at + ang, c = Math.cos(a), s = Math.sin(a), rad = k.rad || KNOB * 2;
-    const x = cx + c * (R.r + k.len), y = cy + s * (R.r + k.len);
-    // 短杆：从管子外缘伸到球心
-    lineTube(cx + c * (R.r + TUBE / 2 - 2), cy + s * (R.r + TUBE / 2 - 2),
-      cx + c * (R.r + k.len - rad * 0.7), cy + s * (R.r + k.len - rad * 0.7), '#4a3550', STEM, false);
-    ctx.save();
-    ctx.translate(x, y);
-    if (GLOOK) {
-      // G 漫画：和圆环、锁扣同一套画法 —— 墨线 + 两阶硬边 + 硬高光，不用柔和渐变
-      ctx.beginPath(); ctx.arc(0, 0, rad + 2.6, 0, TAU); ctx.fillStyle = INK; ctx.fill();
-      ctx.beginPath(); ctx.arc(0, 0, rad, 0, TAU); ctx.fillStyle = '#ef4a2f'; ctx.fill();
-      ctx.save();
-      ctx.beginPath(); ctx.arc(0, 0, rad, 0, TAU); ctx.clip();
-      // 右下暗面（一个偏右下的大圆切出硬边月牙）
-      ctx.fillStyle = 'rgba(96,8,20,0.55)';
-      ctx.beginPath(); ctx.arc(rad * 0.62, rad * 0.62, rad * 0.98, 0, TAU); ctx.fill();
-      // 钢箍：横跨球体的一条奶白带 + 墨线
-      ctx.strokeStyle = INK; ctx.lineWidth = rad * 0.42;
-      ctx.beginPath(); ctx.moveTo(-rad, -rad * 0.22); ctx.lineTo(rad, -rad * 0.22); ctx.stroke();
-      ctx.strokeStyle = CREAM; ctx.lineWidth = rad * 0.26;
-      ctx.beginPath(); ctx.moveTo(-rad, -rad * 0.22); ctx.lineTo(rad, -rad * 0.22); ctx.stroke();
-      ctx.restore();
-      // 硬高光（左上）
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.beginPath(); ctx.ellipse(-rad * 0.38, -rad * 0.46, rad * 0.24, rad * 0.15, -0.6, 0, TAU); ctx.fill();
-      ctx.restore();
-      return;
-    }
-    // 外壳
-    ctx.fillStyle = 'rgba(10,2,12,0.92)';
-    ctx.beginPath(); ctx.arc(0, 0, rad + 1.6, 0, TAU); ctx.fill();
-    // 球体：左上受光
-    const g = ctx.createRadialGradient(-rad * 0.35, -rad * 0.4, rad * 0.15, 0, 0, rad);
-    g.addColorStop(0, '#ffb08a'); g.addColorStop(0.35, '#ff5a3c'); g.addColorStop(0.75, '#c01f2c'); g.addColorStop(1, '#5e0d17');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(0, 0, rad, 0, TAU); ctx.fill();
-    // 钢箍
-    ctx.strokeStyle = 'rgba(220,214,236,0.55)'; ctx.lineWidth = Math.max(1.2, rad * 0.16);
-    ctx.beginPath(); ctx.arc(0, 0, rad * 0.62, -0.9, 0.9); ctx.stroke();
-    // 高光
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.beginPath(); ctx.ellipse(-rad * 0.34, -rad * 0.42, rad * 0.26, rad * 0.17, -0.6, 0, TAU); ctx.fill();
-    ctx.restore();
-  }
 
-  // 劫案皮肤：凸钉 = 警报触点。深色钢壳 + 主色边 + 中间一颗慢慢呼吸的红灯；最近被撞过就亮成一片
+  // 劫案皮肤：凸钉 = 警报触点。深色钢壳 + 主色边 + 中间一颗慢慢呼吸的红灯；最近被撞过就亮成一片。
+  // rad 由 k.rad 传进来（普通 7 / 大钉 16），壳、边、灯按同一比例放大，画法只有一套。
   let alarmT = 0;
-  function drawSensor(R, x, y, a, k) {
+  function drawSensor(R, x, y, a, k, rad) {
     const now = performance.now(), hitK = Math.max(0, 1 - (now - alarmT) / 450);
+    const R0 = (rad || KNOB) * 0.94, LED = Math.max(2.6, (rad || KNOB) * 0.18);
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    ctx.fillStyle = 'rgba(8,2,20,0.95)'; roundRect(-KNOB - 1.5, -KNOB - 1.5, KNOB * 2 + 3, KNOB * 2 + 3, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(8,2,20,0.95)'; roundRect(-R0 - 1.5, -R0 - 1.5, R0 * 2 + 3, R0 * 2 + 3, 4); ctx.fill();
     let kg;
-    if (GLOOK) kg = litGrad(a, KNOB * 1.2, [[0, '#eeeaf8'], [0.45, '#eeeaf8'], [0.45, '#a9a5c0'], [1, '#a9a5c0']]);
-    else if (ELOOK) kg = litGrad(a, KNOB * 1.2, STEEL);
-    else { kg = ctx.createLinearGradient(0, -KNOB, 0, KNOB); kg.addColorStop(0, '#6a6684'); kg.addColorStop(0.3, '#d9d6ee'); kg.addColorStop(0.55, '#4a4660'); kg.addColorStop(1, '#25222f'); }
-    ctx.fillStyle = kg; roundRect(-KNOB, -KNOB, KNOB * 2, KNOB * 2, 3); ctx.fill();
-    ctx.strokeStyle = R.color; ctx.lineWidth = 1.3; roundRect(-KNOB + 1.2, -KNOB + 1.2, KNOB * 2 - 2.4, KNOB * 2 - 2.4, 2); ctx.stroke();
+    if (GLOOK) kg = litGrad(a, R0 * 1.2, [[0, '#eeeaf8'], [0.45, '#eeeaf8'], [0.45, '#a9a5c0'], [1, '#a9a5c0']]);
+    else if (ELOOK) kg = litGrad(a, R0 * 1.2, STEEL);
+    else { kg = ctx.createLinearGradient(0, -R0, 0, R0); kg.addColorStop(0, '#6a6684'); kg.addColorStop(0.3, '#d9d6ee'); kg.addColorStop(0.55, '#4a4660'); kg.addColorStop(1, '#25222f'); }
+    ctx.fillStyle = kg; roundRect(-R0, -R0, R0 * 2, R0 * 2, Math.max(3, R0 * 0.28)); ctx.fill();
+    ctx.strokeStyle = R.color; ctx.lineWidth = Math.max(1.3, R0 * 0.13); roundRect(-R0 + 1.2, -R0 + 1.2, R0 * 2 - 2.4, R0 * 2 - 2.4, Math.max(2, R0 * 0.2)); ctx.stroke();
     const p = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(now / 420 + k.at * 7)), on = Math.min(1, p + hitK);
     ctx.globalCompositeOperation = 'lighter';
-    const lg = ctx.createRadialGradient(0, 0, 0, 0, 0, KNOB * (1.6 + hitK * 1.6));
+    const lg = ctx.createRadialGradient(0, 0, 0, 0, 0, R0 * (1.6 + hitK * 1.6));
     lg.addColorStop(0, 'rgba(255,70,90,' + 0.8 * on + ')'); lg.addColorStop(1, 'rgba(255,40,70,0)');
-    ctx.fillStyle = lg; ctx.fillRect(-KNOB * 3.4, -KNOB * 3.4, KNOB * 6.8, KNOB * 6.8);
+    ctx.fillStyle = lg; ctx.fillRect(-R0 * 3.4, -R0 * 3.4, R0 * 6.8, R0 * 6.8);
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = 'rgb(' + Math.round(120 + 135 * on) + ',' + Math.round(20 + 60 * on) + ',' + Math.round(30 + 50 * on) + ')';
-    ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(-0.8, -0.9, 0.8, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, LED, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(-LED * 0.32, -LED * 0.34, LED * 0.3, 0, TAU); ctx.fill();
     ctx.restore();
   }
 
