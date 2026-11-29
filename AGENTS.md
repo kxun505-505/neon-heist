@@ -104,9 +104,9 @@ BUDGET=1700000 tools/verify.sh playtest.html  # 用合成触摸事件把每关�
 | 网址 | 内容 | 分支 |
 |---|---|---|
 | 正式版 neon-heist | 停在 11-25 的旧版本 | `main` |
-| 测试版 neon-loops-staging | 停在 11-28 早上（第 24 关重做、App 图标）。之后的劫案皮肤、剧情系统都**还没推** | `staging` = 旧的 `fx-b` |
+| 测试版 neon-loops-staging | **11-29 起 = 最新代码 + 100 关**（5 章，第 20 关后占位女生）。分支 `fx-100` | `staging` = `fx-100` |
 | 第三个网址 neon-loops-cd | **第 1 章第 1-5 关剧情小样**，G 漫画画法。`?test=28` 可以打开第 28 关的美术测试 | `pub-heist` → cd 的 main |
-| 开发主线 | 最新的全部代码和文档，备份在 neon-heist 仓库的 `dev` 分支 | `fx-b` → origin 的 `dev` |
+| 开发主线 | 最新的全部代码和文档，备份在 neon-heist 仓库的 `dev` 分支 | `fx-100` → origin 的 `dev` |
 
 - `fx-heist` 分支被另一个 session 的工作区占着（`.tools/wt-heist`），里面是用户**否掉**的「G v2/v3」画法。不要用它发布。发布第三个网址时，用 `pub-heist`：基于 cd/main，合并 fx-b，再用 fx-b 的版本覆盖 `src/`、`style.css`，改 `index.html` 的 data 属性，运行 `tools/stamp.sh`，快进推送。
 - 推测试版（staging）要先跑完第 4 节的全部检查，而且要先问用户（见下面的「用户的规矩」）。

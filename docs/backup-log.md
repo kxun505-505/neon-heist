@@ -104,4 +104,19 @@ unzip ~/Desktop/rotate-rings-demo/handoff/BACKUP-2026-11-29-pre100.zip
 
 **测试版** https://kxun505-505.github.io/neon-loops-staging/ （远程 `staging` → 该仓库 `main`）
 
-正式版和第三个网址这次不动。
+用户 11-29 补了一句：「我是要你用第二个测试链接，但是要用最新修改的 ui 和代码。」
+所以推上去的是从最新开发线 `34deddb` 拉出来的 `fx-100`，不是 11-28 早上的旧版：
+
+| 提交 | 内容 |
+|---|---|
+| `55883dc` | 100 关 + 第 5 章 + 炸弹物理 + 验收门槛 + 生成器/文档（= 现在的 staging/main） |
+| `10d2171` / `8cd4094` | 上面这条之前的两次分步提交 |
+
+推送记录（都是快进，没有 force push）：
+
+```
+staging  a43a5cd..55883dc  fx-100 -> main      # 测试版网站
+origin   34deddb..55883dc  fx-100 -> dev       # 开发历史备份
+```
+
+正式版（`origin/main`）和第三个网址（`cd/main`）这次不动。
