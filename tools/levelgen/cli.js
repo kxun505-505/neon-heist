@@ -29,12 +29,20 @@ const GEN = require('./levelgen.js');
 const ROOT = path.join(__dirname, '..', '..');
 const LEVELS_FILE = path.join(ROOT, 'src', 'levels.js');
 const POOL = path.join(ROOT, 'levels-pool');
-// 验收指标只取决于这几个文件：内容没变时，存在关卡文件里的指标可以直接用
-const CODE_HASH = require('crypto').createHash('sha1').update(['src/core.js', 'src/layout.js', 'src/chapters.js', 'tools/levelgen/levelgen.js']
-  .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\0')).digest('hex').slice(0, 12);
+// 验收指标只取决于：规则（core.js）、排版（layout.js）、生成器（levelgen.js），以及 chapters.js 里的女生立绘轮廓和章节划分。
+// 内容没变时，缓存的指标可以直接用。chapters.js 的其余部分（台词、剧情、照片路径）不影响指标，不算进来，
+// 否则改一句台词就会让所有缓存失效（11-28 用户发现每轮整体验收都在白白重算）。
+const CH_KEY = JSON.stringify({ per: globalThis.RRChapters.PER_CHAPTER, set: globalThis.RRChapters.SET, masks: globalThis.RRChapters.list.map((c) => (c.girl && c.girl.mask) || null) });
+const CODE_HASH = require('crypto').createHash('sha1').update(['src/core.js', 'src/layout.js', 'tools/levelgen/levelgen.js']
+  .map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).concat([CH_KEY]).join('\0')).digest('hex').slice(0, 12);
 const levelHash = (lv) => require('crypto').createHash('sha1').update(JSON.stringify({ rings: lv.rings, links: lv.links, hard: !!lv.hard })).digest('hex').slice(0, 12);
 const cachedMetrics = (j) => (j && j.metrics && j.codeHash === CODE_HASH && j.levelHash === levelHash(j.level) ? j.metrics : null);
 const poolFile = (n) => path.join(POOL, 'L' + String(n).padStart(3, '0') + '.json');
+// src/levels.js 里的关卡（第 1-40 关）没地方存指标，缓存放在 levels-pool/src-cache/Lnnn.json（一关一个文件，并行写不会冲突）
+const srcCacheFile = (n) => path.join(POOL, 'src-cache', 'L' + String(n).padStart(3, '0') + '.json');
+function srcCached(n, lv) {
+  try { const j = JSON.parse(fs.readFileSync(srcCacheFile(n), 'utf8')); return j.codeHash === CODE_HASH && j.levelHash === levelHash(lv) ? j.metrics : null; } catch (e) { return null; }
+}
 
 function args() {
   const a = process.argv.slice(2), o = { _: [] };
@@ -88,7 +96,7 @@ function readPool(n) {
 function chainUpTo(N) {
   const src = loadLevels(), out = [];
   for (let n = 1; n <= N; n++) {
-    if (n <= src.length) out.push({ n, level: src[n - 1], from: 'src' });
+    if (n <= src.length) out.push({ n, level: src[n - 1], from: 'src', metrics: srcCached(n, src[n - 1]) });
     else { const p = readPool(n); out.push(p ? { n, level: p.level, from: 'pool', file: poolFile(n), metrics: cachedMetrics(p) } : { n, level: null }); }
   }
   return out;
@@ -124,7 +132,15 @@ function gen(o) {
 }
 
 function measure(o) {
-  const n = +o.level || 1, lv = readLevel(o.file);
+  const n = +o.level || 1;
+  if (o.src) {
+    // 量 src/levels.js 的第 n 关，指标写进 levels-pool/src-cache/（poolcheck 用）
+    const lv = loadLevels()[n - 1], m = GEN.measure(lv, { n });
+    fs.mkdirSync(path.dirname(srcCacheFile(n)), { recursive: true });
+    fs.writeFileSync(srcCacheFile(n), JSON.stringify({ n, codeHash: CODE_HASH, levelHash: levelHash(lv), metrics: m }));
+    return 0;
+  }
+  const lv = readLevel(o.file);
   const m = GEN.measure(lv, { n });
   if (o.write) {
     // 把指标存回关卡文件（整体验收用作缓存）
@@ -176,10 +192,11 @@ async function poolcheck(o) {
   const N = +o.to || GEN.CURVE.length;
   const jobs = +o.jobs || Math.max(1, require('os').cpus().length - 1);
   // 指标过期（代码改过或文件里没有）的关卡，先并行重算并存回文件
-  const stale = chainUpTo(N).filter((e) => e.from === 'pool' && !e.metrics);
+  // src/levels.js 的关卡也一样：只有第一次（或规则改过之后）才重算，之后直接用 levels-pool/src-cache/ 里的缓存
+  const stale = chainUpTo(N).filter((e) => e.level && !e.metrics);
   if (stale.length) {
     console.log(`重算 ${stale.length} 关的指标（${jobs} 个进程）…`);
-    await runParallel(stale.map((e) => ['measure', '--file', e.file, '--level', String(e.n), '--write', '--quiet']), jobs);
+    await runParallel(stale.map((e) => (e.from === 'src' ? ['measure', '--src', '1', '--level', String(e.n)] : ['measure', '--file', e.file, '--level', String(e.n), '--write', '--quiet'])), jobs);
   }
   const chain = chainUpTo(N), have = chain.filter((e) => e.level), missing = chain.filter((e) => !e.level).map((e) => e.n);
   // 有空缺时，只能检查空缺前面连续的那一段（跨关卡检查要按顺序）
