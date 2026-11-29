@@ -91,7 +91,7 @@ UA=iphone tools/verify.sh iostap.html       # iPhone 上的点击不会落到隐
 tools/verify.sh rehook.html                 # 转出夹套后还能转回去扣上
 BUDGET=1700000 tools/verify.sh playtest.html  # 用合成触摸事件把每关玩通
 NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
-  node tools/homecheck.js [url]               # 主页：章节 / 选关 / 相册（照片、视频、背景），56 项
+  node tools/homecheck.js [url]               # 主页：章节 / 选关 / 相册（照片、视频、背景），57 项
                                               # 不传 url = 第二个链接；传 http://127.0.0.1:8126/index.html = 本地
 ```
 
