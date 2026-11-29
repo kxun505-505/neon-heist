@@ -470,3 +470,4 @@
 - **验收**：`homecheck.js` 57/57、`smoke.html` 54/54、`layout.html` 6 屏 PASS、`tools/gen2/verify.js` 100 关 0 无解 0 违例。
   - smoke 改了两处计时：劫案皮肤过关要等保险柜门转开，面板 2600ms 才弹（老版 1900ms），等待从 2200 改 3200；女生 wink 在 450ms 就闪过了，改成在这段时间里采样，不再只看弹出瞬间那一帧。
 - **没动的**：关卡数据、`REF`/`MIN_PX`、生成器、剧情/相册逻辑、第 20 关后的占位女生（占位图上自带「CH2 PLACEHOLDER」小字，是素材本身的标签）。
+- 线上截图：`docs/img/live-new-home.png`（新版主页）、`docs/img/live-new-play.png`（第 1 关）、`docs/img/bomb21.png`（第 21 关的炸弹）。
