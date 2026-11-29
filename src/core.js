@@ -40,7 +40,8 @@
     } : {
       id: r.id, i, kind: 'ring', x: r.x, y: r.y, r: r.r, color: r.color,
       gap: r.gap ? { at: r.gap.at * DEG, w: r.gap.w * DEG } : null,
-      knobs: (r.knobs || []).map((k) => ({ at: k.at * DEG, len: k.len })),
+      // rad / bomb 要一起带过来：炸弹是半径 16 的凸钉，丢了这两个字段就会被当成 7px 的小钉子
+      knobs: (r.knobs || []).map((k) => ({ at: k.at * DEG, len: k.len, rad: k.rad, bomb: !!k.bomb })),
     }));
     rings.forEach((R) => {
       if (!R.gap) return;
@@ -119,9 +120,10 @@
       out.push({ x: R.x + c * e, y: R.y + sn * e, rad: CLAMP_LEN / 2 });
     }
     for (const k of R.knobs) {
-      const a = k.at + ang, c = Math.cos(a), sn = Math.sin(a);
-      for (let t = R.r + TUBE / 2 + STEM / 2; t < R.r + k.len - KNOB; t += 4) out.push({ x: R.x + c * t, y: R.y + sn * t, rad: STEM / 2 });
-      out.push({ x: R.x + c * (R.r + k.len), y: R.y + sn * (R.r + k.len), rad: KNOB });
+      // rad：凸钉末端半径，默认 KNOB。炸弹用它（16），碰撞和校验都按真实大小算
+      const a = k.at + ang, c = Math.cos(a), sn = Math.sin(a), kr = k.rad || KNOB;
+      for (let t = R.r + TUBE / 2 + STEM / 2; t < R.r + k.len - kr * 0.5; t += 4) out.push({ x: R.x + c * t, y: R.y + sn * t, rad: STEM / 2 });
+      out.push({ x: R.x + c * (R.r + k.len), y: R.y + sn * (R.r + k.len), rad: kr });
     }
     return out;
   }
@@ -456,10 +458,11 @@
     // 凸钉必须长在实心管子上，不能悬空在缺口里，也不能和杆、夹套挤在一起
     G.rings.forEach((R) => {
       for (const k of R.knobs) {
-        if (R.gap && Math.abs(angDiff(k.at, R.gap.at)) < R.openHalf + (KNOB + 4) / R.r) problems.push('ring ' + R.id + ' knob in gap');
+        const kr = k.rad || KNOB;
+        if (R.gap && Math.abs(angDiff(k.at, R.gap.at)) < R.openHalf + (kr + 4) / R.r) problems.push('ring ' + R.id + ' knob in gap');
         for (const L of G.links) {
           const dir = L.owner === R.i ? L.stubAt : L.held === R.i ? L.clampAng - s.angles[R.i] : null;
-          if (dir != null && Math.abs(angDiff(k.at, dir)) < (CLAMP_LEN + KNOB * 2) / R.r) problems.push('ring ' + R.id + ' knob touches link');
+          if (dir != null && Math.abs(angDiff(k.at, dir)) < (CLAMP_LEN + kr * 2) / R.r) problems.push('ring ' + R.id + ' knob touches link');
         }
       }
     });

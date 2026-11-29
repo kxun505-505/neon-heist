@@ -1369,6 +1369,7 @@
 
   function drawKnob(R, cx, cy, ang, k, glow) {
     const a = k.at + ang, c = Math.cos(a), s = Math.sin(a);
+    if (k.bomb) { drawBomb(R, cx, cy, ang, k); return; }
     const r0 = R.r + TUBE / 2 - 2, r1 = R.r + k.len - KNOB * 0.6;
     lineTube(cx + c * r0, cy + s * r0, cx + c * r1, cy + s * r1, R.color, STEM, glow);
     if (HEIST) { drawSensor(R, cx + c * (R.r + k.len), cy + s * (R.r + k.len), a, k); return; }
@@ -1384,6 +1385,36 @@
     roundRect(-KNOB, -KNOB, KNOB * 2, KNOB * 2, 3); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
     ctx.fillRect(-KNOB + 2, -KNOB * 0.45, KNOB * 2 - 4, 1.4);
+    ctx.restore();
+  }
+
+  /*
+   * 炸弹：半径 16 的大圆块（普通凸钉是 7）。规则上它只是一个更胖的凸钉——挡住别的环转动，
+   * 不判负、不会炸。画成一颗带钢箍的红球，一眼能和普通凸钉区分开。
+   * 尺寸跟着 k.rad 走，碰撞在 core.js 里用同一个数，所以不会出现「看着碰到了却不挡」。
+   */
+  function drawBomb(R, cx, cy, ang, k) {
+    const a = k.at + ang, c = Math.cos(a), s = Math.sin(a), rad = k.rad || KNOB * 2;
+    const x = cx + c * (R.r + k.len), y = cy + s * (R.r + k.len);
+    // 短杆：从管子外缘伸到球心
+    lineTube(cx + c * (R.r + TUBE / 2 - 2), cy + s * (R.r + TUBE / 2 - 2),
+      cx + c * (R.r + k.len - rad * 0.7), cy + s * (R.r + k.len - rad * 0.7), '#4a3550', STEM, false);
+    ctx.save();
+    ctx.translate(x, y);
+    // 外壳
+    ctx.fillStyle = 'rgba(10,2,12,0.92)';
+    ctx.beginPath(); ctx.arc(0, 0, rad + 1.6, 0, TAU); ctx.fill();
+    // 球体：左上受光
+    const g = ctx.createRadialGradient(-rad * 0.35, -rad * 0.4, rad * 0.15, 0, 0, rad);
+    g.addColorStop(0, '#ffb08a'); g.addColorStop(0.35, '#ff5a3c'); g.addColorStop(0.75, '#c01f2c'); g.addColorStop(1, '#5e0d17');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, rad, 0, TAU); ctx.fill();
+    // 钢箍
+    ctx.strokeStyle = 'rgba(220,214,236,0.55)'; ctx.lineWidth = Math.max(1.2, rad * 0.16);
+    ctx.beginPath(); ctx.arc(0, 0, rad * 0.62, -0.9, 0.9); ctx.stroke();
+    // 高光
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath(); ctx.ellipse(-rad * 0.34, -rad * 0.42, rad * 0.26, rad * 0.17, -0.6, 0, TAU); ctx.fill();
     ctx.restore();
   }
 
