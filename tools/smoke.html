@@ -29,7 +29,7 @@
     check('主页转盘列出第 1 章的 20 关', d.querySelectorAll('#levels .lvcard').length === 20);
     const chips = d.querySelectorAll('#chapters .chip');
     check('第 1 章按钮显示进度（' + chips[0].textContent + '）', chips[0].classList.contains('on') && /SUNSET COAST/.test(chips[0].textContent) && /5\/20/.test(chips[0].textContent));
-    check('第 2 章没解锁：按钮锁住', chips.length === 4 && chips[1].classList.contains('locked'));
+    check('第 2 章没解锁：按钮锁住', chips.length === w.RRChapters.list.length && chips[1].classList.contains('locked'));
     chips[1].click(); await sleep(80);
     check('点锁住的章节写明解锁标准（' + $('chapterNote').textContent + '）', /20/.test($('chapterNote').textContent) && chips[0].classList.contains('on'));
     check('转盘停在第 6 关，开始按钮写着第 6 关（' + $('playLabel').textContent + '）', /6/.test($('playLabel').textContent) && !$('btnPlay').classList.contains('locked'));

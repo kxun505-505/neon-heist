@@ -434,3 +434,15 @@
   - C 钞票和锁：一叠扇形钞票打底，金环和奶白环用一把绿色挂锁扣在一起。
 - 两个环一上一下扣着，做法是在一个交叉点上把前一个环再画一遍。
 - 截图在 `docs/img/icon-drafts/`，每个都有 512 版和一张对比图。现在的 `icon.png` 没有换，等用户选。
+
+## 11-29：100 关整套替换 40 关（开发在备份分支上）
+
+- 用户原话：「1.之前 gh 上有 3 个测试链接地址。你用第二个。2.同时把 gh 上目前的代码做一个备份，你在备份代码上开发 3.把备份记录写进 md 4.用你的 100 关，替代现在的 40 关。第 20 关后，都还用目前的女生占位」
+- **第二个链接 = 测试版** https://kxun505-505.github.io/neon-loops-staging/ （`staging` → 该仓库 `main`）。正式版和第三个网址不动。
+- **备份**：`origin` 上 `backup/2026-11-29-pre100` + tag `backup-2026-11-29-pre100`，都指向 `34deddb`；本地另有 `handoff/BACKUP-2026-11-29-pre100.zip`（30MB，228 个跟踪文件）。记录写在 `docs/backup-log.md`。新开发从备份点拉 `fx-100`。
+- **关卡**：`src/levels.js` 换成 gen2 生成的 100 关；旧 40 关原文转到 `src/levels-legacy.js`（不加载，随时切回）。
+- **章节**：100 关 = 5 章。新增第 5 章 `MIDNIGHT RUN`（bg 复用霓虹城）。第 2 章的占位角色提成 `PLACEHOLDER_GIRL` 常量，第 3、4、5 章共用 —— 也就是用户要的「第 20 关以后都用现在的女生占位」。第 1 章仍是 Kira 的正式素材。
+- **炸弹要真物理**：项目版 `core.js` 的 `build()` 把 `k.rad` 丢了，炸弹被当成 7px 的普通凸钉，导致 7 关（21/29/65/77/84/85/97）在真实碰撞下不可解。修好 `build()` 之后这 7 关重新生成，100 关全部可解。`main.js` 新增 `drawBomb()`（带钢箍的红球，半径 16）。
+- **尺寸门槛换了**：老标准「环 ≥ 27.5px、管子 ≥ 9px」是 17 个零件上限时代的。25 个零件时棋盘区 366 宽，5 列格距就要 512 逻辑像素，缩放被压在 0.62-0.72，两个下限不可能同时成立。改成 `src/layout.js` 的 `MIN_PX` = 24.5px 环 / 7.0px 管，`tools/layout.html` 跟着读它。用户 11-29 确认环小一点可以接受。
+- **验收**：`node tools/gen2/verify.js`（100 关、0 无解、0 规则违例、20/20 组困难关最重、立绘位最小净空 2px）；`layout.html` 6 种屏幕 PASS；`smoke.html` 54 项 PASS（章节数断言从写死 4 改成按 `RRChapters.list.length`）；`iostap` / `rehook` PASS。
+- 生成器搬进仓库：`tools/gen2/`（policy / shapes / gen / make-levels / verify），规则文档 `docs/level-rules-v2.md`。

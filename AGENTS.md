@@ -37,13 +37,15 @@ index.html            页面结构：HUD、按钮栏、陪玩角色、设置、�
 style.css             全部样式；logo 3 种样式在文件末尾（lg-chrome / lg-tube / lg-outrun）
 src/core.js           规则、碰撞、求解器（solve 广度优先 / solveFast / hintMove / sweep / validate），游戏和生成器共用
 src/layout.js         排版：零件占地、避让陪玩角色轮廓、参考屏 390×844
-src/levels.js         关卡数据（目前 40 关，由生成器产出）
+src/levels.js         关卡数据（第 1-100 关，由 tools/gen2 产出）
+src/levels-legacy.js  换下来的旧 40 关，不加载，只是随时能切回
 src/chapters.js       章节（每 20 关一章）、陪玩角色（立绘路径、轮廓 mask、6 种语言台词）、奖励（照片/视频路径）
 src/main.js           输入、动画、渲染、主页、相册、设置、陪玩角色动画
 src/bg.js             程序绘制的 4 个背景；src/audio.js 合成音效；src/haptics.js 震动（含 iOS 透明开关技巧）；src/i18n.js 6 种语言
 assets/ch1、ch2       游戏用素材（立绘 WebP、照片、视频；ch2 现在是占位 SVG）；assets/fonts 是 logo 用的 OFL 字体
 assets-src/           4K 母版（没进 git，体积大，只在用户的 Mac 上），用 tools/assets.sh 转成游戏用素材
-tools/levelgen/       关卡生成器和验收（cli.js / levelgen.js / curve.js），Node 16+，零依赖
+tools/levelgen/       第一版生成器和验收（cli.js / levelgen.js / curve.js），历史用途，17 个零件上限时代
+tools/gen2/           第二版生成器：第 1-100 关用的就是它（policy / shapes / gen / make-levels / verify）
 levels-pool/          批量生成的关卡池（每关一个 Lnnn.json），给 Codex 长时间跑
 tools/*.html          浏览器测试页（用 tools/verify.sh 在无头 Chrome 里跑）；icon.html + icon.sh 生成应用图标
 docs/                 规格和记录（见第 6 节）
@@ -81,7 +83,8 @@ git push staging fx-b:main && git branch -f staging fx-b && git push origin fx-b
 **发布前必须跑**，任何一项不通过都不能发布：
 
 ```sh
-node tools/levelgen/cli.js check            # 关卡验收；也可以用 tools/verify.sh（浏览器版）
+node tools/gen2/verify.js                   # 第 1-100 关的验收：规则逐条判 + 真实物理求解
+                                            # （tools/levelgen/cli.js check 是旧曲线，不适用于 v2 规则集）
 tools/verify.sh layout.html                 # 6 种屏幕尺寸的排版，不压角色
 tools/verify.sh smoke.html && UA=iphone tools/verify.sh smoke.html    # 55 项界面冒烟测试
 UA=iphone tools/verify.sh iostap.html       # iPhone 上的点击不会落到隐藏面板
@@ -119,10 +122,8 @@ BUDGET=1700000 tools/verify.sh playtest.html  # 用合成触摸事件把每关�
 - 左下按钮只留图标，右上金额框缩小，标题只留「章节名 · 章内关卡号」（这几条只在劫案皮肤 E/F/G 里）。首页关卡卡片只显示总关卡号。
 
 **进行中**
-- **第 41-100 关**：用户拿 `handoff/NEON-HEIST-levelgen-41-100.zip` 给 GPT 去跑，说明在包里的 `README_FOR_GPT.md`。拿回 `levels-pool/` 以后：
-  1. 运行 `node tools/levelgen/cli.js poolcheck --to 100`，要输出 PASS。
-  2. 写进 `src/levels.js`，补 6 种语言的提示和剧情配置。
-  3. 跑全部检查，再问用户能不能推测试版。
+- **第 1-100 关已经上线测试版**（11-29）。100 关 = 5 章，第 5 章 `MIDNIGHT RUN`。第 20 关之后都是占位女生（`PLACEHOLDER_GIRL`），第 1 章仍是 Kira。
+  待办：第 2 章起的正式女生和关卡提示文案（6 种语言），第 14 关以后现在没有提示条。
 - 指标缓存：`levels-pool/src-cache/` 和每个 `L0xx.json` 里都有，不要删。缓存只看规则代码、排版代码、生成器和女生轮廓，改台词不会让它失效。
 
 **待办**
@@ -148,10 +149,13 @@ BUDGET=1700000 tools/verify.sh playtest.html  # 用合成触摸事件把每关�
 | `docs/girl-reactions.md` | 陪玩女生的反应规则（表情、触发、冷却、台词组） |
 | `docs/art-bible.md` | **美术规范**：场景层写实 + 界面层海报风，光源、7 色色板、字体、投影、女生画法、禁止项。所有出图都按它做 |
 | `docs/DEVLOG.md` | **开发历程**：按时间记录用户的每个要求、做法、被否掉的方案和原因、用户反馈 |
-| `docs/level-rules.md` | 关卡准则、验收标准 A-F 和指标定义 |
+| `docs/level-rules.md` | 老规则（17 个零件上限时代）的关卡准则、验收标准 A-F 和指标定义 |
+| `docs/level-rules-v2.md` | **第 1-100 关用的规则**：外径 48、零件 25、缺口 78-96°、配色成套、图案关、立绘禁区 |
+| `docs/backup-log.md` | 换 100 关之前的代码备份记录（分支、tag、zip、怎么回到备份） |
 | `docs/original-analysis.md` | 原作第 1-40 关逐关分析和难度规律 |
 | `docs/codex-handoff.md` | 批量生成关卡的交接说明 |
 | `docs/ch1-character.md` | 第 1 章角色 Kira Sol 的设定 |
 | `docs/ch1-gpt-asset-pack.md` | 给 GPT 出图用的提示词和需求包 |
-| `tools/levelgen/README.md` | 生成器用法 |
+| `tools/levelgen/README.md` | 第一版生成器用法 |
+| `tools/gen2/README.md` | **第二版生成器用法**（现在改关卡就动这里） |
 | `README.md` | 项目简介 |
