@@ -105,9 +105,12 @@
       for (let q = 1; q <= 30; q++) { fire('pointermove', at(a0 + (m.delta * q) / 30)); await sleep(5); }
       fire('pointerup', at(a0 + m.delta)); await sleep(50);
     }
-    await sleep(2200);
+    // 劫案皮肤过关要等保险柜门转开（main.js 里 HEIST 分支 2600ms 才弹面板），老版 1900ms。
+    // 女生在 450ms 就先 wink 了，到面板弹出时已经回到 idle，所以这一段时间里采样，别只看最后一帧。
+    let sawWink = false;
+    for (let k = 0; k < 70; k++) { if (w.__neon.girl() === 'wink') sawWink = true; await sleep(50); }
     check('第 1 关通关并弹出过关面板', st().won && $('win').classList.contains('show'));
-    check('过关时角色换成眨眼表情', w.__neon.girl() === 'wink');
+    check('过关时角色换成眨眼表情', sawWink);
     check('重玩已通关的第 1 关，不会再弹出新照片', !$('winPhoto').classList.contains('show'));
     check('过关按钮里的震动开关没被文字覆盖', !w.RRHaptics || $('btnNext').querySelector('span#btnNextLabel') != null);
     $('btnNext').click(); await sleep(200);

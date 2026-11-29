@@ -276,6 +276,12 @@ body:has(#menu.show) #hud .title,
 body:has(#menu.show) #scoreBox,
 body:has(#menu.show) #tools,
 body:has(#menu.show) #tip { opacity: 0; pointer-events: none; }
+/* 主页是 z-index 5 的整屏遮罩，会把 z-index 2 的设置按钮压在下面（看得见、点不到）。主页在最上层时把 HUD 提到它前面；
+   相册 / 设置面板打开后要让回去，免得按钮压在面板上。 */
+body:has(#menu.show):not(:has(#album.show)):not(:has(#settings.show)):not(:has(#story.show)) #hud { z-index: 6; }
+/* 设置面板和主页都是 .overlay（z-index 5），DOM 里 #menu 在后面，会把设置盖住 —— 从主页打开设置时会看见一层幽灵。
+   设置永远在最上面（剧情 40、大图 45 更高，不受影响）。 */
+.overlay#settings { z-index: 8; }
 #hud .title, #scoreBox, #tools { transition: opacity .2s; }
 .homebox { width: min(100vw, 480px); height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
   padding: calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 14px); overflow: hidden;
@@ -482,14 +488,14 @@ body:has(#menu.show) #tip { opacity: 0; pointer-events: none; }
 .look-e #lookSwitch { top: calc(env(safe-area-inset-top, 0px) + 74px); bottom: auto; right: 12px; }
 /* E / F（用户 11-28）：左下两个按钮只留图标、缩小（循环箭头 = 重来，灯泡 = 提示，不用文字）；右上金额框缩小 */
 .look-e #tools { gap: 12px; }
-.look-e #tools button:not(.icon) { min-width: 0; width: 50px; height: 50px; padding: 0; border-radius: 14px; }
+.look-e #tools button:not(.icon) { min-width: 0; width: 48px; height: 48px; padding: 0; border-radius: 12px; }
 .look-e #tools button span { display: none; }
 .look-e #tools .bi { width: 34px; height: 34px; border: 0; background: none !important; }
 .look-e #tools .bi svg { width: 26px; height: 26px; }
 .look-e #scoreBox { width: 112px; height: 38px; padding: 0 8px 0 30px; border-radius: 9px; }
 .look-e #scoreBox::before { left: 7px; width: 18px; height: 12px; margin-top: -6px; border-width: 1.5px; }
 .look-e #score { font-size: 19px; }
-.look-e #btnSettings.icon { width: 40px; height: 40px; }
+.look-e #btnSettings.icon { width: 42px; height: 42px; }
 #timeSwitch { position: fixed; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 108px); z-index: 30; display: flex; border-radius: 999px; overflow: hidden;
   border: 2px solid #1a0b2e; background: #fff4e0; box-shadow: 0 3px 0 #1a0b2e; }
 #timeSwitch button { border: 0; background: transparent; color: #1a0b2e; font: 700 12px -apple-system, system-ui, sans-serif; padding: 5px 10px; }
@@ -550,3 +556,150 @@ body:has(#menu.show) #tip { opacity: 0; pointer-events: none; }
 .astory .epcard.locked .th { filter: grayscale(0.8) brightness(0.6); }
 /* 测试页的 A-G、黄昏/白天切换：有面板打开时藏起来，不挡结算、相册、剧情 */
 .overlay.show ~ #lookSwitch, .overlay.show ~ #timeSwitch { display: none; }
+
+/* ==========================================================================
+   look-e（正式外观）的主页 / 相册 / 结算 / 设置
+   --------------------------------------------------------------------------
+   游戏内 HUD 从 11-28 起已经换成海报风（奶白纸面 + 3px 墨线 + 往右下的硬投影 +
+   Anton 字），但主页、相册、结算、设置这四块还留着霓虹紫的发光玻璃面板，两套画风
+   摆在一起。这里把这四块拉到同一套语言里，只在 html.look-e 下生效（classic 皮肤
+   一个字都不改）。版式、间距、DOM 都不动，只换表面的颜色 / 边框 / 字体 / 投影。
+   ========================================================================== */
+
+/* ---------- 主页：墨色夜空 + 夕阳余晖 + 漫画网点 ---------- */
+.look-e .overlay.home {
+  background:
+    radial-gradient(120% 52% at 50% 104%, rgba(255,138,76,0.34), rgba(255,138,76,0) 70%),
+    radial-gradient(95% 46% at 50% -8%, rgba(162,116,255,0.26), rgba(162,116,255,0) 72%),
+    linear-gradient(180deg, #120820 0%, var(--ink) 46%, #2a0f4a 100%);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.look-e .overlay.home::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0.5;
+  background-image: radial-gradient(rgba(255,244,224,0.07) 1px, transparent 1.4px); background-size: 7px 7px;
+}
+.look-e .hbar b { font: 400 15px/1 Anton, Impact, sans-serif; letter-spacing: 2.5px; color: var(--cream); }
+.look-e .hbar .cnt { font: 700 13px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0; color: #7be3a6; margin-left: 5px; }
+.look-e .viewall { padding: 5px 10px 4px; border-radius: 7px; background: var(--cream); color: var(--ink);
+  font: 400 13px/1 Anton, Impact, sans-serif; letter-spacing: 1px; border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.look-e .viewall:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+
+/* 相册条：墨色卡片 + 奶白描边；解锁的是实心奶白边，锁着的只给一圈淡描边 */
+.look-e .ph { border-radius: 10px; background: #2a0f4a; border: 2px solid rgba(255,244,224,0.26);
+  box-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+.look-e .ph.got { border: 3px solid var(--cream); box-shadow: 0 4px 0 rgba(0,0,0,0.35); }
+.look-e .ph .badge { font: 700 11px/1.25 -apple-system, system-ui, sans-serif; letter-spacing: 0.2px;
+  background: linear-gradient(0deg, rgba(26,11,46,0.94), rgba(26,11,46,0)); }
+.look-e .ph .mid { text-shadow: 0 3px 0 rgba(26,11,46,0.55); }
+.look-e .ph.video.got { background: linear-gradient(160deg, var(--pink), var(--sun2)); }
+.look-e .ph.new::after { background: var(--pink); color: var(--cream); border: 2px solid var(--ink);
+  font: 400 10px/1 Anton, Impact, sans-serif; letter-spacing: 1px; border-radius: 5px; padding: 3px 5px 2px; }
+
+/* 章节按钮：斜切标签，选中的是热粉贴纸 */
+.look-e .chip { padding: 8px 12px 7px; border-radius: 6px; transform: skewX(-6deg);
+  font: 400 13px/1 Anton, Impact, sans-serif; letter-spacing: 1.2px; color: rgba(255,244,224,0.8);
+  background: transparent; border: 2px solid rgba(255,244,224,0.3); }
+.look-e .chip > * { display: inline-block; }
+.look-e .chip small { font: 700 11px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0; color: rgba(255,244,224,0.62); }
+.look-e .chip.on { background: var(--pink); color: var(--cream); border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.look-e .chip.on small { color: var(--cream); }
+.look-e .chip.locked { opacity: 0.42; }
+.look-e .chip.new::after { border: 2px solid var(--ink); border-radius: 5px; font: 400 9px/1 Anton, Impact, sans-serif; }
+.look-e .cnote { color: rgba(255,244,224,0.72); }
+
+/* 选关卡：奶白卡片 + 墨线，锁着的回到墨色 */
+.look-e .lvcard { border-radius: 12px; background: var(--cream); border: 3px solid var(--ink);
+  box-shadow: 0 6px 0 rgba(0,0,0,0.42); }
+.look-e .lvcard .big { font: 400 54px/1 Anton, Impact, sans-serif; font-style: normal; letter-spacing: 1px;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); filter: none; }
+.look-e .lvcard .rw { font: 800 12px/1.2 -apple-system, system-ui, sans-serif; color: #a02757; }
+.look-e .lvcard .best { font: 800 12px/1.2 -apple-system, system-ui, sans-serif; color: #1f8a54; }
+.look-e .lvcard .hard { background: var(--pink); color: var(--cream); border: 2px solid var(--ink);
+  font: 400 10px/1.2 Anton, Impact, sans-serif; letter-spacing: 1px; padding: 3px 6px 2px; }
+.look-e .lvcard.locked { background: #2a0f4a; border-color: rgba(255,244,224,0.24); box-shadow: none; }
+.look-e .lvcard.locked .big { color: rgba(255,244,224,0.42); }
+.look-e .lvcard.locked .rw, .look-e .lvcard.locked .best { color: rgba(255,244,224,0.45); }
+.look-e .lvcard.mid { box-shadow: 0 7px 0 var(--pink); }
+.look-e .lvcard.current::before { display: none; }
+
+/* PLAY：夕阳金橙的实心按钮 */
+.look-e .playbtn { border-radius: 12px; border: 3px solid var(--ink); box-shadow: 0 6px 0 rgba(0,0,0,0.45);
+  background: linear-gradient(180deg, var(--sun1) 0 55%, var(--sun2) 55% 100%); color: var(--ink);
+  font: 400 21px/1 Anton, Impact, sans-serif; letter-spacing: 2.5px; }
+.look-e .playbtn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,0.45); }
+.look-e .playbtn.locked { background: #33224d; border-color: #241636; box-shadow: none; color: rgba(255,244,224,0.45); }
+
+/* ---------- 面板底：奶白纸 + 3px 墨线 + 硬投影 ---------- */
+.look-e .overlay { background: rgba(10,3,20,0.74); }
+.look-e .panel { background: var(--cream); border: 3px solid var(--ink); border-radius: 16px;
+  box-shadow: 0 10px 0 rgba(0,0,0,0.45); color: var(--ink); }
+.look-e .ptitle { font: 400 26px/1.05 Anton, Impact, sans-serif; letter-spacing: 2px; color: var(--ink);
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none; text-transform: uppercase; }
+.look-e .close { width: 42px; height: 42px; border-radius: 10px; color: var(--cream); background: var(--pink);
+  border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); font-size: 22px; }
+.look-e .close:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+/* ---------- 结算 ---------- */
+.look-e #winTitle { font: 400 40px/1 Anton, Impact, sans-serif; letter-spacing: 1.5px; color: var(--ink);
+  background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none;
+  text-shadow: 0 5px 0 var(--pink); }
+.look-e .bigscore { font: 400 54px/1 Anton, Impact, sans-serif; font-style: normal; color: var(--ink); text-shadow: none; }
+.look-e #winInfo { color: rgba(26,11,46,0.7); font-weight: 700; }
+.look-e .winphoto { background: rgba(255,79,154,0.14); border: 3px solid var(--ink); border-radius: 10px; }
+.look-e .winphoto b { color: var(--ink); }
+.look-e .winphoto small { color: rgba(26,11,46,0.62); }
+.look-e .winbg { border: 2px dashed var(--ink); border-radius: 10px; }
+.look-e .winbg b { color: #1f8a54; }
+.look-e .storytog { color: var(--ink); font-weight: 700; }
+.look-e .storytog .sw { background: rgba(26,11,46,0.22); border: 2px solid var(--ink); }
+.look-e .row button { height: 50px; border-radius: 10px; border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+  background: var(--cream); color: var(--ink); font: 400 17px/1 Anton, Impact, sans-serif; letter-spacing: 1.5px; }
+.look-e .row button.secondary { background: var(--cream); color: var(--ink); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.look-e .row button.primary { background: linear-gradient(180deg, var(--sun1) 0 55%, var(--sun2) 55% 100%); color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.look-e .row button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+
+/* ---------- 设置 ---------- */
+.look-e .tog { border-radius: 12px; background: var(--pink); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+  color: var(--cream); font: 400 12px/1.2 Anton, Impact, sans-serif; letter-spacing: 1.5px; }
+.look-e .tog svg { filter: none; }
+.look-e .tog.off { background: #cdbfae; color: rgba(26,11,46,0.45); border-color: var(--ink); box-shadow: 0 4px 0 var(--ink); }
+.look-e .tog.off::after { background: #c8405c; box-shadow: none; }
+.look-e .rowbtn { border-radius: 12px; background: rgba(255,255,255,0.5); border: 3px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink); color: var(--ink); }
+.look-e .rowbtn .ico { background: var(--ink); color: var(--cream); border-radius: 6px; }
+.look-e .rowbtn .val { color: #1f8a54; }
+.look-e .rowbtn .chev { color: var(--ink); }
+.look-e .langlist { background: var(--cream); border: 3px solid var(--ink); border-radius: 12px;
+  box-shadow: 0 8px 0 rgba(0,0,0,0.35); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.look-e .langlist button { color: var(--ink); border-radius: 8px; }
+.look-e .langlist button.on { color: var(--ink); background: rgba(255,79,154,0.18); }
+.look-e .langlist button i { color: var(--pink); text-shadow: none; }
+
+/* ---------- 相册 ---------- */
+.look-e .ahead b { font: 400 16px/1 Anton, Impact, sans-serif; letter-spacing: 1.6px; color: var(--ink); }
+.look-e .ahead span { color: rgba(26,11,46,0.62); font-weight: 700; }
+.look-e .aslot { border-radius: 8px; background: rgba(26,11,46,0.08); border: 2px solid rgba(26,11,46,0.32); }
+.look-e .aslot.got { border-color: var(--ink); }
+.look-e .aslot .lock { opacity: 0.5; }
+.look-e .aslot .tag { color: var(--ink); }
+.look-e .aslot .tag small { color: rgba(26,11,46,0.6); }
+.look-e .aslot.got .tag { background: linear-gradient(0deg, rgba(26,11,46,0.88), rgba(26,11,46,0)); color: var(--cream); }
+.look-e .aslot.got .tag small { color: rgba(255,244,224,0.75); }
+.look-e .aslot.new::after { background: var(--pink); color: var(--cream); border: 2px solid var(--ink); border-radius: 5px;
+  font: 400 10px/1 Anton, Impact, sans-serif; letter-spacing: 1px; padding: 3px 5px 2px; }
+.look-e .aslot.video { border-color: rgba(26,11,46,0.5); }
+.look-e .aslot.video.got { background: linear-gradient(160deg, var(--pink), var(--sun2)); }
+.look-e .abg { border: 2px solid var(--ink); border-radius: 8px; }
+.look-e .abg .tag small { color: rgba(255,244,224,0.8); }
+.look-e .astory .epcard .th { border: 2px solid var(--ink); border-radius: 8px; }
+.look-e .astory .epcard .th em { border: 2px solid var(--ink); border-radius: 4px; font: 400 10px/1.2 Anton, Impact, sans-serif; }
+.look-e .astory .epcard b { color: var(--ink); }
+.look-e .astory .epcard small { color: rgba(26,11,46,0.62); opacity: 1; }
+.look-e .astory .epcard.locked .th { filter: grayscale(0.85) brightness(0.72); }
+/* 相册：「继续看剧情」是主按钮（夕阳金橙），关闭按钮从面板外挪进面板里，免得被屏幕边裁掉 */
+.look-e .astory .scont { border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 4px 0 var(--ink);
+  background: linear-gradient(180deg, var(--sun1) 0 55%, var(--sun2) 55% 100%); color: var(--ink);
+  font: 400 16px/1 Anton, Impact, sans-serif; letter-spacing: 1.2px; padding: 13px 10px 12px; }
+.look-e .astory .scont:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.look-e .panel.album { padding-top: 34px; }
+.look-e .panel.album .close { top: 8px; right: 8px; }

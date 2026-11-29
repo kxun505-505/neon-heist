@@ -17,7 +17,8 @@
   document.documentElement.classList.toggle('test-solo', !!TEST_LEVEL);
   const UNLOCK_ALL = !!TEST_LEVEL || /[?&]unlock/.test(location.search);
   // 劫案皮肤的两种画法：A 'paint' 烤漆管（默认）；B 'cine' 电影感（高清金属 + 夕阳调色 + 胶片颗粒），?look=cine 或测试页上的切换按钮
-  let LOOK = (location.search.match(/[?&]look=([\w-]+)/) || [])[1] || (() => { try { return localStorage.getItem('neonheist-look'); } catch (e) { return null; } })() || document.documentElement.dataset.look || 'paint'; // 测试页可以用 <html data-look="g"> 指定默认画法
+  // 优先级：URL 的 ?look= > <html data-look>（正式外观写死，手机换了新版本不会被以前存下的画法拉回去）> localStorage（测试页的 A-G 切换）> 默认 paint
+  let LOOK = (location.search.match(/[?&]look=([\w-]+)/) || [])[1] || document.documentElement.dataset.look || (() => { try { return localStorage.getItem('neonheist-look'); } catch (e) { return null; } })() || 'paint';
   // C 'cine-clean'：电影感，但消除零件时不撒钞票（用户 11-28：消除时画面太乱）
   // D 'real'：写实高清（用户 11-28：在 C 的基础上，更接近写实大作的美术、更清晰、锁扣小 15%、正式的按钮）
   // E 'e'：按 docs/art-bible.md 统一（场景层写实 + 界面层海报风，7 色色板，一个光源，背景虚化，没有保险柜门板）
@@ -1410,6 +1411,27 @@
       cx + c * (R.r + k.len - rad * 0.7), cy + s * (R.r + k.len - rad * 0.7), '#4a3550', STEM, false);
     ctx.save();
     ctx.translate(x, y);
+    if (GLOOK) {
+      // G 漫画：和圆环、锁扣同一套画法 —— 墨线 + 两阶硬边 + 硬高光，不用柔和渐变
+      ctx.beginPath(); ctx.arc(0, 0, rad + 2.6, 0, TAU); ctx.fillStyle = INK; ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, rad, 0, TAU); ctx.fillStyle = '#ef4a2f'; ctx.fill();
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, 0, rad, 0, TAU); ctx.clip();
+      // 右下暗面（一个偏右下的大圆切出硬边月牙）
+      ctx.fillStyle = 'rgba(96,8,20,0.55)';
+      ctx.beginPath(); ctx.arc(rad * 0.62, rad * 0.62, rad * 0.98, 0, TAU); ctx.fill();
+      // 钢箍：横跨球体的一条奶白带 + 墨线
+      ctx.strokeStyle = INK; ctx.lineWidth = rad * 0.42;
+      ctx.beginPath(); ctx.moveTo(-rad, -rad * 0.22); ctx.lineTo(rad, -rad * 0.22); ctx.stroke();
+      ctx.strokeStyle = CREAM; ctx.lineWidth = rad * 0.26;
+      ctx.beginPath(); ctx.moveTo(-rad, -rad * 0.22); ctx.lineTo(rad, -rad * 0.22); ctx.stroke();
+      ctx.restore();
+      // 硬高光（左上）
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.ellipse(-rad * 0.38, -rad * 0.46, rad * 0.24, rad * 0.15, -0.6, 0, TAU); ctx.fill();
+      ctx.restore();
+      return;
+    }
     // 外壳
     ctx.fillStyle = 'rgba(10,2,12,0.92)';
     ctx.beginPath(); ctx.arc(0, 0, rad + 1.6, 0, TAU); ctx.fill();
@@ -1545,7 +1567,8 @@
       ctx.restore();
     }
     const glow = 1 + lf * 1.2 + (hint && hint.i === i ? 0.8 + 0.6 * Math.sin(now / 160) : 0);
-    for (const k of R.knobs) drawKnob(R, cx, cy, ang, k, glow);
+    // 普通凸钉先画（会被圆环的管子压住一点，正好长在管子上）；炸弹最后画，否则半径 16 的球会被自己的管子吃掉一半
+    for (const k of R.knobs) if (!k.bomb) drawKnob(R, cx, cy, ang, k, glow);
     // 滑脱后留在主环上的杆和空夹套，跟着主环一起转
     for (const L of G.links) {
       if (L.owner !== i || S.link[L.k]) continue;
@@ -1558,6 +1581,7 @@
     if (R.gap) { const g = R.gap.at + ang; arcTube(cx, cy, R.r, g + R.gap.w / 2, g - R.gap.w / 2 + TAU, R.color, tw, glow, false, ang); }
     else arcTube(cx, cy, R.r, 0, TAU, R.color, tw, glow, true, ang);
     if (HEIST) dialMarks(R, cx, cy, ang, tw);
+    for (const k of R.knobs) if (k.bomb) drawKnob(R, cx, cy, ang, k, glow);
   }
 
   // 劫案皮肤：密码盘刻度（每 12° 一条，每 36° 一条长的），跟着环转；缺口两端是机加工的钢制槽口

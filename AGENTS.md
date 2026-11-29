@@ -110,7 +110,7 @@ NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
 | 网址 | 内容 | 分支 |
 |---|---|---|
 | 正式版 neon-heist | 停在 11-25 的旧版本 | `main` |
-| 测试版 neon-loops-staging | **11-29 起 = 最新代码 + 100 关**（5 章，第 20 关后占位女生）。分支 `fx-100` | `staging` = `fx-100` |
+| 测试版 neon-loops-staging | **11-29 起 = 最新代码 + 100 关 + 正式外观**（`data-skin="heist" data-look="g"`，5 章，第 20 关后占位女生）。分支 `fx-100` | `staging` = `fx-100` |
 | 第三个网址 neon-loops-cd | **第 1 章第 1-5 关剧情小样**，G 漫画画法。`?test=28` 可以打开第 28 关的美术测试 | `pub-heist` → cd 的 main |
 | 开发主线 | 最新的全部代码和文档，备份在 neon-heist 仓库的 `dev` 分支 | `fx-100` → origin 的 `dev` |
 
@@ -126,6 +126,8 @@ NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
   - 结算画面有「每关后看剧情」开关，默认打开；相册里可以一集一集连播。
 - 陪玩女生的反应规则 v2 见 `docs/girl-reactions.md`。Kira 一共 9 个表情，smirk 和 excited 是 11-28 新加的。
 - 左下按钮只留图标，右上金额框缩小，标题只留「章节名 · 章内关卡号」（这几条只在劫案皮肤 E/F/G 里）。首页关卡卡片只显示总关卡号。
+- **正式外观 = 劫案皮肤 + G 漫画**（11-29 用户确认，写死在 `index.html` 的 `<html data-skin="heist" data-look="g">`）。`LOOK` 优先级是 `?look=` > `data-look` > `localStorage`（测试页 A-G 切换）> `paint`，所以正式版不会被旧的本地画法拉回去。
+- 主页 / 相册 / 结算 / 设置四块在 `.look-e` 下也是海报风（`style.css` 末尾那一节，约 160 行）。classic / paint 皮肤不受影响，测试页照旧。新皮肤下的 HUD 66px、按钮栏 76px、工具按钮 48px 是**和 `src/layout.js` 的 REF 对齐过的**，改这些尺寸会让 `layout.html` 的参考屏缩放对不上，要一起改。
 
 **进行中**
 - **第 1-100 关已经上线测试版**（11-29）。100 关 = 5 章，第 5 章 `MIDNIGHT RUN`。第 20 关之后都是占位女生（`PLACEHOLDER_GIRL`），第 1 章仍是 Kira。
@@ -136,7 +138,7 @@ NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
 - 第 1 章第 6-20 关的剧情页（第 2-4 环），按 `docs/story.md` 第 4 节展开，用 `tools/gpt-pack.py` 生成新的出图任务包。
 - 首页顶部的相册条，从照片改成显示剧情插画。
 - 第 2-5 章的女生（Juno、Margaux、Dahlia、Sable）的设定和立绘；Kira 的立绘以后可能也要按漫画风重画（规范第 8 节）。
-- 劫案皮肤 G 设为默认画法（现在默认还是旧的霓虹画法，要加 `?skin=heist&look=g`）。设为默认前，先问用户。
+- ~~劫案皮肤 G 设为默认画法~~ 已完成（11-29，用户要求把第三个链接的 UI 搬到测试版，`index.html` 写死 `data-skin="heist" data-look="g"`）。
 - 第 2 页插画（Dorian 泼酒）不要用在商店截图里。
 - 测试版仓库名、正式版更新：同第 4 节，都要先问用户。
 
