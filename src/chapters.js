@@ -8,6 +8,30 @@
   'use strict';
   const PER_CHAPTER = 20, SET = 5; // 5 关一组：4 张照片 + 1 段视频
 
+  // 第 2 章起的陪玩角色都还是占位：同一个轮廓（用第 1 章的，关卡按它避让生成）+ ch2 的占位立绘。
+  // 正式设定和立绘做好一章，就把那一章的 girl 换成真数据，其他章继续共用这个。
+  const PLACEHOLDER_GIRL = {
+        name: 'Coming soon',
+        side: 'right',
+        mask: [[0.296, 0.581], [0.248, 0.69], [0.184, 0.707], [0.16, 0.721], [0.112, 0.804], [0.091, 0.898], [0.109, 0.952], [0.125, 0.951], [0.126, 0.893], [0.112, 0.811]],
+        expr: ['idle', 'happy', 'surprised', 'wink', 'pout', 'thinking', 'blink'].reduce((o, e) => { o[e] = 'assets/ch2/girl/' + e + '.svg'; return o; }, {}),
+        lines: {
+          greet: {
+            en: ['Welcome to the city. Lights are on, let\'s play.'], ja: ['街へようこそ。ネオンが点いたわ、始めよう。'], ko: ['도시에 온 걸 환영해. 불 켜졌어, 시작하자.'],
+            pt: ['Bem-vindo à cidade. As luzes acenderam, vamos jogar.'], zh: ['欢迎来到霓虹城，灯亮了，开始吧。'], ru: ['Добро пожаловать в город. Огни горят, играем.'],
+          },
+          stuck: {
+            en: ['Take a breath. Which one is really free?'], ja: ['深呼吸。本当に動けるのはどれ？'], ko: ['숨 한번 쉬고. 진짜 풀린 건 뭘까?'],
+            pt: ['Respira. Qual está livre de verdade?'], zh: ['深呼吸，哪个才是真正能动的？'], ru: ['Выдохни. Какое кольцо по-настоящему свободно?'],
+          },
+          combo: { en: ['Smooth!'], ja: ['なめらか！'], ko: ['깔끔해!'], pt: ['Suave!'], zh: ['漂亮！'], ru: ['Чисто!'] },
+          clear: { en: ['City lights, cleared.'], ja: ['街の灯り、クリア。'], ko: ['도시 불빛, 클리어.'], pt: ['Luzes da cidade, limpas.'], zh: ['霓虹，搞定。'], ru: ['Огни города — пройдено.'] },
+          photo: { en: ['New photo unlocked.'], ja: ['新しい写真が解放されたよ。'], ko: ['새 사진이 열렸어.'], pt: ['Nova foto liberada.'], zh: ['解锁了一张新照片。'], ru: ['Новое фото открыто.'] },
+          video: { en: ['New video unlocked.'], ja: ['新しい動画が解放されたよ。'], ko: ['새 영상이 열렸어.'], pt: ['Novo vídeo liberado.'], zh: ['解锁了一段新视频。'], ru: ['Новое видео открыто.'] },
+          hint: { en: ['Here, watch.'], ja: ['ほら、見てて。'], ko: ['자, 봐봐.'], pt: ['Olha aqui.'], zh: ['看这里。'], ru: ['Смотри.'] },
+        },
+      };
+
   root.RRChapters = {
     PER_CHAPTER, SET,
     // 第 n 关（从 0 数）的奖励：{ kind: 'photo' | 'video', i: 在本章里的序号 }
@@ -176,34 +200,15 @@
         id: 'ch2',
         name: 'NEON CITY',
         bg: 1, // 霓虹城市
-        // 第 2 章陪玩角色：占位（正式立绘和设定还没做）。轮廓先用第 1 章的，关卡就是按它避让生成的
-        girl: {
-          name: 'Coming soon',
-          side: 'right',
-          mask: [[0.296, 0.581], [0.248, 0.69], [0.184, 0.707], [0.16, 0.721], [0.112, 0.804], [0.091, 0.898], [0.109, 0.952], [0.125, 0.951], [0.126, 0.893], [0.112, 0.811]],
-          expr: ['idle', 'happy', 'surprised', 'wink', 'pout', 'thinking', 'blink'].reduce((o, e) => { o[e] = 'assets/ch2/girl/' + e + '.svg'; return o; }, {}),
-          lines: {
-            greet: {
-              en: ['Welcome to the city. Lights are on, let\'s play.'], ja: ['街へようこそ。ネオンが点いたわ、始めよう。'], ko: ['도시에 온 걸 환영해. 불 켜졌어, 시작하자.'],
-              pt: ['Bem-vindo à cidade. As luzes acenderam, vamos jogar.'], zh: ['欢迎来到霓虹城，灯亮了，开始吧。'], ru: ['Добро пожаловать в город. Огни горят, играем.'],
-            },
-            stuck: {
-              en: ['Take a breath. Which one is really free?'], ja: ['深呼吸。本当に動けるのはどれ？'], ko: ['숨 한번 쉬고. 진짜 풀린 건 뭘까?'],
-              pt: ['Respira. Qual está livre de verdade?'], zh: ['深呼吸，哪个才是真正能动的？'], ru: ['Выдохни. Какое кольцо по-настоящему свободно?'],
-            },
-            combo: { en: ['Smooth!'], ja: ['なめらか！'], ko: ['깔끔해!'], pt: ['Suave!'], zh: ['漂亮！'], ru: ['Чисто!'] },
-            clear: { en: ['City lights, cleared.'], ja: ['街の灯り、クリア。'], ko: ['도시 불빛, 클리어.'], pt: ['Luzes da cidade, limpas.'], zh: ['霓虹，搞定。'], ru: ['Огни города — пройдено.'] },
-            photo: { en: ['New photo unlocked.'], ja: ['新しい写真が解放されたよ。'], ko: ['새 사진이 열렸어.'], pt: ['Nova foto liberada.'], zh: ['解锁了一张新照片。'], ru: ['Новое фото открыто.'] },
-            video: { en: ['New video unlocked.'], ja: ['新しい動画が解放されたよ。'], ko: ['새 영상이 열렸어.'], pt: ['Novo vídeo liberado.'], zh: ['解锁了一段新视频。'], ru: ['Новое видео открыто.'] },
-            hint: { en: ['Here, watch.'], ja: ['ほら、見てて。'], ko: ['자, 봐봐.'], pt: ['Olha aqui.'], zh: ['看这里。'], ru: ['Смотри.'] },
-          },
-        },
+        girl: PLACEHOLDER_GIRL,
         // 占位图：照片 1-16（第 21-24、26-29、31-34、36-39 关）；视频还没做
         photos: Array.from({ length: 16 }, (_, k) => 'assets/ch2/photo' + (k + 1) + '.svg'),
         videos: Array(4).fill(null),
       },
-      { id: 'ch3', name: 'GOLDEN BEACH', bg: 2, girl: null, photos: Array(16).fill(null), videos: Array(4).fill(null) },
-      { id: 'ch4', name: 'BAYOU DUSK', bg: 3, girl: null, photos: Array(16).fill(null), videos: Array(4).fill(null) },
+      { id: 'ch3', name: 'GOLDEN BEACH', bg: 2, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
+      { id: 'ch4', name: 'BAYOU DUSK', bg: 3, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
+      // 第 5 章（第 81-100 关）：100 关 = 5 章，补上第 5 章。背景复用霓虹城，角色继续用占位
+      { id: 'ch5', name: 'MIDNIGHT RUN', bg: 1, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
     ],
   };
 })(typeof window !== 'undefined' ? window : globalThis);
