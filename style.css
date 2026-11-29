@@ -302,7 +302,6 @@ body:has(#menu.show) #tip { opacity: 0; pointer-events: none; }
   background: linear-gradient(0deg, rgba(10,3,30,0.9), rgba(10,3,30,0)); }
 .ph .mid { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; text-shadow: 0 0 12px rgba(255,61,242,0.9); }
 .ph.video.got { background: linear-gradient(160deg, #ff3d9a, #ff8a4c); }
-.ph.story { background-size: cover; background-position: center; }
 .ph.new::after { content: 'NEW'; position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 900; padding: 2px 5px; border-radius: 6px; background: #ff3d6a; }
 .ph.soon { opacity: 0.55; }
 /* 章节切换 */

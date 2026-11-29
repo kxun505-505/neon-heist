@@ -64,6 +64,7 @@ async function idle(p) {
         count: document.getElementById('albumCount').textContent.trim(),
         strip: q('#albumStrip .ph').length,
         stripGot: q('#albumStrip .ph.got').length,
+        stripFirst: (() => { const c = document.querySelector('#albumStrip .ph'); return { cls: c?.className, img: !!c?.querySelector('img'), mid: c?.querySelector('.mid')?.textContent }; })(),
         chapters: RRChapters.list.length, levels: RRLevels.length,
         hudTitle: getComputedStyle(document.querySelector('#hud .title')).opacity,
         score: getComputedStyle(document.getElementById('scoreBox')).opacity,
@@ -81,6 +82,7 @@ async function idle(p) {
     ok(/LEVEL 1/.test(d.play), 'PLAY 按钮指向第 1 关', d.play);
     ok(d.count === '0/20', '相册计数 0/20', d.count);
     ok(d.strip === 20 && d.stripGot === 0, '相册条 20 格、全部未解锁', d);
+    ok(/tease/.test(d.stripFirst.cls) && !d.stripFirst.img, '未解锁的剧情卡只显示锁，不提前剧透插画', d.stripFirst);
     ok(d.hudTitle === '0' && d.score === '0' && d.tools === '0', '主页上不显示关卡名/分数/底部按钮', d);
     ok(d.gear === '1', '设置按钮仍可用', d.gear);
 
@@ -136,7 +138,7 @@ async function idle(p) {
     ok(d.count === '5/20', '相册计数 5/20', d.count);
     ok(d.locked === 14, '第 6 关开放', d.locked);
     ok(/LEVEL 6/.test(d.play), 'PLAY 指向第 6 关', d.play);
-    ok(d.first.every((f) => /story/.test(f.cls) && /Episode/.test(f.badge) && !f.img && f.bg), '第 1-5 格是剧情卡（缩略图 + Episode N），不是照片', d.first);
+    ok(d.first.every((f) => /story/.test(f.cls) && /Episode/.test(f.badge) && f.img), '第 1-5 格是剧情卡（插画 + Episode N），不是照片', d.first);
     ok(/Clear level 6/.test(d.sixth.badge) && /photo/.test(d.sixth.cls), '第 6 格是第 6 关的照片奖励（未通关，显示 Clear level 6）', d.sixth);
     ok(/Story/.test(d.card1rw || ''), '关卡卡片第 1 关标 Story', d.card1rw);
     ok(/Photo 5/.test(d.card6 || ''), '关卡卡片第 6 关标 Photo 5', d.card6);

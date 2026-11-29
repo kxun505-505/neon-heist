@@ -866,9 +866,8 @@
       const label = have ? (st ? t('episodeN', { n: ep }) : rw.kind === 'video' ? t('videoN', { n: rw.i + 1 }) : t('photoN', { n: rw.i + 1 })) : src ? t('unlockAt', { n: n + 1 }) : t('comingSoon');
       const c = document.createElement('button');
       c.className = 'ph ' + rw.kind + (have ? ' got' : src ? ' tease' : ' soon') + (have && isNew ? ' new' : '');
-      if (rw.kind === 'photo' && src) c.innerHTML = '<img src="' + src + '" alt="" loading="lazy" decoding="async">';
-      // 剧情卡：拿第一页插画（或视频封面）当缩略图，让它在相册条里和照片区分开
-      else if (st && src) c.style.backgroundImage = 'linear-gradient(0deg, rgba(10,3,30,0.6), rgba(10,3,30,0.05)), url("' + src + '")';
+      // 照片未解锁时放模糊预览（.tease）；剧情卡解锁后才出插画，锁着就只给一把锁 —— 剧情页不适合提前剧透
+      if (src && (rw.kind === 'photo' || (st && have))) c.innerHTML = '<img src="' + src + '" alt="" loading="lazy" decoding="async">';
       c.innerHTML += (have ? (rw.kind === 'video' || st ? '<span class="mid">▶</span>' : '') : '<span class="mid">' + (src ? '🔒' : '✦') + '</span>') +
         '<span class="badge">' + label + '</span>';
       if (have) {
