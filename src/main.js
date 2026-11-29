@@ -800,7 +800,8 @@
       c.className = 'lvcard' + (open ? '' : ' locked') + (n === levelIndex ? ' current' : '');
       c.dataset.n = n;
       c.innerHTML = (CH.isHard(n) ? '<b class="hard">' + t('hard') + '</b>' : '') + '<span class="big">' + (n + 1) + '</span>' + // 首页只显示总关卡号（用户 11-28：去掉章内编号）
-        '<span class="rw">' + (rw.kind === 'video' ? '▶ ' + t('video') : '✦ ' + t('photoN', { n: rw.i + 1 })) + '</span>' +
+        // 第 1-5 关（有剧情的关卡）奖励是剧情，不是照片：卡片上别写成 Photo N
+        '<span class="rw">' + (rw.kind === 'video' ? '▶ ' + t('video') : rw.kind === 'story' ? '▶ ' + t('story') : '✦ ' + t('photoN', { n: rw.i + 1 })) + '</span>' +
         '<span class="best">' + (open ? (best != null ? '✓ ' + best : '') : '🔒') + '</span>';
       c.addEventListener('click', () => {
         // 点旁边的卡片先滑到中间；点中间那张直接开始
@@ -855,16 +856,25 @@
     box.innerHTML = '';
     let got = 0, total = 0, last = null, teased = false;
     for (let n = ci * PER; n < (ci + 1) * PER; n++) {
-      const rw = CH.rewardAt(n), src = rw.kind === 'video' ? chap.videos[rw.i] : chap.photos[rw.i], have = cleared(n) && src;
+      const rw = CH.rewardAt(n), st = rw.kind === 'story' ? storyOf(n) : null;
+      // 有剧情的关卡奖励是剧情：缩略图用第一页插画（或视频封面），点开播剧情，不能当照片打开
+      const src = st ? (st.pages ? st.pages[0].img : st.poster) : rw.kind === 'video' ? chap.videos[rw.i] : chap.photos[rw.i];
+      const have = cleared(n) && src;
       const isNew = seen[keyOf(ci, rw.kind, rw.i)] === false;
       total++; if (have) got++;
+      const ep = ci * (PER / SETN) + Math.floor((n % PER) / SETN) + 1;
+      const label = have ? (st ? t('episodeN', { n: ep }) : rw.kind === 'video' ? t('videoN', { n: rw.i + 1 }) : t('photoN', { n: rw.i + 1 })) : src ? t('unlockAt', { n: n + 1 }) : t('comingSoon');
       const c = document.createElement('button');
       c.className = 'ph ' + rw.kind + (have ? ' got' : src ? ' tease' : ' soon') + (have && isNew ? ' new' : '');
       if (rw.kind === 'photo' && src) c.innerHTML = '<img src="' + src + '" alt="" loading="lazy" decoding="async">';
-      c.innerHTML += (have ? (rw.kind === 'video' ? '<span class="mid">▶</span>' : '') : '<span class="mid">' + (src ? '🔒' : '✦') + '</span>') +
-        '<span class="badge">' + (have ? (rw.kind === 'video' ? t('videoN', { n: rw.i + 1 }) : t('photoN', { n: rw.i + 1 })) : src ? t('unlockAt', { n: n + 1 }) : t('comingSoon')) + '</span>';
-      if (have) c.addEventListener('click', () => openViewer(rw.kind === 'video' ? 'video' : 'img', src, ci, rw.kind, rw.i));
-      else c.addEventListener('click', () => {
+      // 剧情卡：拿第一页插画（或视频封面）当缩略图，让它在相册条里和照片区分开
+      else if (st && src) c.style.backgroundImage = 'linear-gradient(0deg, rgba(10,3,30,0.6), rgba(10,3,30,0.05)), url("' + src + '")';
+      c.innerHTML += (have ? (rw.kind === 'video' || st ? '<span class="mid">▶</span>' : '') : '<span class="mid">' + (src ? '🔒' : '✦') + '</span>') +
+        '<span class="badge">' + label + '</span>';
+      if (have) {
+        if (st) c.addEventListener('click', () => { markSeen(ci, 'story', n); Story.play(storyItems(n), () => { if ($('menu').classList.contains('show')) renderStrip(homeCh); }); });
+        else c.addEventListener('click', () => openViewer(rw.kind === 'video' ? 'video' : 'img', src, ci, rw.kind, rw.i));
+      } else c.addEventListener('click', () => {
         // 还没解锁：滑到对应关卡
         const card = $('levels').querySelector('[data-n="' + n + '"]');
         if (card) centerCard(card, true);

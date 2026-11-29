@@ -446,3 +446,12 @@
 - **尺寸门槛换了**：老标准「环 ≥ 27.5px、管子 ≥ 9px」是 17 个零件上限时代的。25 个零件时棋盘区 366 宽，5 列格距就要 512 逻辑像素，缩放被压在 0.62-0.72，两个下限不可能同时成立。改成 `src/layout.js` 的 `MIN_PX` = 24.5px 环 / 7.0px 管，`tools/layout.html` 跟着读它。用户 11-29 确认环小一点可以接受。
 - **验收**：`node tools/gen2/verify.js`（100 关、0 无解、0 规则违例、20/20 组困难关最重、立绘位最小净空 2px）；`layout.html` 6 种屏幕 PASS；`smoke.html` 54 项 PASS（章节数断言从写死 4 改成按 `RRChapters.list.length`）；`iostap` / `rehook` PASS。
 - 生成器搬进仓库：`tools/gen2/`（policy / shapes / gen / make-levels / verify），规则文档 `docs/level-rules-v2.md`。
+
+## 11-29：主页系统（章节 / 选关 / 相册）验收，修两处
+
+- 用户原话：「新的主页系统有章节、选关。也可以看所有解锁的照片和视频。查询这个功能并做测试，确保你用的第二个链接有这个功能。」
+- **第二个链接确实有这套主页**：`index.html`、`src/main.js`、`src/chapters.js`、`style.css` 和本地逐字节一致（sha 相同），部署在 `bd06952`。主页一屏 = logo + 本章相册条（20 格）+ 章节按钮（5 个）+ 关卡转盘（每章 20 关）+ PLAY；「View all」是完整相册（剧情区 + 5 章，每章 1 张背景 + 16 照片 + 4 视频位）。
+- **新增 `tools/homecheck.js`**：Playwright + WebKit（iPhone 13 视口）跑真实页面，56 项检查，最后按 iPhone 17（402×874）量一次布局。跑法写在文件头：`NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers node tools/homecheck.js [url]`，不传 url 就测第二个链接。
+- **修 1：剧情关被当成照片关**。`chapters.js` 里第 1-5 关的奖励是剧情（`story`），`renderStrip` 却按 `photos[rw.i]` 取图，显示成「Photo 1-5」，点开是 `photo1.svg` —— 和实际奖励不符。现在相册条里剧情关显示插画缩略图 + `Episode N`，点开直接播剧情（播完标记已读）；关卡卡片上第 1-5 关的奖励文字也改成 `Story`。第 6 关起仍是 Photo 5/6…
+- **修 2：主页上露出游戏 HUD**。`#hud`（关卡名、分数）和底部 Restart/Hint 是半透明主页后面的固定层，会压在 logo 上。现在 `body:has(#menu.show)` 时只留设置按钮，其余隐藏（`style.css`）。`body:has()` 需要 Safari 15.4+。
+- **素材缺口（不是 bug，等图）**：第 1 章 4 张可见照片 + 1 段视频（照片 1-4 的位置被剧情占了，视频 1 同理），第 2 章 16 张照片（4 段视频没有），第 3-5 章 20 格全是 Coming soon。所以第 3-5 章会出现「章节 20/20 通关，但相册 0/20」——因为关卡有了、图还没做。

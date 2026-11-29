@@ -90,7 +90,13 @@ tools/verify.sh smoke.html && UA=iphone tools/verify.sh smoke.html    # 55 项�
 UA=iphone tools/verify.sh iostap.html       # iPhone 上的点击不会落到隐藏面板
 tools/verify.sh rehook.html                 # 转出夹套后还能转回去扣上
 BUDGET=1700000 tools/verify.sh playtest.html  # 用合成触摸事件把每关玩通
+NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
+  node tools/homecheck.js [url]               # 主页：章节 / 选关 / 相册（照片、视频、背景），56 项
+                                              # 不传 url = 第二个链接；传 http://127.0.0.1:8126/index.html = 本地
 ```
+
+`tools/homecheck.js` 用 `.tools/pw` 里的 Playwright + WebKit（没进 git）。本地跑之前先
+`python3 -m http.server 8126 --directory .`，不要用 `python3 -m http.server` 不带 `--directory`。
 
 **用户 Mac 的环境**
 - 系统是 macOS 13.0，新版 Node 跑不了。本地 Node v20 在 `.tools/node/bin`，用之前 `export PATH=$PWD/.tools/node/bin:$PATH`。

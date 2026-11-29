@@ -271,6 +271,12 @@ body.notrans *, body.notrans *::after { transition: none !important; }
 
 /* ---------- 主页（一屏，不上下滚动）：相册 34% + 章节 + 关卡转盘 ---------- */
 .overlay.home { align-items: stretch; background: rgba(8,2,22,0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+/* 主页打开时：关卡名 / 分数 / 底部「重来·提示」/ 提示条都没意义，会透过半透明主页露在 logo 上；设置按钮保留 */
+body:has(#menu.show) #hud .title,
+body:has(#menu.show) #scoreBox,
+body:has(#menu.show) #tools,
+body:has(#menu.show) #tip { opacity: 0; pointer-events: none; }
+#hud .title, #scoreBox, #tools { transition: opacity .2s; }
 .homebox { width: min(100vw, 480px); height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 10px;
   padding: calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 14px); overflow: hidden;
   transform: translateY(10px); transition: transform .3s; }
@@ -296,6 +302,7 @@ body.notrans *, body.notrans *::after { transition: none !important; }
   background: linear-gradient(0deg, rgba(10,3,30,0.9), rgba(10,3,30,0)); }
 .ph .mid { position: absolute; inset: 0; display: grid; place-items: center; font-size: 26px; text-shadow: 0 0 12px rgba(255,61,242,0.9); }
 .ph.video.got { background: linear-gradient(160deg, #ff3d9a, #ff8a4c); }
+.ph.story { background-size: cover; background-position: center; }
 .ph.new::after { content: 'NEW'; position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 900; padding: 2px 5px; border-radius: 6px; background: #ff3d6a; }
 .ph.soon { opacity: 0.55; }
 /* 章节切换 */
