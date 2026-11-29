@@ -266,8 +266,9 @@
       if (blockedTaps.length >= 3) { blockedTaps = []; stuckReact(); }
       if (why === 'owner') {
         // 把它扣住的环闪一下，告诉玩家要先处理谁
-        G.links.forEach((L) => { if (S.link[L.k] && L.owner === i) flashLinks[L.k] = performance.now(); });
-        showTip(t('tipOwner'), 2600);
+        let held = 0;
+        G.links.forEach((L) => { if (S.link[L.k] && L.owner === i) { flashLinks[L.k] = performance.now(); held++; } });
+        showTip(t('tipOwner', { n: held }), 2600);
       } else showTip(t('tipClosed'), 2600);
       return;
     }

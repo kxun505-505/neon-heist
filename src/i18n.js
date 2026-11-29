@@ -16,7 +16,7 @@
       background: 'Background', next: 'Next ›', retry: 'Retry', toLevels: 'Levels', moves: 'Moves: {n}',
       demoDone: 'Demo Complete!', wins: ['Nice!', 'Great!', 'Awesome!', 'Superb!'], musicSoon: 'Music is coming soon',
       how: 'Drag a ring to turn it. Turn its gap onto a clamp to slip it out. When every clamp on a piece is loose, it flies off. Clear the board to win.',
-      tipOwner: 'It still holds other rings. Free those first.', tipClosed: 'Closed rings never turn. Free the rings on it.',
+      tipOwner: 'It still holds {n} rings. Free those first.', tipClosed: 'Closed rings never turn. Free the rings on it.',
       tipBar: 'Bars only slide along their length.', tipHint: 'Follow the hand.', tipDead: 'Dead end. Tap Restart and try again.',
       bgs: ['Sunset Coast', 'Neon City', 'Golden Beach', 'Bayou Dusk'],
       tips: [
@@ -43,7 +43,7 @@
       background: '背景', next: '次へ ›', retry: 'もう一度', toLevels: 'レベル', moves: '操作回数：{n}',
       demoDone: '体験版クリア！', wins: ['ナイス！', 'グレート！', 'すごい！', '最高！'], musicSoon: '音楽は近日追加予定',
       how: 'リングをドラッグして回します。すき間を留め具に合わせると外れます。パーツの留め具がすべて外れると飛んでいきます。全部なくなればクリア。',
-      tipOwner: 'まだ他のリングを留めています。先にそちらを外して。', tipClosed: '閉じたリングは回りません。付いているリングを先に外して。',
+      tipOwner: 'まだ {n} 本のリングを留めています。先にそちらを外して。', tipClosed: '閉じたリングは回りません。付いているリングを先に外して。',
       tipBar: 'バーは長さの方向にしか動きません。', tipHint: '指の動きをまねしてね。', tipDead: '行き止まりです。「やり直す」で再挑戦。',
       bgs: ['サンセットコースト', 'ネオンシティ', 'ゴールデンビーチ', 'バイユーの夕暮れ'],
       tips: [
@@ -70,7 +70,7 @@
       background: '배경', next: '다음 ›', retry: '다시', toLevels: '레벨', moves: '이동 횟수: {n}',
       demoDone: '체험판 클리어!', wins: ['좋아요!', '멋져요!', '대단해요!', '최고예요!'], musicSoon: '음악은 곧 추가됩니다',
       how: '링을 드래그해서 돌리세요. 틈을 고정쇠에 맞추면 빠집니다. 조각의 고정쇠가 모두 풀리면 날아갑니다. 전부 없애면 클리어.',
-      tipOwner: '아직 다른 링을 잡고 있어요. 그 링들을 먼저 빼세요.', tipClosed: '닫힌 링은 돌아가지 않아요. 붙어 있는 링을 먼저 빼세요.',
+      tipOwner: '아직 링 {n}개를 잡고 있어요. 그 링들을 먼저 빼세요.', tipClosed: '닫힌 링은 돌아가지 않아요. 붙어 있는 링을 먼저 빼세요.',
       tipBar: '막대는 길이 방향으로만 움직여요.', tipHint: '손가락을 따라 해 보세요.', tipDead: '막다른 길이에요. 다시 하기를 눌러 주세요.',
       bgs: ['선셋 코스트', '네온 시티', '골든 비치', '늪지의 황혼'],
       tips: [
@@ -97,7 +97,7 @@
       background: 'Fundo', next: 'Próximo ›', retry: 'Repetir', toLevels: 'Níveis', moves: 'Movimentos: {n}',
       demoDone: 'Demo concluída!', wins: ['Boa!', 'Ótimo!', 'Incrível!', 'Perfeito!'], musicSoon: 'Música em breve',
       how: 'Arraste um anel para girá-lo. Leve a abertura até a presilha para soltá-lo. Quando todas as presilhas de uma peça soltam, ela sai voando. Limpe o tabuleiro para vencer.',
-      tipOwner: 'Ele ainda prende outros anéis. Solte-os primeiro.', tipClosed: 'Anéis fechados não giram. Solte os anéis presos nele.',
+      tipOwner: 'Ele ainda prende {n} anéis. Solte-os primeiro.', tipClosed: 'Anéis fechados não giram. Solte os anéis presos nele.',
       tipBar: 'As barras só deslizam no sentido do comprimento.', tipHint: 'Siga a mão.', tipDead: 'Sem saída. Toque em Reiniciar e tente de novo.',
       bgs: ['Costa do Pôr do Sol', 'Cidade Neon', 'Praia Dourada', 'Pântano ao Anoitecer'],
       tips: [
@@ -124,7 +124,7 @@
       background: '背景', next: '下一关 ›', retry: '重玩', toLevels: '关卡', moves: '拖动 {n} 次',
       demoDone: '试玩通关！', wins: ['漂亮！', '厉害！', '太强了！', '完美！'], musicSoon: '音乐即将上线',
       how: '拖动圆环让它转动，把缺口转到夹套处就能脱开。一个零件身上的夹套全部脱开时，它就会飞走。清空棋盘即过关。',
-      tipOwner: '它还扣着别的环，先把被扣住的环转出来。', tipClosed: '闭合的环转不动，先把扣在它身上的环拿掉。',
+      tipOwner: '它还扣着 {n} 个环，先把被扣住的环转出来。', tipClosed: '闭合的环转不动，先把扣在它身上的环拿掉。',
       tipBar: '直杆只能沿着自己的方向推拉。', tipHint: '跟着手指做。', tipDead: '走进死胡同了，点“重来”再试试。',
       bgs: ['日落海岸', '霓虹夜城', '金色海滩', '湿地暮色'],
       tips: [
@@ -151,7 +151,7 @@
       background: 'Фон', next: 'Далее ›', retry: 'Ещё раз', toLevels: 'Уровни', moves: 'Ходов: {n}',
       demoDone: 'Демо пройдено!', wins: ['Отлично!', 'Здорово!', 'Супер!', 'Блестяще!'], musicSoon: 'Музыка скоро появится',
       how: 'Тяните кольцо, чтобы повернуть его. Подведите разрез к зажиму, и кольцо выскользнет. Когда все зажимы детали свободны, она улетает. Очистите поле, чтобы победить.',
-      tipOwner: 'Оно ещё держит другие кольца. Сначала освободите их.', tipClosed: 'Замкнутые кольца не вращаются. Снимите кольца с него.',
+      tipOwner: 'Оно ещё держит кольца: {n}. Сначала освободите их.', tipClosed: 'Замкнутые кольца не вращаются. Снимите кольца с него.',
       tipBar: 'Стержни двигаются только вдоль своей длины.', tipHint: 'Повторяйте за рукой.', tipDead: 'Тупик. Нажмите «Заново» и попробуйте ещё раз.',
       bgs: ['Закатный берег', 'Неоновый город', 'Золотой пляж', 'Сумерки на болоте'],
       tips: [
