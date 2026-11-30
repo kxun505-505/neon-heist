@@ -193,6 +193,23 @@
             { who: 'nico', at: 'bl', en: "…Who's that?", ja: '……あれは誰だ？', ko: '……저건 누구지?', pt: '…Quem é aquele?', zh: '……那是谁？', ru: '…А это кто?' },
           ] }] },
           4: { video: 'assets/ch1/story/v01.mp4', poster: 'assets/ch1/story/v01-poster.jpg' },
+          // 第 2 环（docs/story.md v2 第 112 行）：Dorian 的日落派对，吧台暗号，走廊监控，办公室门前，保险柜里的照片
+          5: { pages: [{ img: 'assets/ch1/story/p05.webp', bubbles: [
+            { who: 'dorian', at: 'tr', en: 'Cancel the sunset party. Tell everyone.', ja: '日曜の夕方のパーティーは中止だ。全員に伝えろ。', ko: '일요일 선셋 파티는 취소야. 모두에게 알려.', pt: 'Cancela a festa do pôr do sol de domingo. Avisa todo mundo.', zh: '取消周日的日落派对，通知所有人。', ru: 'Отмени воскресную вечеринку на закате. Оповести всех.' },
+            { who: 'nico', at: 'bl', en: 'Two limes. No ice.', ja: 'ライム2つ。氷抜きで。', ko: '라임 두 개. 얼음 빼고.', pt: 'Dois limões. Sem gelo.', zh: '两份青柠，不加冰。', ru: 'Два лайма. Без льда.' },
+            { who: 'kira', at: 'tr', en: 'That drink takes a while. Take the hallway.', ja: 'そのドリンク、時間かかるから。廊下を通って。', ko: '그 음료는 시간이 좀 걸려. 복도로 가.', pt: 'Essa bebida demora um pouco. Pega o corredor.', zh: '那杯酒要一会儿，走廊那边。', ru: 'Этот напиток делается долго. Иди через коридор.' },
+          ] }] },
+          6: { pages: [{ img: 'assets/ch1/story/p06.webp', bubbles: [
+            { who: 'nico', at: 'bl', en: 'Walk past the camera twice. Got it?', ja: '2回カメラの前を通る。わかった？', ko: '카메라 앞 두 번 지나가. 알았지?', pt: 'Passa na frente da câmera duas vezes. Entendeu?', zh: '在摄像头前走两次，明白吗？', ru: 'Пройди мимо камеры дважды. Понял?' },
+            { who: 'kira', at: 'tr', en: "Four steps, dead zone. You're on camera.", ja: '4歩で死角。今、映ってるよ。', ko: '네 걸음, 사각지대. 넌 찍히고 있어.', pt: 'Quatro passos, zona morta. Você tá sendo filmado.', zh: '四步，死角。你上镜了。', ru: 'Четыре шага, мёртвая зона. Ты в кадре.' },
+          ] }] },
+          7: { pages: [{ img: 'assets/ch1/story/p07.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: "Someone's coming.", ja: '誰か来る。', ko: '누가 오고 있어.', pt: 'Tem alguém vindo.', zh: '有人来了。', ru: 'Кто-то идёт.' },
+          ] }] },
+          8: { pages: [{ img: 'assets/ch1/story/p08.webp', bubbles: [
+            { who: 'nico', at: 'bl', en: 'Inside. Thirty seconds.', ja: '中に入る。30秒で。', ko: '안으로. 30초.', pt: 'Entrando. Trinta segundos.', zh: '进去了，三十秒。', ru: 'Внутри. Тридцать секунд.' },
+          ] }] },
+          9: { video: 'assets/ch1/story/v02.mp4', poster: 'assets/ch1/story/v02-poster.jpg' },
         },
       },
       // 后面几章还没做关卡和角色，先占位：界面上显示为锁住的章节和背景

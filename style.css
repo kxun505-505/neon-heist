@@ -470,7 +470,7 @@ body:has(#menu.show):not(:has(#album.show)):not(:has(#settings.show)):not(:has(#
 .look-e #tools button span { font-size: 19px; text-shadow: none; }
 .look-e #tools .bi { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center; flex: none;
   border: 2.5px solid var(--ink); color: var(--ink); box-shadow: none; }
-.look-e #tools .bi svg { width: 16px; height: 16px; }
+.look-e #tools .bi svg { width: 20px; height: 20px; }
 .look-e #btnReset .bi { background: #2dd4bf; }
 .look-e #btnHint .bi { background: var(--cream); }
 .look-e #tools button:not(.icon):active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); filter: none; }
@@ -491,7 +491,7 @@ body:has(#menu.show):not(:has(#album.show)):not(:has(#settings.show)):not(:has(#
 .look-e #tools button:not(.icon) { min-width: 0; width: 48px; height: 48px; padding: 0; border-radius: 12px; }
 .look-e #tools button span { display: none; }
 .look-e #tools .bi { width: 34px; height: 34px; border: 0; background: none !important; }
-.look-e #tools .bi svg { width: 26px; height: 26px; }
+.look-e #tools .bi svg { width: 28px; height: 28px; }
 .look-e #scoreBox { width: 112px; height: 38px; padding: 0 8px 0 30px; border-radius: 9px; }
 .look-e #scoreBox::before { left: 7px; width: 18px; height: 12px; margin-top: -6px; border-width: 1.5px; }
 .look-e #score { font-size: 19px; }
