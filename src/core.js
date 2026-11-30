@@ -40,7 +40,8 @@
     } : {
       id: r.id, i, kind: 'ring', x: r.x, y: r.y, r: r.r, color: r.color,
       gap: r.gap ? { at: r.gap.at * DEG, w: r.gap.w * DEG } : null,
-      knobs: (r.knobs || []).map((k) => ({ at: k.at * DEG, len: k.len })),
+      // rad / bomb 要一起带过来：炸弹是半径 16 的凸钉，丢了这两个字段就会被当成 7px 的小钉子
+      knobs: (r.knobs || []).map((k) => ({ at: k.at * DEG, len: k.len, rad: k.rad, bomb: !!k.bomb })),
     }));
     rings.forEach((R) => {
       if (!R.gap) return;
@@ -119,9 +120,10 @@
       out.push({ x: R.x + c * e, y: R.y + sn * e, rad: CLAMP_LEN / 2 });
     }
     for (const k of R.knobs) {
-      const a = k.at + ang, c = Math.cos(a), sn = Math.sin(a);
-      for (let t = R.r + TUBE / 2 + STEM / 2; t < R.r + k.len - KNOB; t += 4) out.push({ x: R.x + c * t, y: R.y + sn * t, rad: STEM / 2 });
-      out.push({ x: R.x + c * (R.r + k.len), y: R.y + sn * (R.r + k.len), rad: KNOB });
+      // rad：凸钉末端半径，默认 KNOB。炸弹用它（16），碰撞和校验都按真实大小算
+      const a = k.at + ang, c = Math.cos(a), sn = Math.sin(a), kr = k.rad || KNOB;
+      for (let t = R.r + TUBE / 2 + STEM / 2; t < R.r + k.len - kr * 0.5; t += 4) out.push({ x: R.x + c * t, y: R.y + sn * t, rad: STEM / 2 });
+      out.push({ x: R.x + c * (R.r + k.len), y: R.y + sn * (R.r + k.len), rad: kr });
     }
     return out;
   }
@@ -293,14 +295,17 @@
 
   /*
    * 把环 i 往 delta 方向转，逐步检测碰撞和滑脱（会原地修改 s）。
-   * events 记录过程中发生的事：{type:'release', k} / {type:'fly', i} / {type:'hit', p}
-   * 只有环 i 扣着的连接会变，所以只在其中某条刚松开时才检查飞走（结果和每一步都检查一样）。
+   * events 记录过程中发生的事：{type:'open', k} / {type:'fly', i} / {type:'hit', p}
+   *
+   * 滑脱：缺口扫到夹套上，这一根管子就被掏空了 —— 连接当场断开，不用等这只环身上的
+   * 所有夹套都松。11-29 之前是「整只环的夹套全对上才断」，但一只环常常被 2 个夹套扣着
+   * （100 关里有 69 只），两个夹套角度差的活口只有几度甚至 0.4°，手指根本对不出来，
+   * 主人环就被永久锁死（第 8、19 关用户报的就是这个）。现在一根一根松。
    */
   function sweep(G, s, i, delta, events) {
     const dir = Math.sign(delta), bar = G.rings[i].kind === 'bar';
     let left = Math.abs(delta), moved = 0;
     const mineL = G.links.filter((L) => L.held === i);
-    let open = mineL.map((L) => s.link[L.k] && isOpen(G, s, L));
     let ctx = sweepCtx(G, s, i);
     while (left > 1e-9) {
       if (!s.ring[i]) break;
@@ -311,18 +316,18 @@
       s.angles[i] = next;
       moved += dir * st;
       left -= st;
-      let opened = false;
-      for (let k = 0; k < mineL.length; k++) {
-        const L = mineL[k];
-        if (!s.link[L.k]) { open[k] = false; continue; }
-        const o = isOpen(G, s, L);
-        if (o && !open[k]) { opened = true; if (events) events.push({ type: 'open', k: L.k }); }
-        else if (!o && open[k] && events) events.push({ type: 'close', k: L.k });
-        open[k] = o;
+      let released = false;
+      for (const L of mineL) {
+        if (!s.link[L.k] || !isOpen(G, s, L)) continue;
+        // 夹套整个落进缺口：管子没了，套筒就是空的了，这根连接不会再扣回来
+        s.link[L.k] = false;
+        released = true;
+        if (events) events.push({ type: 'open', k: L.k });
       }
-      if (opened && cascade(G, s, events)) {
-        ctx = sweepCtx(G, s, i);
-        open = mineL.map((L) => s.link[L.k] && isOpen(G, s, L));
+      if (released) {
+        cascade(G, s, events);   // 松开的连接可能让这只环（或别的环）整只飞走
+        if (!s.ring[i]) break;
+        ctx = sweepCtx(G, s, i); // 主人环身上多了一根空夹套，障碍物要重算
       }
     }
     return moved;
@@ -456,10 +461,11 @@
     // 凸钉必须长在实心管子上，不能悬空在缺口里，也不能和杆、夹套挤在一起
     G.rings.forEach((R) => {
       for (const k of R.knobs) {
-        if (R.gap && Math.abs(angDiff(k.at, R.gap.at)) < R.openHalf + (KNOB + 4) / R.r) problems.push('ring ' + R.id + ' knob in gap');
+        const kr = k.rad || KNOB;
+        if (R.gap && Math.abs(angDiff(k.at, R.gap.at)) < R.openHalf + (kr + 4) / R.r) problems.push('ring ' + R.id + ' knob in gap');
         for (const L of G.links) {
           const dir = L.owner === R.i ? L.stubAt : L.held === R.i ? L.clampAng - s.angles[R.i] : null;
-          if (dir != null && Math.abs(angDiff(k.at, dir)) < (CLAMP_LEN + KNOB * 2) / R.r) problems.push('ring ' + R.id + ' knob touches link');
+          if (dir != null && Math.abs(angDiff(k.at, dir)) < (CLAMP_LEN + kr * 2) / R.r) problems.push('ring ' + R.id + ' knob touches link');
         }
       }
     });

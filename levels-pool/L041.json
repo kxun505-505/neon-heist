@@ -2,7 +2,7 @@
  "n": 41,
  "seed": 37,
  "template": "sq",
- "codeHash": "405a1aaf81b5",
+ "codeHash": "c6f7b62ba659",
  "levelHash": "73dc745b2348",
  "metrics": {
   "pieces": 12,
@@ -30,8 +30,7 @@
   "dead": 0,
   "unknown": 0,
   "trap": 0.5,
-  "ms": 5964,
-  "D": 19
+  "ms": 8563
  },
  "level": {
   "rings": [

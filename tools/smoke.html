@@ -17,7 +17,7 @@
     let w = await load('../index.html');
     w.localStorage.clear();
     w.localStorage.setItem('neonloops-progress-v2', JSON.stringify({ 0: 800, 1: 2200, 2: 3200, 3: 6000, 4: 7000 }));
-    w = await load('../index.html?' + Date.now());
+    w = await load('../index.html?locked&' + Date.now()); // 默认全解锁了，这里要看正式版的锁链
     const errs = [];
     w.addEventListener('error', (e) => errs.push(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno));
     await sleep(600);
@@ -29,7 +29,7 @@
     check('主页转盘列出第 1 章的 20 关', d.querySelectorAll('#levels .lvcard').length === 20);
     const chips = d.querySelectorAll('#chapters .chip');
     check('第 1 章按钮显示进度（' + chips[0].textContent + '）', chips[0].classList.contains('on') && /SUNSET COAST/.test(chips[0].textContent) && /5\/20/.test(chips[0].textContent));
-    check('第 2 章没解锁：按钮锁住', chips.length === 4 && chips[1].classList.contains('locked'));
+    check('第 2 章没解锁：按钮锁住', chips.length === w.RRChapters.list.length && chips[1].classList.contains('locked'));
     chips[1].click(); await sleep(80);
     check('点锁住的章节写明解锁标准（' + $('chapterNote').textContent + '）', /20/.test($('chapterNote').textContent) && chips[0].classList.contains('on'));
     check('转盘停在第 6 关，开始按钮写着第 6 关（' + $('playLabel').textContent + '）', /6/.test($('playLabel').textContent) && !$('btnPlay').classList.contains('locked'));
@@ -105,9 +105,12 @@
       for (let q = 1; q <= 30; q++) { fire('pointermove', at(a0 + (m.delta * q) / 30)); await sleep(5); }
       fire('pointerup', at(a0 + m.delta)); await sleep(50);
     }
-    await sleep(2200);
+    // 劫案皮肤过关要等保险柜门转开（main.js 里 HEIST 分支 2600ms 才弹面板），老版 1900ms。
+    // 女生在 450ms 就先 wink 了，到面板弹出时已经回到 idle，所以这一段时间里采样，别只看最后一帧。
+    let sawWink = false;
+    for (let k = 0; k < 70; k++) { if (w.__neon.girl() === 'wink') sawWink = true; await sleep(50); }
     check('第 1 关通关并弹出过关面板', st().won && $('win').classList.contains('show'));
-    check('过关时角色换成眨眼表情', w.__neon.girl() === 'wink');
+    check('过关时角色换成眨眼表情', sawWink);
     check('重玩已通关的第 1 关，不会再弹出新照片', !$('winPhoto').classList.contains('show'));
     check('过关按钮里的震动开关没被文字覆盖', !w.RRHaptics || $('btnNext').querySelector('span#btnNextLabel') != null);
     $('btnNext').click(); await sleep(200);

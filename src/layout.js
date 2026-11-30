@@ -20,6 +20,16 @@
   };
   const GIRL_PAD = 8;     // 立绘轮廓外再留的空，盖住呼吸、摇摆、弹跳动画
   const MAX_SCALE = 1.45;
+  /*
+   * 参考屏（390×844）上的可读性下限（v2 规则集，第 1-100 关）。
+   *
+   * 老规则是「环 ≥ 27.5px、管子 ≥ 9px」，那是 17 个零件上限时代的标准。现在零件上限放到 25，
+   * 棋盘区只有 366 宽：5 列 × (2×42 + 20) 的格距本身就要 512 宽，缩放被压在 0.62-0.72，
+   * 27.5px 环和 9px 管子在几何上不可能同时成立（实测过 4 列 × 7 行的密集布局，25 个零件
+   * 需要 7 层链深，引擎的空夹套机制撑不住，90/90 全部不可解）。
+   * 用户 11-29 确认：环小一点可以接受。所以下限按「25 个零件时能稳定达到的值」定。
+   */
+  const MIN_PX = { ring: 24.5, tube: 7.0 };
 
   function C() { return root.RRCore; }
 
@@ -136,5 +146,5 @@
     return fit(footprint(lv), REF.area, girlRects(REF.girlBox, mask));
   }
 
-  root.RRLayout = { REF, GIRL_PAD, MAX_SCALE, footprint, boundsOf, girlRects, fit, refFit, clearOf };
+  root.RRLayout = { REF, GIRL_PAD, MAX_SCALE, MIN_PX, footprint, boundsOf, girlRects, fit, refFit, clearOf };
 })(typeof window !== 'undefined' ? window : globalThis);

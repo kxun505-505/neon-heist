@@ -51,10 +51,11 @@
         if (w === 390 && h === 844) {
           const ref = L.refFit(lv, chap.girl && chap.girl.mask);
           if (Math.abs(ref.scale - s) / s > 0.005) probs.push(`缩放 ${s.toFixed(3)} ≠ REF ${ref.scale.toFixed(3)}`);
-          const R = RRGen.RULES, k = RRGen.isHard(n + 1) ? R.HARD_SIZE : 1;
+          // 下限跟 src/layout.js 的 MIN_PX 走（v2 规则集：零件上限 25，见那里的注释）
+          const R = L.MIN_PX;
           const minR = Math.min(...lv.rings.filter((r) => r.type !== 'bar').map((r) => r.r)) * s;
-          if (minR < R.RING_PX_MIN * k - 0.05) probs.push(`最小环 ${minR.toFixed(1)}px`);
-          if (win.RRCore.TUBE * s < R.TUBE_PX_MIN * k - 0.05) probs.push(`管子 ${(win.RRCore.TUBE * s).toFixed(1)}px`);
+          if (minR < R.ring - 0.05) probs.push(`最小环 ${minR.toFixed(1)}px`);
+          if (win.RRCore.TUBE * s < R.tube - 0.05) probs.push(`管子 ${(win.RRCore.TUBE * s).toFixed(1)}px`);
         }
         if (probs.length) bad.push(`L${n + 1} ${probs.join('、')}`);
       }

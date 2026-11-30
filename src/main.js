@@ -15,9 +15,12 @@
   const TEST_TO = +((location.search.match(/[?&]testto=(\d+)/) || [])[1] || document.documentElement.dataset.testTo || 0);
   document.documentElement.classList.toggle('skin-heist', HEIST);
   document.documentElement.classList.toggle('test-solo', !!TEST_LEVEL);
-  const UNLOCK_ALL = !!TEST_LEVEL || /[?&]unlock/.test(location.search);
+  // 11-29 用户要求：测试期默认全解锁（1-100 关 + 全部章节/剧情），不用再手动带 ?unlock。
+  // 发布前把这行改回 /[?&]unlock/ 即可；想复现"新存档只有第 1 关能点"的锁链，访问时带 ?locked。
+  const UNLOCK_ALL = !!TEST_LEVEL || !/[?&]locked/.test(location.search);
   // 劫案皮肤的两种画法：A 'paint' 烤漆管（默认）；B 'cine' 电影感（高清金属 + 夕阳调色 + 胶片颗粒），?look=cine 或测试页上的切换按钮
-  let LOOK = (location.search.match(/[?&]look=([\w-]+)/) || [])[1] || (() => { try { return localStorage.getItem('neonheist-look'); } catch (e) { return null; } })() || document.documentElement.dataset.look || 'paint'; // 测试页可以用 <html data-look="g"> 指定默认画法
+  // 优先级：URL 的 ?look= > <html data-look>（正式外观写死，手机换了新版本不会被以前存下的画法拉回去）> localStorage（测试页的 A-G 切换）> 默认 paint
+  let LOOK = (location.search.match(/[?&]look=([\w-]+)/) || [])[1] || document.documentElement.dataset.look || (() => { try { return localStorage.getItem('neonheist-look'); } catch (e) { return null; } })() || 'paint';
   // C 'cine-clean'：电影感，但消除零件时不撒钞票（用户 11-28：消除时画面太乱）
   // D 'real'：写实高清（用户 11-28：在 C 的基础上，更接近写实大作的美术、更清晰、锁扣小 15%、正式的按钮）
   // E 'e'：按 docs/art-bible.md 统一（场景层写实 + 界面层海报风，7 色色板，一个光源，背景虚化，没有保险柜门板）
@@ -265,8 +268,9 @@
       if (blockedTaps.length >= 3) { blockedTaps = []; stuckReact(); }
       if (why === 'owner') {
         // 把它扣住的环闪一下，告诉玩家要先处理谁
-        G.links.forEach((L) => { if (S.link[L.k] && L.owner === i) flashLinks[L.k] = performance.now(); });
-        showTip(t('tipOwner'), 2600);
+        let held = 0;
+        G.links.forEach((L) => { if (S.link[L.k] && L.owner === i) { flashLinks[L.k] = performance.now(); held++; } });
+        showTip(t('tipOwner', { n: held }), 2600);
       } else showTip(t('tipClosed'), 2600);
       return;
     }
@@ -800,7 +804,8 @@
       c.className = 'lvcard' + (open ? '' : ' locked') + (n === levelIndex ? ' current' : '');
       c.dataset.n = n;
       c.innerHTML = (CH.isHard(n) ? '<b class="hard">' + t('hard') + '</b>' : '') + '<span class="big">' + (n + 1) + '</span>' + // 首页只显示总关卡号（用户 11-28：去掉章内编号）
-        '<span class="rw">' + (rw.kind === 'video' ? '▶ ' + t('video') : '✦ ' + t('photoN', { n: rw.i + 1 })) + '</span>' +
+        // 第 1-5 关（有剧情的关卡）奖励是剧情，不是照片：卡片上别写成 Photo N
+        '<span class="rw">' + (rw.kind === 'video' ? '▶ ' + t('video') : rw.kind === 'story' ? '▶ ' + t('story') : '✦ ' + t('photoN', { n: rw.i + 1 })) + '</span>' +
         '<span class="best">' + (open ? (best != null ? '✓ ' + best : '') : '🔒') + '</span>';
       c.addEventListener('click', () => {
         // 点旁边的卡片先滑到中间；点中间那张直接开始
@@ -855,16 +860,24 @@
     box.innerHTML = '';
     let got = 0, total = 0, last = null, teased = false;
     for (let n = ci * PER; n < (ci + 1) * PER; n++) {
-      const rw = CH.rewardAt(n), src = rw.kind === 'video' ? chap.videos[rw.i] : chap.photos[rw.i], have = cleared(n) && src;
+      const rw = CH.rewardAt(n), st = rw.kind === 'story' ? storyOf(n) : null;
+      // 有剧情的关卡奖励是剧情：缩略图用第一页插画（或视频封面），点开播剧情，不能当照片打开
+      const src = st ? (st.pages ? st.pages[0].img : st.poster) : rw.kind === 'video' ? chap.videos[rw.i] : chap.photos[rw.i];
+      const have = cleared(n) && src;
       const isNew = seen[keyOf(ci, rw.kind, rw.i)] === false;
       total++; if (have) got++;
+      const ep = ci * (PER / SETN) + Math.floor((n % PER) / SETN) + 1;
+      const label = have ? (st ? t('episodeN', { n: ep }) : rw.kind === 'video' ? t('videoN', { n: rw.i + 1 }) : t('photoN', { n: rw.i + 1 })) : src ? t('unlockAt', { n: n + 1 }) : t('comingSoon');
       const c = document.createElement('button');
       c.className = 'ph ' + rw.kind + (have ? ' got' : src ? ' tease' : ' soon') + (have && isNew ? ' new' : '');
-      if (rw.kind === 'photo' && src) c.innerHTML = '<img src="' + src + '" alt="" loading="lazy" decoding="async">';
-      c.innerHTML += (have ? (rw.kind === 'video' ? '<span class="mid">▶</span>' : '') : '<span class="mid">' + (src ? '🔒' : '✦') + '</span>') +
-        '<span class="badge">' + (have ? (rw.kind === 'video' ? t('videoN', { n: rw.i + 1 }) : t('photoN', { n: rw.i + 1 })) : src ? t('unlockAt', { n: n + 1 }) : t('comingSoon')) + '</span>';
-      if (have) c.addEventListener('click', () => openViewer(rw.kind === 'video' ? 'video' : 'img', src, ci, rw.kind, rw.i));
-      else c.addEventListener('click', () => {
+      // 照片未解锁时放模糊预览（.tease）；剧情卡解锁后才出插画，锁着就只给一把锁 —— 剧情页不适合提前剧透
+      if (src && (rw.kind === 'photo' || (st && have))) c.innerHTML = '<img src="' + src + '" alt="" loading="lazy" decoding="async">';
+      c.innerHTML += (have ? (rw.kind === 'video' || st ? '<span class="mid">▶</span>' : '') : '<span class="mid">' + (src ? '🔒' : '✦') + '</span>') +
+        '<span class="badge">' + label + '</span>';
+      if (have) {
+        if (st) c.addEventListener('click', () => { markSeen(ci, 'story', n); Story.play(storyItems(n), () => { if ($('menu').classList.contains('show')) renderStrip(homeCh); }); });
+        else c.addEventListener('click', () => openViewer(rw.kind === 'video' ? 'video' : 'img', src, ci, rw.kind, rw.i));
+      } else c.addEventListener('click', () => {
         // 还没解锁：滑到对应关卡
         const card = $('levels').querySelector('[data-n="' + n + '"]');
         if (card) centerCard(card, true);
@@ -1367,47 +1380,57 @@
     };
   }
 
+  /*
+   * 凸钉。楼上的 k.rad 决定末端尺寸（普通钉 7，炸弹 16）——11-29 用户要求：炸弹不再画成红球，
+   * 统一用普通锁扣的画法，只是尺寸大一号。碰撞在 core.js 里用的就是同一个 rad，
+   * 所以「看着多大就挡多大」，只是形状不再是特殊标记。
+   */
   function drawKnob(R, cx, cy, ang, k, glow) {
     const a = k.at + ang, c = Math.cos(a), s = Math.sin(a);
-    const r0 = R.r + TUBE / 2 - 2, r1 = R.r + k.len - KNOB * 0.6;
+    const rad = k.rad || KNOB;
+    const r0 = R.r + TUBE / 2 - 2, r1 = Math.max(r0 + 3, R.r + k.len - rad * 0.6);
     lineTube(cx + c * r0, cy + s * r0, cx + c * r1, cy + s * r1, R.color, STEM, glow);
-    if (HEIST) { drawSensor(R, cx + c * (R.r + k.len), cy + s * (R.r + k.len), a, k); return; }
+    if (HEIST) { drawSensor(R, cx + c * (R.r + k.len), cy + s * (R.r + k.len), a, k, rad); return; }
     // 末端方块
     ctx.save();
     ctx.translate(cx + c * (R.r + k.len), cy + s * (R.r + k.len));
     ctx.rotate(a);
+    const h = rad * 0.94; // 方头略小于碰撞圆，圆角吃掉一点，视觉上和判定基本一致
     ctx.fillStyle = 'rgba(12,2,30,0.85)';
-    roundRect(-KNOB - 1.5, -KNOB - 1.5, KNOB * 2 + 3, KNOB * 2 + 3, 4); ctx.fill();
-    const kg = ctx.createLinearGradient(0, -KNOB, 0, KNOB);
+    roundRect(-h - 1.5, -h - 1.5, h * 2 + 3, h * 2 + 3, 4); ctx.fill();
+    const kg = ctx.createLinearGradient(0, -h, 0, h);
     kg.addColorStop(0, darken(R.color, 0.4)); kg.addColorStop(0.3, lighten(R.color, 0.6)); kg.addColorStop(0.55, R.color); kg.addColorStop(1, darken(R.color, 0.45));
     ctx.fillStyle = kg;
-    roundRect(-KNOB, -KNOB, KNOB * 2, KNOB * 2, 3); ctx.fill();
+    roundRect(-h, -h, h * 2, h * 2, Math.max(3, rad * 0.26)); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.fillRect(-KNOB + 2, -KNOB * 0.45, KNOB * 2 - 4, 1.4);
+    ctx.fillRect(-h + 2, -h * 0.45, h * 2 - 4, Math.max(1.4, rad * 0.1));
     ctx.restore();
   }
 
-  // 劫案皮肤：凸钉 = 警报触点。深色钢壳 + 主色边 + 中间一颗慢慢呼吸的红灯；最近被撞过就亮成一片
+
+  // 劫案皮肤：凸钉 = 警报触点。深色钢壳 + 主色边 + 中间一颗慢慢呼吸的红灯；最近被撞过就亮成一片。
+  // rad 由 k.rad 传进来（普通 7 / 大钉 16），壳、边、灯按同一比例放大，画法只有一套。
   let alarmT = 0;
-  function drawSensor(R, x, y, a, k) {
+  function drawSensor(R, x, y, a, k, rad) {
     const now = performance.now(), hitK = Math.max(0, 1 - (now - alarmT) / 450);
+    const R0 = (rad || KNOB) * 0.94, LED = Math.max(2.6, (rad || KNOB) * 0.18);
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    ctx.fillStyle = 'rgba(8,2,20,0.95)'; roundRect(-KNOB - 1.5, -KNOB - 1.5, KNOB * 2 + 3, KNOB * 2 + 3, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(8,2,20,0.95)'; roundRect(-R0 - 1.5, -R0 - 1.5, R0 * 2 + 3, R0 * 2 + 3, 4); ctx.fill();
     let kg;
-    if (GLOOK) kg = litGrad(a, KNOB * 1.2, [[0, '#eeeaf8'], [0.45, '#eeeaf8'], [0.45, '#a9a5c0'], [1, '#a9a5c0']]);
-    else if (ELOOK) kg = litGrad(a, KNOB * 1.2, STEEL);
-    else { kg = ctx.createLinearGradient(0, -KNOB, 0, KNOB); kg.addColorStop(0, '#6a6684'); kg.addColorStop(0.3, '#d9d6ee'); kg.addColorStop(0.55, '#4a4660'); kg.addColorStop(1, '#25222f'); }
-    ctx.fillStyle = kg; roundRect(-KNOB, -KNOB, KNOB * 2, KNOB * 2, 3); ctx.fill();
-    ctx.strokeStyle = R.color; ctx.lineWidth = 1.3; roundRect(-KNOB + 1.2, -KNOB + 1.2, KNOB * 2 - 2.4, KNOB * 2 - 2.4, 2); ctx.stroke();
+    if (GLOOK) kg = litGrad(a, R0 * 1.2, [[0, '#eeeaf8'], [0.45, '#eeeaf8'], [0.45, '#a9a5c0'], [1, '#a9a5c0']]);
+    else if (ELOOK) kg = litGrad(a, R0 * 1.2, STEEL);
+    else { kg = ctx.createLinearGradient(0, -R0, 0, R0); kg.addColorStop(0, '#6a6684'); kg.addColorStop(0.3, '#d9d6ee'); kg.addColorStop(0.55, '#4a4660'); kg.addColorStop(1, '#25222f'); }
+    ctx.fillStyle = kg; roundRect(-R0, -R0, R0 * 2, R0 * 2, Math.max(3, R0 * 0.28)); ctx.fill();
+    ctx.strokeStyle = R.color; ctx.lineWidth = Math.max(1.3, R0 * 0.13); roundRect(-R0 + 1.2, -R0 + 1.2, R0 * 2 - 2.4, R0 * 2 - 2.4, Math.max(2, R0 * 0.2)); ctx.stroke();
     const p = 0.45 + 0.4 * (0.5 + 0.5 * Math.sin(now / 420 + k.at * 7)), on = Math.min(1, p + hitK);
     ctx.globalCompositeOperation = 'lighter';
-    const lg = ctx.createRadialGradient(0, 0, 0, 0, 0, KNOB * (1.6 + hitK * 1.6));
+    const lg = ctx.createRadialGradient(0, 0, 0, 0, 0, R0 * (1.6 + hitK * 1.6));
     lg.addColorStop(0, 'rgba(255,70,90,' + 0.8 * on + ')'); lg.addColorStop(1, 'rgba(255,40,70,0)');
-    ctx.fillStyle = lg; ctx.fillRect(-KNOB * 3.4, -KNOB * 3.4, KNOB * 6.8, KNOB * 6.8);
+    ctx.fillStyle = lg; ctx.fillRect(-R0 * 3.4, -R0 * 3.4, R0 * 6.8, R0 * 6.8);
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = 'rgb(' + Math.round(120 + 135 * on) + ',' + Math.round(20 + 60 * on) + ',' + Math.round(30 + 50 * on) + ')';
-    ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, TAU); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(-0.8, -0.9, 0.8, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, LED, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(-LED * 0.32, -LED * 0.34, LED * 0.3, 0, TAU); ctx.fill();
     ctx.restore();
   }
 
@@ -1505,7 +1528,8 @@
       ctx.restore();
     }
     const glow = 1 + lf * 1.2 + (hint && hint.i === i ? 0.8 + 0.6 * Math.sin(now / 160) : 0);
-    for (const k of R.knobs) drawKnob(R, cx, cy, ang, k, glow);
+    // 普通凸钉先画（会被圆环的管子压住一点，正好长在管子上）；炸弹最后画，否则半径 16 的球会被自己的管子吃掉一半
+    for (const k of R.knobs) if (!k.bomb) drawKnob(R, cx, cy, ang, k, glow);
     // 滑脱后留在主环上的杆和空夹套，跟着主环一起转
     for (const L of G.links) {
       if (L.owner !== i || S.link[L.k]) continue;
@@ -1518,6 +1542,7 @@
     if (R.gap) { const g = R.gap.at + ang; arcTube(cx, cy, R.r, g + R.gap.w / 2, g - R.gap.w / 2 + TAU, R.color, tw, glow, false, ang); }
     else arcTube(cx, cy, R.r, 0, TAU, R.color, tw, glow, true, ang);
     if (HEIST) dialMarks(R, cx, cy, ang, tw);
+    for (const k of R.knobs) if (k.bomb) drawKnob(R, cx, cy, ang, k, glow);
   }
 
   // 劫案皮肤：密码盘刻度（每 12° 一条，每 36° 一条长的），跟着环转；缺口两端是机加工的钢制槽口

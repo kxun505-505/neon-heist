@@ -1,0 +1,150 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>NEON HEIST · 图标小样</title>
+<!--
+  App 图标 / logo 小样（用户 11-29）：
+  1. 不一定要有字，代表玩法的圆环尽量出现；2. 背景不要再用太阳（和圆环互相干扰）；3. 接近 GTA6 漫画风；4. 偏绿，代表赚钱。
+  画法按 docs/art-bible.md：墨线、硬边赛璐珞两三阶（暗面偏紫、亮面偏奶白）、网点、往右下的硬投影。
+  打开 tools/icon-drafts.html 看对比；?v=a|b|c&s=512 只画一张（截图出文件用）。
+-->
+<style>
+  body { margin: 0; padding: 24px; background: #1b1b22; color: #eee; font: 14px -apple-system, system-ui, sans-serif; }
+  .row { display: flex; gap: 36px; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .big { width: 300px; height: 300px; border-radius: 66px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .sm { display: flex; gap: 14px; align-items: flex-end; }
+  .sm canvas { border-radius: 22%; }
+  h3 { margin: 4px 0 0; } p { margin: 0; max-width: 300px; color: #bbb; line-height: 1.4; }
+  body.solo { padding: 0; background: #000; }
+</style>
+<body>
+<script>
+const INK = '#1a0b2e', CREAM = '#fff4e0', TAU = Math.PI * 2;
+const mix = (a, b, k) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), m = (s) => Math.round(((x >> s) & 255) * (1 - k) + ((y >> s) & 255) * k); return 'rgb(' + m(16) + ',' + m(8) + ',' + m(0) + ')'; };
+const dark = (c) => mix(c, '#2a0f3a', 0.45), light = (c) => mix(c, CREAM, 0.55);
+function dots(c, r, a) {
+  const d = document.createElement('canvas'); d.width = d.height = 12; const x = d.getContext('2d');
+  x.fillStyle = 'rgba(26,11,46,' + a + ')'; for (const [px, py] of [[3, 3], [9, 9]]) { x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); }
+  return c.createPattern(d, 'repeat');
+}
+// 漫画风的环：硬投影 → 墨线 → 暗面 → 本色（往左上偏）→ 亮面 → 断续高光 → 暗面网点。gap：缺口方向和宽度（弧度），没有就是闭合环
+function ringLayer(S, x, y, r, w, col, gapAt, gapW) {
+  const L = document.createElement('canvas'); L.width = L.height = S; const c = L.getContext('2d');
+  const arc = (dx, dy) => { c.beginPath(); if (gapW) c.arc(x + dx, y + dy, r, gapAt + gapW / 2, gapAt - gapW / 2 + TAU); else c.arc(x + dx, y + dy, r, 0, TAU); };
+  c.lineCap = 'round';
+  c.strokeStyle = dark(col); c.lineWidth = w; arc(0, 0); c.stroke();
+  c.globalCompositeOperation = 'source-atop';
+  c.strokeStyle = col; c.lineWidth = w * 0.74; arc(-w * 0.1, -w * 0.14); c.stroke();
+  c.strokeStyle = light(col); c.lineWidth = w * 0.26; arc(-w * 0.22, -w * 0.3); c.stroke();
+  c.setLineDash([w * 1.8, w * 0.9, w * 0.5, w * 3.2]); c.strokeStyle = CREAM; c.lineWidth = w * 0.09; arc(-w * 0.25, -w * 0.33); c.stroke(); c.setLineDash([]);
+  c.strokeStyle = dots(c, w * 0.04, 0.26); c.lineWidth = w * 0.34; arc(w * 0.3, w * 0.36); c.stroke();
+  return { L, outline(cx, sh) {
+    cx.lineCap = 'round';
+    const a2 = (dx, dy) => { cx.beginPath(); if (gapW) cx.arc(x + dx, y + dy, r, gapAt + gapW / 2, gapAt - gapW / 2 + TAU); else cx.arc(x + dx, y + dy, r, 0, TAU); };
+    if (sh) { cx.strokeStyle = 'rgba(10,30,20,0.45)'; cx.lineWidth = w + S * 0.024; a2(S * 0.012, S * 0.02); cx.stroke(); }
+    cx.strokeStyle = INK; cx.lineWidth = w + S * 0.024; a2(0, 0); cx.stroke();
+  } };
+}
+// 两个环套在一起：先画 A，再画 B，最后在一个交叉点上把 A 再画一遍盖住 B（一上一下，看得出是扣着的）
+function interlock(c, S, A, B, over) {
+  A.outline(c, true); B.outline(c, true);
+  A.outline(c, false); c.drawImage(A.L, 0, 0);
+  B.outline(c, false); c.drawImage(B.L, 0, 0);
+  c.save(); c.beginPath(); c.arc(over[0], over[1], S * 0.07, 0, TAU); c.clip();
+  A.outline(c, false); c.drawImage(A.L, 0, 0); c.restore();
+}
+function cross(ax, ay, ar, bx, by, br) {
+  const d = Math.hypot(bx - ax, by - ay), a = (ar * ar - br * br + d * d) / (2 * d), h = Math.sqrt(Math.max(0, ar * ar - a * a));
+  const mx = ax + a * (bx - ax) / d, my = ay + a * (by - ay) / d;
+  return [[mx + h * (by - ay) / d, my - h * (bx - ax) / d], [mx - h * (by - ay) / d, my + h * (bx - ax) / d]];
+}
+function bill(c, x, y, w, h, rot) {
+  c.save(); c.translate(x, y); c.rotate(rot);
+  c.fillStyle = 'rgba(10,25,18,0.45)'; c.fillRect(-w / 2 + w * 0.03, -h / 2 + h * 0.06, w, h);
+  c.fillStyle = INK; c.fillRect(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8);
+  c.fillStyle = '#7be3a6'; c.fillRect(-w / 2, -h / 2, w, h);
+  c.fillStyle = '#2fbf71'; c.fillRect(-w / 2 + w * 0.06, -h / 2 + h * 0.12, w * 0.88, h * 0.76);
+  c.fillStyle = '#b9f3cf'; c.beginPath(); c.ellipse(0, 0, h * 0.28, h * 0.3, 0, 0, TAU); c.fill();
+  c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+  c.fillStyle = '#1e7a4a'; for (const sx of [-1, 1]) { c.beginPath(); c.arc(sx * w * 0.32, 0, h * 0.12, 0, TAU); c.fill(); }
+  c.restore();
+}
+function padlock(c, x, y, s, rot, col) {
+  c.save(); c.translate(x, y); c.rotate(rot);
+  const w = s, h = s * 0.82;
+  c.lineCap = 'round';
+  c.strokeStyle = INK; c.lineWidth = s * 0.3; c.beginPath(); c.arc(0, -h * 0.5, w * 0.3, Math.PI, 0); c.lineTo(w * 0.3, -h * 0.2); c.moveTo(-w * 0.3, -h * 0.5); c.lineTo(-w * 0.3, -h * 0.2); c.stroke();
+  c.strokeStyle = '#d9d6ee'; c.lineWidth = s * 0.15; c.stroke();
+  c.fillStyle = 'rgba(10,30,20,0.45)'; c.beginPath(); c.roundRect(-w / 2 + s * 0.06, -h * 0.25 + s * 0.09, w, h, s * 0.12); c.fill();
+  c.fillStyle = INK; c.beginPath(); c.roundRect(-w / 2 - s * 0.06, -h * 0.25 - s * 0.06, w + s * 0.12, h + s * 0.12, s * 0.16); c.fill();
+  c.fillStyle = dark(col); c.beginPath(); c.roundRect(-w / 2, -h * 0.25, w, h, s * 0.12); c.fill();
+  c.fillStyle = col; c.beginPath(); c.roundRect(-w / 2, -h * 0.25, w * 0.78, h * 0.78, s * 0.12); c.fill();
+  c.fillStyle = light(col); c.fillRect(-w * 0.36, -h * 0.16, w * 0.5, s * 0.07);
+  c.fillStyle = INK; c.beginPath(); c.arc(0, h * 0.14, s * 0.1, 0, TAU); c.fill(); c.fillRect(-s * 0.04, h * 0.14, s * 0.08, s * 0.2);
+  c.restore();
+}
+
+const DRAW = {
+  // A 钞票纹：深绿色钞票底纹（扭索纹、角花），金环套着薄荷绿环，金环带缺口（玩法：转到缺口才能脱开）
+  a(c, S) {
+    let g = c.createRadialGradient(S * 0.5, S * 0.45, S * 0.05, S * 0.5, S * 0.5, S * 0.75);
+    g.addColorStop(0, '#2a9d66'); g.addColorStop(0.6, '#13623f'); g.addColorStop(1, '#08321f');
+    c.fillStyle = g; c.fillRect(0, 0, S, S);
+    c.strokeStyle = 'rgba(200,255,220,0.09)'; c.lineWidth = S * 0.0025;
+    for (let k = 0; k < 26; k++) { c.beginPath(); for (let t = 0; t <= TAU + 0.01; t += 0.02) { const rr = S * (0.12 + k * 0.022) + Math.sin(t * 14 + k) * S * 0.008; const px = S / 2 + Math.cos(t) * rr, py = S / 2 + Math.sin(t) * rr; t ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); }
+    c.strokeStyle = 'rgba(200,255,220,0.16)'; c.lineWidth = S * 0.006; c.strokeRect(S * 0.045, S * 0.045, S * 0.91, S * 0.91);
+    c.strokeRect(S * 0.065, S * 0.065, S * 0.87, S * 0.87);
+    const w = S * 0.095, r = S * 0.2, ax = S * 0.38, ay = S * 0.55, bx = S * 0.62, by = S * 0.45;
+    const A = ringLayer(S, ax, ay, r, w, '#ffc93c', 2.55, 0.85), B = ringLayer(S, bx, by, r, w, '#9df2c0');
+    interlock(c, S, A, B, cross(ax, ay, r, bx, by, r)[1]);
+  },
+  // B 漫画爆炸：绿色两阶硬边放射线 + 网点角，热粉 C 环钩着金环，硬投影；绿底上的粉金互补色最跳
+  b(c, S) {
+    c.fillStyle = '#16804f'; c.fillRect(0, 0, S, S);
+    c.save(); c.translate(S * 0.5, S * 0.5);
+    for (let k = 0; k < 18; k++) { c.fillStyle = k % 2 ? '#1e9e5c' : '#2fbf71'; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, S, (k / 18) * TAU, ((k + 1) / 18) * TAU); c.closePath(); c.fill(); }
+    c.restore();
+    const vg = c.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.75); vg.addColorStop(0, 'rgba(5,30,15,0)'); vg.addColorStop(1, 'rgba(5,30,15,0.6)');
+    c.fillStyle = vg; c.fillRect(0, 0, S, S);
+    c.fillStyle = dots(c, S * 0.0045, 0.35); c.fillRect(0, 0, S, S * 0.22); c.fillRect(0, S * 0.8, S, S * 0.2);
+    const w = S * 0.1, r = S * 0.2, ax = S * 0.37, ay = S * 0.52, bx = S * 0.63, by = S * 0.5;
+    const A = ringLayer(S, ax, ay, r, w, '#ff4f9a', 3.0, 0.9), B = ringLayer(S, bx, by, r, w, '#ffc93c');
+    interlock(c, S, A, B, cross(ax, ay, r, bx, by, r)[0]);
+    c.fillStyle = CREAM; c.strokeStyle = INK; c.lineWidth = S * 0.008;
+    for (const [sx, sy, sr] of [[0.18, 0.2, 0.05], [0.84, 0.22, 0.035], [0.82, 0.8, 0.045]]) {
+      c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? sr * 0.38 : sr; c.lineTo(S * sx + Math.cos(a) * S * rr, S * sy + Math.sin(a) * S * rr); } c.closePath(); c.fill(); c.stroke();
+    }
+  },
+  // C 钞票和锁：深翡翠绿底，背后扇形散开的一叠钞票，金环和奶白环用一把挂锁扣在一起（游戏里的“夹套”）
+  c(c, S) {
+    let g = c.createLinearGradient(0, 0, 0, S); g.addColorStop(0, '#0f5a3a'); g.addColorStop(1, '#062a1b');
+    c.fillStyle = g; c.fillRect(0, 0, S, S);
+    c.fillStyle = dots(c, S * 0.004, 0.28); c.fillRect(0, 0, S, S);
+    for (const [x, y, rot] of [[0.3, 0.74, -0.5], [0.5, 0.78, -0.12], [0.7, 0.74, 0.32]]) bill(c, S * x, S * y, S * 0.5, S * 0.24, rot);
+    const w = S * 0.095, r = S * 0.18, ax = S * 0.33, ay = S * 0.4, bx = S * 0.67, by = S * 0.4;
+    const A = ringLayer(S, ax, ay, r, w, '#ffc93c', Math.PI * 0.75, 1.0), B = ringLayer(S, bx, by, r, w, '#e8fff0');
+    A.outline(c, true); B.outline(c, true); A.outline(c, false); c.drawImage(A.L, 0, 0); B.outline(c, false); c.drawImage(B.L, 0, 0);
+    padlock(c, S * 0.5, S * 0.4, S * 0.15, 0, '#2fbf71');
+  },
+};
+const NOTE = {
+  a: ['A 钞票纹', '深绿钞票底纹（扭索纹、双边框），金环带缺口，钩着薄荷绿环。最像「钱」，也最克制。'],
+  b: ['B 漫画爆炸', '两种绿色的硬边放射线，加网点角和星星。热粉 C 环钩着金环。最接近漫画海报，小尺寸最跳。'],
+  c: ['C 钞票和锁', '一叠扇形钞票打底，金环和奶白环用一把绿色挂锁扣在一起。最直白地讲「撬锁赚钱」，细节最多。'],
+};
+function render(v, S) { const cv = document.createElement('canvas'); cv.width = cv.height = S; DRAW[v](cv.getContext('2d'), S); return cv; }
+const q = new URLSearchParams(location.search);
+if (q.get('v')) { document.body.className = 'solo'; const cv = render(q.get('v'), +(q.get('s') || 512)); cv.style.display = 'block'; document.body.appendChild(cv); }
+else {
+  const row = document.createElement('div'); row.className = 'row'; document.body.appendChild(row);
+  for (const v of ['a', 'b', 'c']) {
+    const col = document.createElement('div'); col.className = 'col';
+    const big = render(v, 600); big.className = 'big'; col.appendChild(big);
+    const sm = document.createElement('div'); sm.className = 'sm';
+    for (const s of [96, 64, 40]) { const k = render(v, s * 2); k.style.width = k.style.height = s + 'px'; sm.appendChild(k); }
+    col.appendChild(sm);
+    col.insertAdjacentHTML('beforeend', '<h3>' + NOTE[v][0] + '</h3><p>' + NOTE[v][1] + '</p>');
+    row.appendChild(col);
+  }
+}
+</script>
