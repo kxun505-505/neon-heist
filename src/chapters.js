@@ -329,9 +329,105 @@
       // 后面几章还没做关卡和角色，先占位：界面上显示为锁住的章节和背景
       {
         id: 'ch2',
-        name: 'NEON CITY',
-        bg: 1, // 霓虹城市
-        girl: PLACEHOLDER_GIRL,
+        name: 'TOKYO RAIN',
+        bg: 5, // 东京雨夜（11-30，原来用霓虹夜城）
+        // 第 2 章陪玩 Mika（设定见 docs/ch2-character.md，11-30 接入 9 张表情）
+        girl: {
+          name: 'Mika Tanaka',
+          side: 'right',
+          mask: [[0.302, 0.659], [0.206, 0.735], [0.127, 0.742], [0.093, 0.741], [0.012, 0.904], [0.01, 0.942], [0.016, 0.986], [0.046, 1.0], [0.084, 0.972], [0.1, 0.836]], // tools/assets.sh ch2 算出
+          expr: ['idle', 'happy', 'surprised', 'wink', 'pout', 'thinking', 'smirk', 'excited', 'blink'].reduce((o, e) => { o[e] = 'assets/ch2/girl/' + e + '.webp'; return o; }, {}),
+          lines: {
+            greet: {
+              en: ["Mika. I handle the locks you can't see. Try to keep up, operator.", "Rain's at 94% humidity. Perfect for quiet work. Let's begin."],
+              ja: ['ミカよ。見えない鍵は私の担当。ついてきて、オペレーター。', '湿度94%。静かな仕事には最適ね。始めましょう。'],
+              ko: ['미카야. 안 보이는 자물쇠는 내 담당이지. 잘 따라와, 오퍼레이터.', '습도 94%. 조용히 일하기 딱 좋아. 시작하자.'],
+              pt: ['Mika. Eu cuido das fechaduras que você não vê. Tenta acompanhar, operador.', 'Umidade de 94%. Perfeito pra um trabalho silencioso. Vamos começar.'],
+              zh: ['我是 Mika。看不见的锁归我管。跟上，操作员。', '湿度 94%，适合安静干活。开始吧。'],
+              ru: ['Мика. Я вскрываю замки, которых ты не видишь. Не отставай, оператор.', 'Влажность 94%. Идеально для тихой работы. Начнём.'],
+            },
+            stuck: {
+              en: ["You've rotated that one eleven times. It hasn't changed its mind.", "Statistically, the free ring is not the one you're staring at.", 'I could hack this faster. Just saying.', 'Pause. Breathe. Re-run the logic.', 'Your strategy has a bug.', "Kira would have guessed by now. Don't tell her I said that."],
+              ja: ['その輪、もう11回も回してる。考えは変わらないみたい。', '統計的に言うと、動かせる輪はあなたが見つめてるそれじゃない。', 'ハッキングしたほうが早いけど。言ってみただけ。', '止まって。深呼吸。ロジックを再実行。', 'あなたの作戦、バグがあるわ。', 'キラならもう当ててるわね。私が言ったのは内緒。'],
+              ko: ['그 링 벌써 열한 번 돌렸어. 마음 안 바뀐대.', '통계적으로, 풀리는 링은 네가 노려보는 그게 아니야.', '내가 해킹하는 게 더 빠르겠다. 그냥 하는 말이야.', '멈춰. 숨 쉬고. 로직 다시 돌려.', '네 전략에 버그 있어.', '키라였으면 벌써 찍어서 맞혔을걸. 내가 그랬다고 말하지 마.'],
+              pt: ['Você já girou esse onze vezes. Ele não mudou de ideia.', 'Estatisticamente, o anel livre não é esse que você está encarando.', 'Eu hackeava isso mais rápido. Só dizendo.', 'Pausa. Respira. Roda a lógica de novo.', 'Sua estratégia tem um bug.', 'A Kira já teria chutado certo. Não conta que eu disse isso.'],
+              zh: ['那个环你转了十一次了。它没改主意。', '从统计上说，能动的不是你盯着的那个。', '我黑进去都比这快。随口一说。', '停。呼吸。重新跑一遍逻辑。', '你的策略有个 bug。', 'Kira 早就蒙对了。别告诉她是我说的。'],
+              ru: ['Ты крутил это кольцо одиннадцать раз. Оно не передумало.', 'Статистически свободное кольцо — не то, на которое ты смотришь.', 'Я бы взломала быстрее. Просто говорю.', 'Пауза. Вдох. Перезапусти логику.', 'В твоей стратегии баг.', 'Кира бы уже угадала. Не говори ей, что я это сказала.'],
+            },
+            combo2: {
+              en: ['Efficient.', 'Two for one. Acceptable.', 'Clean execution.', 'Logged.'],
+              ja: ['効率的ね。', '一度に二つ。合格。', 'きれいな実行。', '記録した。'],
+              ko: ['효율적이네.', '한 번에 둘. 합격.', '깔끔한 실행.', '기록했어.'],
+              pt: ['Eficiente.', 'Dois por um. Aceitável.', 'Execução limpa.', 'Registrado.'],
+              zh: ['有效率。', '一次两个。可以接受。', '执行干净。', '记下了。'],
+              ru: ['Эффективно.', 'Два за раз. Приемлемо.', 'Чистое исполнение.', 'Записала.'],
+            },
+            combo: {
+              en: ['Wait. Do that again. I want the data.', 'That was... not in my model.', 'Chain detected. Impressive.', "Okay. I'm paying attention now."],
+              ja: ['待って。もう一回。データが欲しい。', '今のは……私のモデルになかった。', '連鎖を検出。やるわね。', 'わかった。ちゃんと見てる。'],
+              ko: ['잠깐. 다시 해 봐. 데이터 좀 뽑게.', '방금 건… 내 모델에 없었어.', '연쇄 감지. 인상적이야.', '좋아. 이제 제대로 보고 있어.'],
+              pt: ['Espera. Faz de novo. Eu quero os dados.', 'Isso... não estava no meu modelo.', 'Corrente detectada. Impressionante.', 'Tá. Agora eu estou prestando atenção.'],
+              zh: ['等等，再来一次。我要数据。', '这……不在我的模型里。', '检测到连锁。厉害。', '好吧。我现在认真看了。'],
+              ru: ['Стоп. Повтори. Мне нужны данные.', 'Этого... не было в моей модели.', 'Обнаружена цепочка. Впечатляет.', 'Ладно. Теперь я слежу внимательно.'],
+            },
+            comboBig: {
+              en: ['Cascade failure! In the best way!', 'You just broke my prediction. Nice.', "Whole system down. That's my kind of move.", 'Recording this for later study.'],
+              ja: ['連鎖崩壊！ 最高のやつ！', '私の予測を破ったわね。いいじゃない。', 'システム全停止。私好みの手口。', '録画しとく。あとで研究するから。'],
+              ko: ['연쇄 붕괴! 최고의 방식으로!', '방금 내 예측을 깼어. 멋져.', '시스템 전부 다운. 이게 내 스타일이지.', '녹화해 둘게. 나중에 연구하게.'],
+              pt: ['Falha em cascata! Do melhor jeito!', 'Você acabou de quebrar minha previsão. Boa.', 'Sistema inteiro caiu. Esse é o meu tipo de jogada.', 'Gravando isso pra estudar depois.'],
+              zh: ['级联崩溃！最好的那种！', '你刚打破了我的预测。漂亮。', '整个系统都倒了。这才是我喜欢的手法。', '录下来，回头研究。'],
+              ru: ['Каскадный сбой! В лучшем смысле!', 'Ты только что сломал мой прогноз. Круто.', 'Вся система легла. Вот это в моём стиле.', 'Записываю, потом изучу.'],
+            },
+            hint: {
+              en: ['Fine. Patch incoming.', "Follow the cursor. Don't ask questions.", "I'm not helping. I'm optimizing."],
+              ja: ['いいわ。パッチを送る。', 'カーソルについてきて。質問はなし。', '助けてるんじゃない。最適化してるの。'],
+              ko: ['알았어. 패치 들어간다.', '커서 따라와. 묻지 말고.', '돕는 거 아니야. 최적화하는 거지.'],
+              pt: ['Tá bom. Patch a caminho.', 'Segue o cursor. Sem perguntas.', 'Não estou ajudando. Estou otimizando.'],
+              zh: ['好吧。补丁来了。', '跟着光标走。别问。', '我不是在帮你。我是在优化。'],
+              ru: ['Ладно. Патч уже в пути.', 'Следуй за курсором. Без вопросов.', 'Я не помогаю. Я оптимизирую.'],
+            },
+            story: {
+              en: ['New file decrypted. Go read it.', "I pulled something from the drive. You'll want to see this.", "Story unlocked. Don't skip it, I worked hard on the decryption."],
+              ja: ['新しいファイルを復号した。読んで。', 'ドライブから掘り出したの。見たくなるはずよ。', 'ストーリー解放。飛ばさないで、復号大変だったんだから。'],
+              ko: ['새 파일 해독 완료. 가서 읽어 봐.', '드라이브에서 뭘 좀 꺼냈어. 보고 싶을 거야.', '스토리 해금. 넘기지 마, 해독 힘들었거든.'],
+              pt: ['Arquivo novo descriptografado. Vai ler.', 'Tirei uma coisa do drive. Você vai querer ver.', 'História liberada. Não pula, deu trabalho descriptografar.'],
+              zh: ['新文件解密了。去看吧。', '我从硬盘里挖出了点东西。你会想看的。', '剧情解锁了。别跳过，解密很费劲的。'],
+              ru: ['Новый файл расшифрован. Иди читай.', 'Я кое-что вытащила с диска. Тебе захочется это увидеть.', 'Сюжет открыт. Не пропускай, я долго расшифровывала.'],
+            },
+            video: {
+              en: ["Hard level cleared. I compiled a video. You're welcome.", 'That one was tough. So the reward runs longer.'],
+              ja: ['難関クリア。動画を編集しといた。どういたしまして。', '今のは手強かった。だからご褒美も長めよ。'],
+              ko: ['어려운 판 클리어. 영상 하나 편집했어. 천만에.', '그거 힘들었지. 그래서 보상도 길어.'],
+              pt: ['Nível difícil concluído. Montei um vídeo. De nada.', 'Essa foi difícil. Então a recompensa é mais longa.'],
+              zh: ['困难关过了。我剪了段视频。不客气。', '那关很难。所以奖励也长一点。'],
+              ru: ['Сложный уровень пройден. Я смонтировала видео. Не за что.', 'Было тяжело. Поэтому и награда длиннее.'],
+            },
+            photo: {
+              en: ['Pulled this from a security cam. Only you get a copy.', 'Encrypted. Key is yours.'],
+              ja: ['防犯カメラから抜いたの。コピーはあなたにだけ。', '暗号化済み。鍵はあなたのもの。'],
+              ko: ['보안 카메라에서 빼 왔어. 사본은 너만 가져.', '암호화했어. 열쇠는 네 거야.'],
+              pt: ['Tirei isso de uma câmera de segurança. Só você ganha uma cópia.', 'Criptografado. A chave é sua.'],
+              zh: ['从监控里截的。只给你一份。', '加密了。钥匙归你。'],
+              ru: ['Вытащила с камеры наблюдения. Копия только у тебя.', 'Зашифровано. Ключ твой.'],
+            },
+            clean: {
+              en: ["Zero errors. I calculated it — you're above average.", "Flawless run. I'll pretend I'm not impressed.", 'No hints, no mistakes. Who trained you?'],
+              ja: ['エラーゼロ。計算したけど、あなたは平均以上。', '完璧ね。感心してないふりしとく。', 'ヒントなし、ミスなし。誰に鍛えられたの？'],
+              ko: ['오류 제로. 계산해 봤는데, 평균 이상이야.', '완벽한 플레이. 안 놀란 척할게.', '힌트도, 실수도 없네. 누가 가르쳤어?'],
+              pt: ['Zero erros. Eu calculei: você está acima da média.', 'Execução perfeita. Vou fingir que não fiquei impressionada.', 'Sem dicas, sem erros. Quem te treinou?'],
+              zh: ['零失误。我算过了，你高于平均水平。', '完美通关。我会假装没被惊到。', '没提示，没失误。谁教你的？'],
+              ru: ['Ноль ошибок. Я посчитала: ты выше среднего.', 'Безупречно. Сделаю вид, что не впечатлена.', 'Ни подсказок, ни ошибок. Кто тебя учил?'],
+            },
+            clear: {
+              en: ['Lock open. Next target.', 'Done. Took longer than I estimated, but done.', 'Access granted.', "Good. Keep moving, the rain won't wait."],
+              ja: ['ロック解除。次のターゲット。', '完了。予想より時間かかったけど、完了。', 'アクセス許可。', 'いいわ。進んで、雨は待ってくれない。'],
+              ko: ['잠금 해제. 다음 목표.', '끝. 예상보다 오래 걸렸지만, 끝.', '접근 승인.', '좋아. 계속 가, 비는 안 기다려 줘.'],
+              pt: ['Fechadura aberta. Próximo alvo.', 'Feito. Demorou mais do que estimei, mas feito.', 'Acesso liberado.', 'Bom. Continua, a chuva não espera.'],
+              zh: ['锁开了。下一个目标。', '完成了。比我估计的久，但完成了。', '权限已获取。', '很好。继续走，雨不会等人。'],
+              ru: ['Замок открыт. Следующая цель.', 'Готово. Дольше, чем я рассчитывала, но готово.', 'Доступ получен.', 'Хорошо. Двигайся, дождь ждать не будет.'],
+            },
+          },
+        },
         // 占位图：照片 1-16（第 21-24、26-29、31-34、36-39 关）；视频还没做
         photos: Array.from({ length: 16 }, (_, k) => 'assets/ch2/photo' + (k + 1) + '.svg'),
         videos: Array(4).fill(null),

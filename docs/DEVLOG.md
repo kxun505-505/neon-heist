@@ -550,3 +550,11 @@
 - **第 11-19 集**：普通集各 2 页，对白按 `docs/ch1-storyboard-06-40.md` v1.3，6 种语言。新加两种对白框：Lark 银灰边、Vivian 酒红边。
 - **视频**：v03（第 11-15 集 10 页，结尾「The past catches up.」）、v04（第 16-20 集 10 页，信封字和最后两句做成字幕，结尾「Chapter 1 complete.」），各 24.1 秒。清单在测试版 `tools/story-video/v03.txt`、`v04.txt`。
 - **测试**（WebKit）：smoke 改成 4 集剧情、第 1 章没有照片视频格；桌面 52/52、iPhone 52/52；layout、iostap、rehook PASS；40 关上限检查通过、无报错。homecheck 还按 100 关 / 5 章写的，第三个链接不适用。
+
+## 12-01：第三个链接接入第 2 章陪玩 Mika
+
+- **用户原话**：「第三个测试链接更新上mika，所有插画都换成最新的。」
+- **Mika**：从测试版搬来 9 张表情 webp、`src/chapters.js` 第 2 章配置（TOKYO RAIN、轮廓 mask、6 语台词）、`src/bg.js` 东京雨夜场景、`src/main.js` 电影感画风下第 2 章用雨夜。
+- **插画**：第 1 章立绘、第 1-20 集剧情图和视频已和最新交付一致，没有别的要换。
+- **测试关修正**：`?test=N` 原来在 E 画风下一律借 Kira（当时第 2 章还是占位图）。改成只在章节角色是占位图时才借，第 21-40 关测试页现在显示 Mika。
+- **测试**（WebKit）：smoke 桌面 52/52、iPhone 52/52；layout、iostap、rehook PASS；40 关上限检查通过；第 21、25、33 关截图确认 Mika 和雨夜背景，无报错。
