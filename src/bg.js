@@ -485,6 +485,51 @@
     ctx.fillStyle = 'rgba(80,60,30,0.18)';
     ctx.beginPath(); ctx.ellipse(W * 0.25, H * 0.93, W * 0.3, H * 0.025, -0.1, 0, Math.PI * 2); ctx.fill();
   } });
+  // ---------- 东京雨夜（第 2 章 Mika）：窄巷、竖排霓虹灯箱（只用色块不放文字）、斜雨、湿地面倒影 ----------
+  // 只当背景：整体偏暗、饱和度压一半，不和棋盘抢
+  SCENES.push({ name: '东京雨夜', dim: 0.6, dimColor: '6,4,22', vig: 'rgba(3,2,14,0.62)', draw(ctx, W, H, rand, m) {
+    const ground = Math.round(H * 0.7);
+    ctx.fillStyle = grad(ctx, 0, ground, [[0, '#07081c'], [0.55, '#151838'], [1, '#2a2148']]);
+    ctx.fillRect(0, 0, W, ground);
+    // 远处高楼，被雨雾吃掉一半
+    skyline(ctx, W, ground, rand, { color: '#141632', wMin: 26, wMax: 60, hMin: H * 0.25, hMax: H * 0.55, wx: 6, wy: 8, ws: 2, lit: 0.14, gap: 4, win: ['#9fb4d8', '#d9a6c8'] });
+    ctx.fillStyle = 'rgba(40,44,80,0.45)'; ctx.fillRect(0, 0, W, ground);
+    // 两侧近景楼 + 竖排灯箱
+    const neon = ['#d65aa8', '#3fb8c8', '#c9a95a', '#8d6ad0'];
+    for (const side of [0, 1]) {
+      const bw = W * 0.2, x0 = side ? W - bw : 0;
+      ctx.fillStyle = '#0a0a1c'; ctx.fillRect(x0, 0, bw, ground + 4);
+      for (let k = 0; k < 3; k++) {
+        const c = neon[(k + side * 2) % neon.length];
+        const sw = Math.max(10, bw * 0.22), sh = H * (0.12 + rand() * 0.1);
+        const sx = side ? x0 + bw * (0.15 + k * 0.28) : x0 + bw * (0.6 - k * 0.28), sy = H * (0.08 + k * 0.17 + rand() * 0.05);
+        glowDot(ctx, sx + sw / 2, sy + sh / 2, sh * 0.9, c, 0.28);
+        ctx.globalAlpha = 0.75; ctx.fillStyle = c; ctx.fillRect(sx, sy, sw, sh);
+        ctx.fillStyle = '#0a0a1c'; for (let q = 1; q < 4; q++) ctx.fillRect(sx + 2, sy + sh * q / 4 - 1, sw - 4, 2);
+        ctx.globalAlpha = 1;
+      }
+    }
+    // 电线
+    ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 3; i++) { const y = H * (0.1 + i * 0.05); ctx.beginPath(); ctx.moveTo(0, y); ctx.quadraticCurveTo(W / 2, y + 24, W, y + 6); ctx.stroke(); }
+    // 湿地面：灯箱倒影竖着拉长
+    ctx.fillStyle = grad(ctx, ground, H, [[0, '#1c1a38'], [1, '#05040f']]);
+    ctx.fillRect(0, ground, W, H - ground);
+    for (let i = 0; i < 50; i++) {
+      ctx.globalAlpha = 0.06 + rand() * 0.16;
+      ctx.fillStyle = neon[Math.floor(rand() * neon.length)];
+      ctx.fillRect(rand() * W, ground + rand() * 10, 2 + rand() * 6, 20 + rand() * (H - ground) * 0.7);
+    }
+    ctx.globalAlpha = 1;
+    // 斜雨
+    ctx.strokeStyle = 'rgba(190,210,255,0.22)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i < 260; i++) { const x = rand() * (W + 60) - 30, y = rand() * H, l = 10 + rand() * 18; ctx.moveTo(x, y); ctx.lineTo(x - l * 0.25, y + l); }
+    ctx.stroke();
+    // 地面水花
+    ctx.fillStyle = 'rgba(200,220,255,0.25)';
+    for (let i = 0; i < 40; i++) ctx.fillRect(rand() * W, ground + rand() * (H - ground), 3, 1);
+  } });
   root.RRBg = { paint, scenes: () => SCENES.map((s) => s.name) };
 
 })(window);

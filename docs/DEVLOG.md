@@ -561,3 +561,11 @@
 - **第三个链接**（`pub-heist` → cd/main `2218b3f`）：`index.html` 加 `data-max-level="40"`，加载 main.js 前把 `RRLevels` 截到 40、`RRChapters.list` 截到 2 章。主页 2 个章节、相册 2 章、第 40 关能进、无报错。关卡数据没删。
 
 - **补充**：线上跑 homecheck 时"照片大图打开"误报（第一次打开要下载，700 毫秒内 naturalWidth 还是 0）。改成等图片真的加载完，最多 8 秒；线上重跑 ALL PASS。
+
+## 11-30：第 2 章陪玩 Mika 接进测试版
+
+- **用户原话**：「女生人设交付。合成进游戏」（9 张表情 2160×2880 透明 PNG）。
+- **素材**：母版放 `assets-src/ch2/girl/`，`tools/assets.sh ch2` 转成 `assets/ch2/girl/*.webp`（高 1080），轮廓 mask 重算后写进 `src/chapters.js`。
+- **配置**：第 2 章改名 `TOKYO RAIN`，占位女生换成 Mika Tanaka；台词按 `docs/ch2-character.md`，补齐日、韩、葡、俄；另加 2 句 photo 台词（文档里没有）。
+- **背景**：`src/bg.js` 新增第 6 个场景「东京雨夜」（窄巷、竖排纯色灯箱、斜雨、湿地面倒影，偏暗）。电影感画风原来所有章节都用日落海岸，现在第 2 章例外，用雨夜。
+- **测试**（WebKit）：gen2 verify 全部通过；layout PASS；smoke 桌面 54/54、iPhone 54/54；iostap PASS；rehook PASS；homecheck ALL PASS。

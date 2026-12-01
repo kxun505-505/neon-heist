@@ -42,7 +42,7 @@ src/levels-legacy.js  换下来的旧 40 关，不加载，只是随时能切回
 src/chapters.js       章节（每 20 关一章）、陪玩角色（立绘路径、轮廓 mask、6 种语言台词）、奖励（照片/视频路径）
 src/main.js           输入、动画、渲染、主页、相册、设置、陪玩角色动画
 src/bg.js             程序绘制的 4 个背景；src/audio.js 合成音效；src/haptics.js 震动（含 iOS 透明开关技巧）；src/i18n.js 6 种语言
-assets/ch1、ch2       游戏用素材（立绘 WebP、照片、视频；ch2 现在是占位 SVG）；assets/fonts 是 logo 用的 OFL 字体
+assets/ch1、ch2       游戏用素材（立绘 WebP、照片、视频；ch2 立绘是 Mika 正式图，照片还是占位 SVG）；assets/fonts 是 logo 用的 OFL 字体
 assets-src/           4K 母版（没进 git，体积大，只在用户的 Mac 上），用 tools/assets.sh 转成游戏用素材
 tools/levelgen/       第一版生成器和验收（cli.js / levelgen.js / curve.js），历史用途，17 个零件上限时代
 tools/gen2/           第二版生成器：第 1-100 关用的就是它（policy / shapes / gen / make-levels / verify）
@@ -137,7 +137,8 @@ NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
 
 **进行中**
 - **第 1-100 关已经上线测试版**（11-29）。100 关 = 5 章，第 5 章 `MIDNIGHT RUN`。第 20 关之后都是占位女生（`PLACEHOLDER_GIRL`），第 1 章仍是 Kira。
-  待办：第 2 章起的正式女生和关卡提示文案（6 种语言），第 14 关以后现在没有提示条。
+  11-30：第 2 章（TOKYO RAIN）陪玩换成 Mika（9 表情，台词 6 语，背景 bg.js 第 6 个场景「东京雨夜」，电影感画风下第 2 章也用它）。
+  待办：第 3 章起的正式女生和关卡提示文案（6 种语言），第 14 关以后现在没有提示条。
 - 指标缓存：`levels-pool/src-cache/` 和每个 `L0xx.json` 里都有，不要删。缓存只看规则代码、排版代码、生成器和女生轮廓，改台词不会让它失效。
 
 **待办**
