@@ -56,7 +56,7 @@
     const sec1 = secs[1];
     check('第 2 章背景锁住，要通关第 1 章全部 20 关（' + sec1.querySelector('.abg').textContent + '）', !sec1.querySelector('.abg').classList.contains('got') && /20/.test(sec1.querySelector('.abg').textContent));
     eps[0].click(); await sleep(150);
-    check('点第 1 集，从头连播剧情', $('story').classList.contains('show') && /p01/.test($('storyImg').src));
+    check('点第 1 集，从头连播剧情', $('story').classList.contains('show') && /ch1-01-p1/.test($('storyImg').src));
     $('btnStorySkip').click(); await sleep(80);
     check('跳过后剧情关闭，回到相册', !$('story').classList.contains('show') && $('album').classList.contains('show'));
     d.querySelectorAll('#albumBody .asec:not(.astory)')[0].querySelector('.abg').click(); await sleep(100);

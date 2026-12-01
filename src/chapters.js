@@ -171,27 +171,45 @@
          * 插画到了之前用占位图（.svg），换成 tools/assets.sh 转出来的 .webp 即可。video 为 null 时播放 poster 占位画面。
          */
         story: {
-          // 第 1 环（docs/story.md v2）：P1 闪前（五周后的甲板）→ P2 当众羞辱 → P3 码头开锁 → P4 箱子里是他的通缉照
-          0: { pages: [{ img: 'assets/ch1/story/p01.webp', bubbles: [
-            { who: 'heels', at: 'tr', en: 'Long time no see, Ghost.', ja: '久しぶりね、Ghost。', ko: '오랜만이야, Ghost.', pt: 'Quanto tempo, Ghost.', zh: '好久不见，Ghost。', ru: 'Давно не виделись, Ghost.' },
-            { who: 'nico', at: 'bl', en: '…You.', ja: '……お前か。', ko: '……너였군.', pt: '…Você.', zh: '……是你。', ru: '…Ты.' },
-            { who: 'caption', at: 'c', en: 'FIVE WEEKS EARLIER', ja: '5週間前', ko: '5주 전', pt: 'CINCO SEMANAS ANTES', zh: '五周前', ru: 'ПЯТЬЮ НЕДЕЛЯМИ РАНЕЕ' },
-          ] }] },
-          1: { pages: [{ img: 'assets/ch1/story/p02.webp', bubbles: [
-            { who: 'dorian', at: 'tr', en: 'Clean it up. Then get out.', ja: '拭いとけ。それから消えろ。', ko: '닦아. 그리고 꺼져.', pt: 'Limpa isso. Depois some daqui.', zh: '擦干净，然后滚。', ru: 'Вытри. И проваливай.' },
-            { who: 'nico', at: 'bl', en: "Spill one more and you'll pay for the whole bar.", ja: 'もう一杯こぼしたら、店ごと弁償してもらう。', ko: '한 잔만 더 쏟아 봐. 이 바 전부 물어내게 될 거야.', pt: 'Derrama mais um e você paga o bar inteiro.', zh: '再泼一杯，整间酒吧你都得赔。', ru: 'Прольёшь ещё один — заплатишь за весь бар.' },
-            { who: 'kira', at: 'tr', en: "I don't need a hero.", ja: 'ヒーローなんていらない。', ko: '영웅 따윈 필요 없어.', pt: 'Eu não preciso de herói.', zh: '我不需要英雄。', ru: 'Мне не нужен герой.' },
-          ] }] },
-          2: { pages: [{ img: 'assets/ch1/story/p03.webp', bubbles: [
-            { who: 'kira', at: 'tr', en: "Ten seconds, hotshot. Or I'm gone.", ja: '10秒よ、エースさん。でなきゃ帰る。', ko: '10초야, 에이스. 아니면 난 간다.', pt: 'Dez segundos, craque. Ou eu sumo.', zh: '十秒，高手。不然我走人。', ru: 'Десять секунд, ас. Или я ухожу.' },
-            { who: 'nico', at: 'bl', en: 'Eight.', ja: '8秒で十分だ。', ko: '8초면 돼.', pt: 'Oito.', zh: '八秒就够。', ru: 'Восемь.' },
-          ] }] },
-          3: { pages: [{ img: 'assets/ch1/story/p04.webp', bubbles: [
-            { who: 'note', at: 'c', en: 'GHOST', ja: 'GHOST', ko: 'GHOST', pt: 'GHOST', zh: 'GHOST', ru: 'GHOST' },
-            { who: 'kira', at: 'tr', en: 'I know who you are.', ja: 'あなたが誰か知ってる。', ko: '네가 누군지 알아.', pt: 'Eu sei quem você é.', zh: '我知道你是谁。', ru: 'Я знаю, кто ты.' },
-            { who: 'kira', at: 'tr', en: "Dorian's safe. His party. Fifty-fifty.", ja: 'ドリアンの金庫。彼のパーティー。山分けよ。', ko: '도리언의 금고. 그의 파티. 반반.', pt: 'O cofre do Dorian. A festa dele. Meio a meio.', zh: 'Dorian 的保险柜，他的派对，五五分。', ru: 'Сейф Дориана. Его вечеринка. Пополам.' },
-            { who: 'nico', at: 'bl', en: "…Who's that?", ja: '……あれは誰だ？', ko: '……저건 누구지?', pt: '…Quem é aquele?', zh: '……那是谁？', ru: '…А это кто?' },
-          ] }] },
+          // 第 1 环（docs/Lv1-100story1130.md，11-30 v6 图）：海滩邂逅 → 码头赌局 → 游艇上的 V → 派对踩点；第 5 集的 2 页只在视频 v01 里
+          0: { pages: [
+            { img: 'assets/ch1/story/ch1-01-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Five years. When the prison gates closed, I thought I\'d never see this ocean again.', ja: '5年だ。監獄の扉が閉まった時、この海はもう二度と見られないと思った。', ko: '5년이다. 감옥 문이 닫힐 때, 다시는 이 바다를 못 볼 줄 알았다.', pt: 'Cinco anos. Quando os portões da prisão fecharam, achei que nunca mais veria este mar.', zh: '五年了。监狱的铁门关上时，我以为这辈子再也看不到这片海。', ru: 'Пять лет. Когда за мной закрылись ворота тюрьмы, я думал, что больше не увижу этот океан.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-01-p2.webp', bubbles: [
+            { who: 'nico', at: 'c', en: 'Not my problem... whatever, I\'m bored anyway.', ja: '俺には関係ない……まあいい、どうせ暇だ。', ko: '내 알 바 아니지… 뭐, 어차피 심심했어.', pt: 'Não é problema meu... tanto faz, tô entediado mesmo.', zh: '不关我事……算了，反正也无聊。', ru: 'Не моё дело… ладно, всё равно скучно.' },
+            ] },
+          ] },
+          1: { pages: [
+            { img: 'assets/ch1/story/ch1-02-p1.webp', bubbles: [
+            { who: 'kira', at: 'c', en: 'Thanks, stranger. I\'m Kira.', ja: 'ありがと、見知らぬ人。私はKira。', ko: '고마워, 낯선 사람. 난 Kira야.', pt: 'Valeu, estranho. Eu sou a Kira.', zh: '谢了，陌生人。我叫 Kira。', ru: 'Спасибо, незнакомец. Я Kira.' },
+            { who: 'kira', at: 'bl', en: 'You got moves. Done this before?', ja: 'いい動きね。前にもやってた？', ko: '몸놀림 좋던데. 해 본 적 있어?', pt: 'Você leva jeito. Já fez isso antes?', zh: '你手法不错，以前干过？', ru: 'Ловко двигаешься. Уже занимался этим?' },
+            { who: 'nico', at: 'br', en: '...Long time ago.', ja: '……ずっと昔にな。', ko: '……아주 오래전에.', pt: '...Faz muito tempo.', zh: '……很久以前。', ru: '…Давным-давно.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-02-p2.webp', bubbles: [
+            { who: 'kira', at: 'bl', en: 'That boat\'s safe has a 6-digit code. Bet you can\'t crack it in 3 minutes. You lose, you buy me dinner. I lose, I bring you a big job.', ja: 'あの船の金庫は6桁の暗証番号。3分で開けられないほうに賭ける。負けたら夕食おごって。私が負けたら大きな仕事を持ってくる。', ko: '저 배 금고 비밀번호는 6자리야. 3분 안에 못 연다에 걸게. 네가 지면 저녁 사. 내가 지면 큰 건 하나 물어다 줄게.', pt: 'O cofre daquele barco tem senha de 6 dígitos. Aposto que você não abre em 3 minutos. Se perder, me paga um jantar. Se eu perder, te trago um trabalho grande.', zh: '那艘船的保险柜密码是 6 位数，我赌你 3 分钟打不开。你输了请我吃饭，我输了带你接个大单。', ru: 'У сейфа на той яхте шестизначный код. Спорим, за 3 минуты не вскроешь? Проиграешь — с тебя ужин. Проиграю я — приведу тебе крупное дело.' },
+            ] },
+          ] },
+          2: { pages: [
+            { img: 'assets/ch1/story/ch1-03-p1.webp', bubbles: [
+            { who: 'note', at: 'br', en: 'Well done, Ghost. Interested in a big job? — V', ja: 'よくやった、Ghost。大きな仕事に興味は？ —— V', ko: '잘했어, Ghost. 큰 건에 관심 있나? —— V', pt: 'Bom trabalho, Ghost. Interessado num trabalho grande? — V', zh: '干得漂亮，Ghost。有兴趣接个大单吗？—— V', ru: 'Отлично, Ghost. Интересует крупное дело? — V' },
+            ] },
+            { img: 'assets/ch1/story/ch1-03-p2.webp', bubbles: [
+            { who: 'kira', at: 'c', en: 'Hear me out. Someone wants to hire you. They asked me to test if you\'ve still got it.', ja: '聞いて。あなたを雇いたい人がいるの。腕が落ちてないか、私に試させたのよ。', ko: '들어 봐. 널 고용하고 싶은 사람이 있어. 실력이 녹슬지 않았는지 시험해 보래.', pt: 'Me escuta. Alguém quer te contratar. Pediram pra eu testar se você ainda tem o dom.', zh: '听我说完。有人想雇你，他们让我先测试你还有没有以前的本事。', ru: 'Выслушай. Кто-то хочет тебя нанять. Меня попросили проверить, не растерял ли ты хватку.' },
+            { who: 'nico', at: 'c', en: 'Who.', ja: '誰だ。', ko: '누구지.', pt: 'Quem.', zh: '谁。', ru: 'Кто.' },
+            { who: 'kira', at: 'bl', en: 'A big player. Seven figures. First deposit is already in your old account.', ja: '大物よ。7桁の報酬。手付金はもうあなたの古い口座に入ってる。', ko: '거물이야. 7자리 보수. 첫 착수금은 벌써 네 옛 계좌에 들어갔어.', pt: 'Um peixe grande. Sete dígitos. O primeiro depósito já tá na sua conta antiga.', zh: '一个大人物。报酬 7 位数。第一笔定金已经在你的旧账户了。', ru: 'Крупный игрок. Семизначная сумма. Первый аванс уже на твоём старом счёте.' },
+            { who: 'nico', at: 'br', en: '...I\'m listening.', ja: '……聞こう。', ko: '……듣고 있어.', pt: '...Tô ouvindo.', zh: '……我听着。', ru: '…Слушаю.' },
+            ] },
+          ] },
+          3: { pages: [
+            { img: 'assets/ch1/story/ch1-04-p1.webp', bubbles: [
+            ] },
+            { img: 'assets/ch1/story/ch1-04-p2.webp', bubbles: [
+            { who: 'kira', at: 'c', en: 'Target\'s in the third-floor study. Old mechanical safe. You\'ve got 10 minutes.', ja: 'ターゲットは3階の書斎。古い機械式の金庫。時間は10分。', ko: '타깃은 3층 서재. 구식 기계식 금고야. 10분 줄게.', pt: 'O alvo tá no escritório do terceiro andar. Cofre mecânico antigo. Você tem 10 minutos.', zh: '目标在三楼书房，保险柜是老式机械锁。你有 10 分钟。', ru: 'Цель — кабинет на третьем этаже. Старый механический сейф. У тебя 10 минут.' },
+            { who: 'nico', at: 'c', en: 'How many guards?', ja: '護衛は何人だ？', ko: '경호원은 몇 명이야?', pt: 'Quantos seguranças?', zh: '保镖几个？', ru: 'Сколько охраны?' },
+            { who: 'kira', at: 'br', en: 'Four. Don\'t worry, I\'ll distract them... my way.', ja: '4人。心配しないで、私が引きつける……私のやり方でね。', ko: '넷. 걱정 마, 내가 따돌릴게… 내 방식대로.', pt: 'Quatro. Relaxa, eu distraio eles... do meu jeito.', zh: '四个。放心，我会帮你引开他们……用我的方式。', ru: 'Четверо. Не волнуйся, я их отвлеку… по-своему.' },
+            ] },
+          ] },
           4: { video: 'assets/ch1/story/v01.mp4', poster: 'assets/ch1/story/v01-poster.jpg' },
         },
       },

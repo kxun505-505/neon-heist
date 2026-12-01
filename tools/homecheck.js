@@ -179,7 +179,7 @@ async function idle(p, extra) {
       bubbles: document.querySelectorAll('#storyBubbles .sb').length,
     }));
     ok(v.story && /story/.test(v.storyImg || '') && !v.viewer, '点剧情卡进入剧情播放（插画 + 对白），不是照片大图', v);
-    ok(v.bubbles >= 3, '剧情对白已生成', v.bubbles);
+    ok(v.bubbles >= 1, '剧情对白已生成（第 1 页是 1 句旁白）', v.bubbles);
     await p.click('#btnStorySkip');
     await p.waitForTimeout(500);
     // 后退回主页时相册条刷新，剧情卡不再有 NEW

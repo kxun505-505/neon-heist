@@ -1,0 +1,14 @@
+# 第 1 环（第 1-5 关）视频 v01：第 1-4 集 8 页（已解锁过）+ 第 5 集 2 页（只在视频里出现）
+# 母版是 1080×1920 PNG，在 assets-src/ch1/story-v6/（没进 git，只在用户的 Mac 上）
+# 插画文件|分屏类型（single / tb / lr）|字幕（只给第 5 集的页加，多句用 // 分开）
+.tools/../assets-src/ch1/story-v6/ch1-01-p1.png|single|
+.tools/../assets-src/ch1/story-v6/ch1-01-p2.png|tb|
+.tools/../assets-src/ch1/story-v6/ch1-02-p1.png|tb|
+.tools/../assets-src/ch1/story-v6/ch1-02-p2.png|single|
+.tools/../assets-src/ch1/story-v6/ch1-03-p1.png|single|
+.tools/../assets-src/ch1/story-v6/ch1-03-p2.png|tb|
+.tools/../assets-src/ch1/story-v6/ch1-04-p1.png|tb|
+.tools/../assets-src/ch1/story-v6/ch1-04-p2.png|tb|
+.tools/../assets-src/ch1/story-v6/ch1-05-p1.png|tb|
+.tools/../assets-src/ch1/story-v6/ch1-05-p2.png|single|Vivian... what the hell are you doing...
+END|The past never dies.
