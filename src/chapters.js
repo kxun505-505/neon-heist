@@ -171,45 +171,159 @@
          * 插画到了之前用占位图（.svg），换成 tools/assets.sh 转出来的 .webp 即可。video 为 null 时播放 poster 占位画面。
          */
         story: {
-          // 第 1 环（docs/story.md v2）：P1 闪前（五周后的甲板）→ P2 当众羞辱 → P3 码头开锁 → P4 箱子里是他的通缉照
-          0: { pages: [{ img: 'assets/ch1/story/p01.webp', bubbles: [
-            { who: 'heels', at: 'tr', en: 'Long time no see, Ghost.', ja: '久しぶりね、Ghost。', ko: '오랜만이야, Ghost.', pt: 'Quanto tempo, Ghost.', zh: '好久不见，Ghost。', ru: 'Давно не виделись, Ghost.' },
-            { who: 'nico', at: 'bl', en: '…You.', ja: '……お前か。', ko: '……너였군.', pt: '…Você.', zh: '……是你。', ru: '…Ты.' },
-            { who: 'caption', at: 'c', en: 'FIVE WEEKS EARLIER', ja: '5週間前', ko: '5주 전', pt: 'CINCO SEMANAS ANTES', zh: '五周前', ru: 'ПЯТЬЮ НЕДЕЛЯМИ РАНЕЕ' },
-          ] }] },
-          1: { pages: [{ img: 'assets/ch1/story/p02.webp', bubbles: [
-            { who: 'dorian', at: 'tr', en: 'Clean it up. Then get out.', ja: '拭いとけ。それから消えろ。', ko: '닦아. 그리고 꺼져.', pt: 'Limpa isso. Depois some daqui.', zh: '擦干净，然后滚。', ru: 'Вытри. И проваливай.' },
-            { who: 'nico', at: 'bl', en: "Spill one more and you'll pay for the whole bar.", ja: 'もう一杯こぼしたら、店ごと弁償してもらう。', ko: '한 잔만 더 쏟아 봐. 이 바 전부 물어내게 될 거야.', pt: 'Derrama mais um e você paga o bar inteiro.', zh: '再泼一杯，整间酒吧你都得赔。', ru: 'Прольёшь ещё один — заплатишь за весь бар.' },
-            { who: 'kira', at: 'tr', en: "I don't need a hero.", ja: 'ヒーローなんていらない。', ko: '영웅 따윈 필요 없어.', pt: 'Eu não preciso de herói.', zh: '我不需要英雄。', ru: 'Мне не нужен герой.' },
-          ] }] },
-          2: { pages: [{ img: 'assets/ch1/story/p03.webp', bubbles: [
-            { who: 'kira', at: 'tr', en: "Ten seconds, hotshot. Or I'm gone.", ja: '10秒よ、エースさん。でなきゃ帰る。', ko: '10초야, 에이스. 아니면 난 간다.', pt: 'Dez segundos, craque. Ou eu sumo.', zh: '十秒，高手。不然我走人。', ru: 'Десять секунд, ас. Или я ухожу.' },
-            { who: 'nico', at: 'bl', en: 'Eight.', ja: '8秒で十分だ。', ko: '8초면 돼.', pt: 'Oito.', zh: '八秒就够。', ru: 'Восемь.' },
-          ] }] },
-          3: { pages: [{ img: 'assets/ch1/story/p04.webp', bubbles: [
-            { who: 'note', at: 'c', en: 'GHOST', ja: 'GHOST', ko: 'GHOST', pt: 'GHOST', zh: 'GHOST', ru: 'GHOST' },
-            { who: 'kira', at: 'tr', en: 'I know who you are.', ja: 'あなたが誰か知ってる。', ko: '네가 누군지 알아.', pt: 'Eu sei quem você é.', zh: '我知道你是谁。', ru: 'Я знаю, кто ты.' },
-            { who: 'kira', at: 'tr', en: "Dorian's safe. His party. Fifty-fifty.", ja: 'ドリアンの金庫。彼のパーティー。山分けよ。', ko: '도리언의 금고. 그의 파티. 반반.', pt: 'O cofre do Dorian. A festa dele. Meio a meio.', zh: 'Dorian 的保险柜，他的派对，五五分。', ru: 'Сейф Дориана. Его вечеринка. Пополам.' },
-            { who: 'nico', at: 'bl', en: "…Who's that?", ja: '……あれは誰だ？', ko: '……저건 누구지?', pt: '…Quem é aquele?', zh: '……那是谁？', ru: '…А это кто?' },
-          ] }] },
+          // 第 1 环（docs/Lv1-100story1130.md，11-30 v6 图）：海滩邂逅 → 码头赌局 → 游艇上的 V → 派对踩点；第 5 集的 2 页只在视频 v01 里
+          0: { pages: [
+            { img: 'assets/ch1/story/ch1-01-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Five years. When the prison gates closed, I thought I\'d never see this ocean again.', ja: '5年だ。監獄の扉が閉まった時、この海はもう二度と見られないと思った。', ko: '5년이다. 감옥 문이 닫힐 때, 다시는 이 바다를 못 볼 줄 알았다.', pt: 'Cinco anos. Quando os portões da prisão fecharam, achei que nunca mais veria este mar.', zh: '五年了。监狱的铁门关上时，我以为这辈子再也看不到这片海。', ru: 'Пять лет. Когда за мной закрылись ворота тюрьмы, я думал, что больше не увижу этот океан.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-01-p2.webp', bubbles: [
+            { who: 'nico', at: 'c', en: 'Not my problem... whatever, I\'m bored anyway.', ja: '俺には関係ない……まあいい、どうせ暇だ。', ko: '내 알 바 아니지… 뭐, 어차피 심심했어.', pt: 'Não é problema meu... tanto faz, tô entediado mesmo.', zh: '不关我事……算了，反正也无聊。', ru: 'Не моё дело… ладно, всё равно скучно.' },
+            ] },
+          ] },
+          1: { pages: [
+            { img: 'assets/ch1/story/ch1-02-p1.webp', bubbles: [
+            { who: 'kira', at: 'c', en: 'Thanks, stranger. I\'m Kira.', ja: 'ありがと、見知らぬ人。私はKira。', ko: '고마워, 낯선 사람. 난 Kira야.', pt: 'Valeu, estranho. Eu sou a Kira.', zh: '谢了，陌生人。我叫 Kira。', ru: 'Спасибо, незнакомец. Я Kira.' },
+            { who: 'kira', at: 'bl', en: 'You got moves. Done this before?', ja: 'いい動きね。前にもやってた？', ko: '몸놀림 좋던데. 해 본 적 있어?', pt: 'Você leva jeito. Já fez isso antes?', zh: '你手法不错，以前干过？', ru: 'Ловко двигаешься. Уже занимался этим?' },
+            { who: 'nico', at: 'br', en: '...Long time ago.', ja: '……ずっと昔にな。', ko: '……아주 오래전에.', pt: '...Faz muito tempo.', zh: '……很久以前。', ru: '…Давным-давно.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-02-p2.webp', bubbles: [
+            { who: 'kira', at: 'bl', en: 'That boat\'s safe has a 6-digit code. Bet you can\'t crack it in 3 minutes. You lose, you buy me dinner. I lose, I bring you a big job.', ja: 'あの船の金庫は6桁の暗証番号。3分で開けられないほうに賭ける。負けたら夕食おごって。私が負けたら大きな仕事を持ってくる。', ko: '저 배 금고 비밀번호는 6자리야. 3분 안에 못 연다에 걸게. 네가 지면 저녁 사. 내가 지면 큰 건 하나 물어다 줄게.', pt: 'O cofre daquele barco tem senha de 6 dígitos. Aposto que você não abre em 3 minutos. Se perder, me paga um jantar. Se eu perder, te trago um trabalho grande.', zh: '那艘船的保险柜密码是 6 位数，我赌你 3 分钟打不开。你输了请我吃饭，我输了带你接个大单。', ru: 'У сейфа на той яхте шестизначный код. Спорим, за 3 минуты не вскроешь? Проиграешь — с тебя ужин. Проиграю я — приведу тебе крупное дело.' },
+            ] },
+          ] },
+          2: { pages: [
+            { img: 'assets/ch1/story/ch1-03-p1.webp', bubbles: [
+            { who: 'note', at: 'br', en: 'Well done, Ghost. Interested in a big job? — V', ja: 'よくやった、Ghost。大きな仕事に興味は？ —— V', ko: '잘했어, Ghost. 큰 건에 관심 있나? —— V', pt: 'Bom trabalho, Ghost. Interessado num trabalho grande? — V', zh: '干得漂亮，Ghost。有兴趣接个大单吗？—— V', ru: 'Отлично, Ghost. Интересует крупное дело? — V' },
+            ] },
+            { img: 'assets/ch1/story/ch1-03-p2.webp', bubbles: [
+            { who: 'kira', at: 'c', en: 'Hear me out. Someone wants to hire you. They asked me to test if you\'ve still got it.', ja: '聞いて。あなたを雇いたい人がいるの。腕が落ちてないか、私に試させたのよ。', ko: '들어 봐. 널 고용하고 싶은 사람이 있어. 실력이 녹슬지 않았는지 시험해 보래.', pt: 'Me escuta. Alguém quer te contratar. Pediram pra eu testar se você ainda tem o dom.', zh: '听我说完。有人想雇你，他们让我先测试你还有没有以前的本事。', ru: 'Выслушай. Кто-то хочет тебя нанять. Меня попросили проверить, не растерял ли ты хватку.' },
+            { who: 'nico', at: 'c', en: 'Who.', ja: '誰だ。', ko: '누구지.', pt: 'Quem.', zh: '谁。', ru: 'Кто.' },
+            { who: 'kira', at: 'bl', en: 'A big player. Seven figures. First deposit is already in your old account.', ja: '大物よ。7桁の報酬。手付金はもうあなたの古い口座に入ってる。', ko: '거물이야. 7자리 보수. 첫 착수금은 벌써 네 옛 계좌에 들어갔어.', pt: 'Um peixe grande. Sete dígitos. O primeiro depósito já tá na sua conta antiga.', zh: '一个大人物。报酬 7 位数。第一笔定金已经在你的旧账户了。', ru: 'Крупный игрок. Семизначная сумма. Первый аванс уже на твоём старом счёте.' },
+            { who: 'nico', at: 'br', en: '...I\'m listening.', ja: '……聞こう。', ko: '……듣고 있어.', pt: '...Tô ouvindo.', zh: '……我听着。', ru: '…Слушаю.' },
+            ] },
+          ] },
+          3: { pages: [
+            { img: 'assets/ch1/story/ch1-04-p1.webp', bubbles: [
+            ] },
+            { img: 'assets/ch1/story/ch1-04-p2.webp', bubbles: [
+            { who: 'kira', at: 'c', en: 'Target\'s in the third-floor study. Old mechanical safe. You\'ve got 10 minutes.', ja: 'ターゲットは3階の書斎。古い機械式の金庫。時間は10分。', ko: '타깃은 3층 서재. 구식 기계식 금고야. 10분 줄게.', pt: 'O alvo tá no escritório do terceiro andar. Cofre mecânico antigo. Você tem 10 minutos.', zh: '目标在三楼书房，保险柜是老式机械锁。你有 10 分钟。', ru: 'Цель — кабинет на третьем этаже. Старый механический сейф. У тебя 10 минут.' },
+            { who: 'nico', at: 'c', en: 'How many guards?', ja: '護衛は何人だ？', ko: '경호원은 몇 명이야?', pt: 'Quantos seguranças?', zh: '保镖几个？', ru: 'Сколько охраны?' },
+            { who: 'kira', at: 'br', en: 'Four. Don\'t worry, I\'ll distract them... my way.', ja: '4人。心配しないで、私が引きつける……私のやり方でね。', ko: '넷. 걱정 마, 내가 따돌릴게… 내 방식대로.', pt: 'Quatro. Relaxa, eu distraio eles... do meu jeito.', zh: '四个。放心，我会帮你引开他们……用我的方式。', ru: 'Четверо. Не волнуйся, я их отвлеку… по-своему.' },
+            ] },
+          ] },
           4: { video: 'assets/ch1/story/v01.mp4', poster: 'assets/ch1/story/v01-poster.jpg' },
-          // 第 2 环（docs/story.md v2 第 112 行）：Dorian 的日落派对，吧台暗号，走廊监控，办公室门前，保险柜里的照片
-          5: { pages: [{ img: 'assets/ch1/story/p05.webp', bubbles: [
-            { who: 'dorian', at: 'tr', en: 'Cancel the sunset party. Tell everyone.', ja: '日曜の夕方のパーティーは中止だ。全員に伝えろ。', ko: '일요일 선셋 파티는 취소야. 모두에게 알려.', pt: 'Cancela a festa do pôr do sol de domingo. Avisa todo mundo.', zh: '取消周日的日落派对，通知所有人。', ru: 'Отмени воскресную вечеринку на закате. Оповести всех.' },
-            { who: 'nico', at: 'bl', en: 'Two limes. No ice.', ja: 'ライム2つ。氷抜きで。', ko: '라임 두 개. 얼음 빼고.', pt: 'Dois limões. Sem gelo.', zh: '两份青柠，不加冰。', ru: 'Два лайма. Без льда.' },
-            { who: 'kira', at: 'tr', en: 'That drink takes a while. Take the hallway.', ja: 'そのドリンク、時間かかるから。廊下を通って。', ko: '그 음료는 시간이 좀 걸려. 복도로 가.', pt: 'Essa bebida demora um pouco. Pega o corredor.', zh: '那杯酒要一会儿，走廊那边。', ru: 'Этот напиток делается долго. Иди через коридор.' },
-          ] }] },
-          6: { pages: [{ img: 'assets/ch1/story/p06.webp', bubbles: [
-            { who: 'nico', at: 'bl', en: 'Walk past the camera twice. Got it?', ja: '2回カメラの前を通る。わかった？', ko: '카메라 앞 두 번 지나가. 알았지?', pt: 'Passa na frente da câmera duas vezes. Entendeu?', zh: '在摄像头前走两次，明白吗？', ru: 'Пройди мимо камеры дважды. Понял?' },
-            { who: 'kira', at: 'tr', en: "Four steps, dead zone. You're on camera.", ja: '4歩で死角。今、映ってるよ。', ko: '네 걸음, 사각지대. 넌 찍히고 있어.', pt: 'Quatro passos, zona morta. Você tá sendo filmado.', zh: '四步，死角。你上镜了。', ru: 'Четыре шага, мёртвая зона. Ты в кадре.' },
-          ] }] },
-          7: { pages: [{ img: 'assets/ch1/story/p07.webp', bubbles: [
-            { who: 'kira', at: 'tr', en: "Someone's coming.", ja: '誰か来る。', ko: '누가 오고 있어.', pt: 'Tem alguém vindo.', zh: '有人来了。', ru: 'Кто-то идёт.' },
-          ] }] },
-          8: { pages: [{ img: 'assets/ch1/story/p08.webp', bubbles: [
-            { who: 'nico', at: 'bl', en: 'Inside. Thirty seconds.', ja: '中に入る。30秒で。', ko: '안으로. 30초.', pt: 'Entrando. Trinta segundos.', zh: '进去了，三十秒。', ru: 'Внутри. Тридцать секунд.' },
-          ] }] },
+          // 第 2 环（docs/ch1-storyboard-06-40.md v1.3，11-30 出图）：车内档案 → 仓库伏击 → 逃亡之夜 → Kira 的秘密；第 10 集的 2 页只在视频 v02 里
+          5: { pages: [
+            { img: 'assets/ch1/story/ch1-06-p1.webp', bubbles: [
+            { who: 'nico', at: 'c', en: 'Five years. I told myself you were forced. But you\'re smiling in that photo.', ja: '5年。お前は無理やりだったと思ってた。でも写真のお前は笑ってる。', ko: '5년. 네가 억지로 그런 거라 믿었어. 그런데 사진 속 넌 웃고 있네.', pt: 'Cinco anos. Eu dizia a mim mesmo que te obrigaram. Mas você está sorrindo nessa foto.', zh: '五年。我以为你是被逼的。可照片里你在笑。', ru: 'Пять лет. Я убеждал себя, что тебя заставили. Но на этом фото ты улыбаешься.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-06-p2.webp', bubbles: [
+            { who: 'kira', at: 'c', en: 'Nico. We can slow down.', ja: 'Nico、ゆっくりでいいよ。', ko: 'Nico, 천천히 해도 돼.', pt: 'Nico. A gente pode ir com calma.', zh: 'Nico，我们可以慢一点。', ru: 'Nico. Можно не торопиться.' },
+            { who: 'nico', at: 'br', en: 'We can\'t. She\'s already watching us.', ja: '無理だ。あいつはもう俺たちを見てる。', ko: '안 돼. 그녀는 이미 우릴 지켜보고 있어.', pt: 'Não dá. Ela já está de olho na gente.', zh: '不能慢。她已经在盯着我们了。', ru: 'Нельзя. Она уже следит за нами.' },
+            ] },
+          ] },
+          6: { pages: [
+            { img: 'assets/ch1/story/ch1-07-p1.webp', bubbles: [
+            { who: 'nico', at: 'c', en: 'Run! Don\'t look back!', ja: '走れ！振り向くな！', ko: '뛰어! 뒤돌아보지 마!', pt: 'Corre! Não olha pra trás!', zh: '跑！别回头！', ru: 'Беги! Не оглядывайся!' },
+            ] },
+            { img: 'assets/ch1/story/ch1-07-p2.webp', bubbles: [
+            ] },
+          ] },
+          7: { pages: [
+            { img: 'assets/ch1/story/ch1-08-p1.webp', bubbles: [
+            ] },
+            { img: 'assets/ch1/story/ch1-08-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Was it... always like this? Before?', ja: '前も……いつもこんな感じだったの？', ko: '예전에도… 늘 이랬어?', pt: 'Era sempre... assim? Antes?', zh: '你以前……也这样吗？', ru: 'Раньше… всегда так было?' },
+            { who: 'nico', at: 'tl', en: 'Worse. Back then nobody hit the brakes for me.', ja: 'もっとひどかった。あの頃は誰もブレーキを踏んでくれなかった。', ko: '더 심했지. 그땐 아무도 날 위해 브레이크를 밟아 주지 않았어.', pt: 'Pior. Naquela época ninguém pisava no freio por mim.', zh: '更糟。那时候没人替我踩刹车。', ru: 'Хуже. Тогда никто не жал за меня на тормоз.' },
+            ] },
+          ] },
+          8: { pages: [
+            { img: 'assets/ch1/story/ch1-09-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Sol\'s Sunset. Three shells deep, and the top one is Lark.', ja: 'Sol\'s Sunset。ペーパー会社が3層、一番上はLarkだ。', ko: 'Sol\'s Sunset. 껍데기 회사 세 겹, 맨 위는 Lark야.', pt: 'Sol\'s Sunset. Três empresas de fachada, e a do topo é do Lark.', zh: 'Sol\'s Sunset。收购方背后三层空壳，最上面那一层是 Lark。', ru: 'Sol\'s Sunset. Три подставные фирмы, а на самом верху — Lark.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-09-p2.webp', bubbles: [
+            { who: 'kira', at: 'tl', en: 'I\'m sorry. I should have told you.', ja: 'ごめん。もっと早く言うべきだった。', ko: '미안해. 진작 말했어야 했는데.', pt: 'Desculpa. Eu devia ter te contado.', zh: '对不起。我该早点告诉你。', ru: 'Прости. Надо было сказать раньше.' },
+            { who: 'nico', at: 'c', en: 'You\'re hunting Lark too.', ja: 'お前もLarkを追ってるんだな。', ko: '너도 Lark를 쫓고 있구나.', pt: 'Você também está atrás do Lark.', zh: '你也在找 Lark。', ru: 'Ты тоже охотишься на Lark.' },
+            { who: 'kira', at: 'c', en: '...Yes. That bar was my father\'s.', ja: '……うん。あのバーは父のだった。', ko: '……응. 그 바는 아빠 거였어.', pt: '...Sim. Aquele bar era do meu pai.', zh: '……是。那家酒吧是我爸的。', ru: '…Да. Тот бар был моего отца.' },
+            { who: 'nico', at: 'bl', en: 'And whoever hired you to test me?', ja: 'じゃあ、俺を試せと雇ったのは？', ko: '그럼 날 시험하라고 고용한 사람은?', pt: 'E quem te contratou pra me testar?', zh: '那雇你来试我的人呢？', ru: 'А кто нанял тебя проверить меня?' },
+            { who: 'kira', at: 'br', en: 'Never met them. Cash only. Every note signed with one letter. V.', ja: '会ったことない。いつも現金で、メモの署名はひと文字だけ。V。', ko: '만난 적 없어. 늘 현금이었고, 쪽지엔 한 글자만 적혀 있었어. V.', pt: 'Nunca vi. Só dinheiro vivo. Todo bilhete assinado com uma letra. V.', zh: '没见过面。只给现金，便条只签一个字母——V。', ru: 'Никогда не видела. Только наличные. Каждая записка подписана одной буквой. V.' },
+            ] },
+          ] },
           9: { video: 'assets/ch1/story/v02.mp4', poster: 'assets/ch1/story/v02-poster.jpg' },
+          // 第 3 环（docs/ch1-storyboard-06-40.md v1.3，12-01 出图）：Lark 的邀请 → 赌场潜入 → 真相对峙 → 赌场追逐；第 15 集的 2 页只在视频 v03 里
+          10: { pages: [
+            { img: 'assets/ch1/story/ch1-11-p1.webp', bubbles: [
+            ] },
+            { img: 'assets/ch1/story/ch1-11-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'It\'s a trap. All he wants is you walking through that door.', ja: '罠だよ。あいつはあなたがあのドアをくぐるのを待ってるだけ。', ko: '함정이야. 그가 원하는 건 네가 그 문으로 걸어 들어가는 것뿐이야.', pt: 'É uma armadilha. Ele só quer que você passe por aquela porta.', zh: '这就是个套。他要的就是你走进去。', ru: 'Это ловушка. Ему нужно только, чтобы ты вошёл в ту дверь.' },
+            { who: 'nico', at: 'bl', en: 'I know. That\'s why I\'m bringing eyes with me.', ja: 'わかってる。だから今回は目を連れていく。', ko: '알아. 그래서 이번엔 눈을 데려가는 거야.', pt: 'Eu sei. Por isso vou levar olhos comigo.', zh: '我知道。所以这次我带眼睛进去。', ru: 'Знаю. Поэтому в этот раз я беру с собой глаза.' },
+            ] },
+          ] },
+          11: { pages: [
+            { img: 'assets/ch1/story/ch1-12-p1.webp', bubbles: [
+            { who: 'kira', at: 'br', en: 'Three on the second floor corridor, one at the elevator. Don\'t take the main stairs.', ja: '2階の廊下に3人、エレベーター前に1人。正面の階段は使わないで。', ko: '2층 복도에 셋, 엘리베이터 앞에 하나. 정면 계단은 쓰지 마.', pt: 'Três no corredor do segundo andar, um no elevador. Não pega a escada principal.', zh: '二楼走廊三个，电梯口一个。别走正门楼梯。', ru: 'Трое в коридоре второго этажа, один у лифта. Не иди по главной лестнице.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-12-p2.webp', bubbles: [
+            ] },
+          ] },
+          12: { pages: [
+            { img: 'assets/ch1/story/ch1-13-p1.webp', bubbles: [
+            { who: 'lark', at: 'tr', en: 'Sit down. Ghost. You\'re harder to kill than I estimated.', ja: '座れ。Ghost。思っていたより殺しにくい男だ。', ko: '앉아. Ghost. 생각보다 죽이기 힘든 놈이군.', pt: 'Senta. Ghost. Você é mais difícil de matar do que eu calculei.', zh: '坐。Ghost，你比我预计的难杀一点。', ru: 'Садись. Ghost. Тебя оказалось труднее убить, чем я рассчитывал.' },
+            { who: 'nico', at: 'bl', en: 'Say what you brought me here to say.', ja: '呼び出した用件を言え。', ko: '날 부른 이유나 말해.', pt: 'Fala o que você me trouxe aqui pra dizer.', zh: '你想说什么。', ru: 'Говори, зачем позвал.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-13-p2.webp', bubbles: [
+            { who: 'lark', at: 'c', en: 'Five years ago I had her. Two choices: you die, or she works for me. She picked the second one.', ja: '5年前、俺は彼女を捕まえた。選択肢は二つ。お前が死ぬか、彼女が俺のために働くか。彼女は後者を選んだ。', ko: '5년 전 내가 그녀를 잡았지. 선택지는 둘. 네가 죽거나, 그녀가 날 위해 일하거나. 그녀는 뒤엣것을 골랐어.', pt: 'Cinco anos atrás eu peguei ela. Duas escolhas: você morre, ou ela trabalha pra mim. Ela escolheu a segunda.', zh: '五年前我抓了她。给她两条路：你死，或者她替我做事。她选了后面那条。', ru: 'Пять лет назад она была у меня. Два варианта: ты умираешь или она работает на меня. Она выбрала второе.' },
+            { who: 'lark', at: 'br', en: 'You should thank her, Ghost. You\'re still breathing.', ja: '彼女に感謝しろ、Ghost。お前はまだ息をしている。', ko: '그녀한테 고마워해, Ghost. 넌 아직 숨 쉬고 있잖아.', pt: 'Você devia agradecer a ela, Ghost. Você ainda está respirando.', zh: '你该谢谢她，Ghost。你还活着。', ru: 'Скажи ей спасибо, Ghost. Ты всё ещё дышишь.' },
+            ] },
+          ] },
+          13: { pages: [
+            { img: 'assets/ch1/story/ch1-14-p1.webp', bubbles: [
+            ] },
+            { img: 'assets/ch1/story/ch1-14-p2.webp', bubbles: [
+            ] },
+          ] },
+          14: { video: 'assets/ch1/story/v03.mp4', poster: 'assets/ch1/story/v03-poster.jpg' },
+          // 第 4 环：Vivian 的交易 → 三方混战 → 公路逃亡 → 回到酒吧；第 20 集的 2 页只在视频 v04 里
+          15: { pages: [
+            { img: 'assets/ch1/story/ch1-16-p1.webp', bubbles: [
+            { who: 'vivian', at: 'tr', en: 'Lark wants you dead. I can stage it. But you leave Miami and you never come back.', ja: 'Larkはあなたを殺したがってる。死んだことにはできる。でもマイアミを出て、二度と戻らないで。', ko: 'Lark는 네가 죽길 원해. 죽은 척은 만들어 줄 수 있어. 대신 마이애미를 떠나서 다신 돌아오지 마.', pt: 'O Lark te quer morto. Eu posso forjar isso. Mas você sai de Miami e nunca mais volta.', zh: 'Lark 要你死。我可以安排你假死，但你得离开迈阿密，永远不回来。', ru: 'Lark хочет твоей смерти. Я могу её инсценировать. Но ты уедешь из Майами и не вернёшься.' },
+            { who: 'nico', at: 'tl', en: 'And then what. You keep being his dog?', ja: 'それで？ お前はあいつの犬を続けるのか？', ko: '그다음엔? 넌 계속 그놈 개로 살고?', pt: 'E depois? Você continua sendo o cachorro dele?', zh: '然后呢？你继续给他当狗？', ru: 'А дальше что? Ты так и будешь его собакой?' },
+            { who: 'vivian', at: 'c', en: '...I don\'t have the choices you think I have.', ja: '……私には、あなたが思うほど選択肢はないの。', ko: '……난 네 생각만큼 선택지가 많지 않아.', pt: '...Eu não tenho as escolhas que você acha que eu tenho.', zh: '……我没有你以为的那么多选择。', ru: '…У меня нет того выбора, который ты себе представляешь.' },
+            { who: 'nico', at: 'bl', en: 'The card on the yacht. Whoever hired Kira. The money in my old account. That was all you.', ja: 'ヨットのカード。Kiraを雇った奴。俺の古い口座の金。全部お前だ。', ko: '요트의 카드. Kira를 고용한 사람. 내 옛 계좌로 들어온 돈. 전부 너였어.', pt: 'O cartão no iate. Quem contratou a Kira. O dinheiro na minha conta antiga. Foi tudo você.', zh: '游艇上那张卡。雇 Kira 的人。打进我旧账户的钱。都是你。', ru: 'Карточка на яхте. Тот, кто нанял Kira. Деньги на моём старом счёте. Это всё ты.' },
+            { who: 'vivian', at: 'br', en: '...It was me. Lark keeps everything behind a lock only Ghost can open. I needed you back. I didn\'t think he\'d find out this fast.', ja: '……私よ。Larkは全部、Ghostにしか開けられない鍵の向こうにしまってる。あなたが必要だった。こんなに早くばれるとは思わなかった。', ko: '……나야. Lark는 모든 걸 Ghost만 열 수 있는 자물쇠 뒤에 숨겨 뒀어. 네가 돌아와야 했어. 이렇게 빨리 들킬 줄은 몰랐어.', pt: '...Fui eu. O Lark guarda tudo atrás de uma fechadura que só o Ghost abre. Eu precisava de você de volta. Não achei que ele descobriria tão rápido.', zh: '……是我。Lark 的东西锁在一个只有 Ghost 打得开的柜子里。我需要你重新拿起工具。我没想到他会这么快发现。', ru: '…Это была я. Lark держит всё за замком, который может открыть только Ghost. Мне нужно было тебя вернуть. Я не думала, что он узнает так быстро.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-16-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'He\'s not going anywhere.', ja: '彼はどこにも行かない。', ko: '그는 아무 데도 안 가.', pt: 'Ele não vai a lugar nenhum.', zh: '他哪儿也不去。', ru: 'Он никуда не уедет.' },
+            { who: 'vivian', at: 'br', en: '...So that\'s how it is.', ja: '……そういうこと。', ko: '……그런 거였구나.', pt: '...Então é assim.', zh: '……原来是这样。', ru: '…Вот, значит, как.' },
+            ] },
+          ] },
+          16: { pages: [
+            { img: 'assets/ch1/story/ch1-17-p1.webp', bubbles: [
+            { who: 'vivian', at: 'br', en: 'Go! I\'ll hold them!', ja: '行って！ ここは私が止める！', ko: '가! 내가 막을게!', pt: 'Vai! Eu seguro eles!', zh: '走！这次我拦着！', ru: 'Уходи! Я их задержу!' },
+            ] },
+            { img: 'assets/ch1/story/ch1-17-p2.webp', bubbles: [
+            ] },
+          ] },
+          17: { pages: [
+            { img: 'assets/ch1/story/ch1-18-p1.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Are you okay?', ja: '大丈夫？', ko: '괜찮아?', pt: 'Você está bem?', zh: '你还好吗？', ru: 'Ты в порядке?' },
+            { who: 'nico', at: 'tl', en: '...I don\'t know.', ja: '……わからない。', ko: '……모르겠어.', pt: '...Não sei.', zh: '……不知道。', ru: '…Не знаю.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-18-p2.webp', bubbles: [
+            { who: 'vivian', at: 'c', en: 'Nico... Sol\'s Sunset. He kept everything there... the code is...', ja: 'Nico……Sol\'s Sunset。あいつはそこに全部……暗証番号は……', ko: 'Nico… Sol\'s Sunset. 그가 거기에 다 보관했어… 비밀번호는…', pt: 'Nico... Sol\'s Sunset. Ele guardou tudo lá... a senha é...', zh: 'Nico……Sol\'s Sunset。他在那儿存了东西……密码是……', ru: 'Nico… Sol\'s Sunset. Он хранил там всё… код…' },
+            { who: 'caption', at: 'bl', en: 'THE LINE CUTS OUT', ja: '通話が切れた', ko: '통화가 끊겼다', pt: 'A LIGAÇÃO CAIU', zh: '信号断了', ru: 'СВЯЗЬ ОБОРВАЛАСЬ' },
+            ] },
+          ] },
+          18: { pages: [
+            { img: 'assets/ch1/story/ch1-19-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Ready?', ja: '準備はいいか？', ko: '준비됐어?', pt: 'Pronta?', zh: '准备好了吗？', ru: 'Готова?' },
+            { who: 'kira', at: 'tr', en: '...Let\'s go in.', ja: '……入ろう。', ko: '……들어가자.', pt: '...Vamos entrar.', zh: '……进去吧。', ru: '…Заходим.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-19-p2.webp', bubbles: [
+            { who: 'kira', at: 'c', en: 'My dad put that safe in. He always said the things that matter go on the bottom layer.', ja: 'この金庫は父が付けたの。大事なものは一番下の段に入れろって、いつも言ってた。', ko: '그 금고는 아빠가 설치했어. 소중한 건 맨 아래 칸에 넣으라고 늘 말했지.', pt: 'Meu pai instalou esse cofre. Ele sempre dizia que o que importa fica na camada de baixo.', zh: '这个柜子是我爸装的。他总说，最值钱的东西要放在最底下那一层。', ru: 'Этот сейф ставил мой отец. Он всегда говорил: самое важное — на нижнем слое.' },
+            { who: 'nico', at: 'bl', en: 'Lark took the bar and kept using his safe. He never knew there was a layer underneath.', ja: 'Larkはバーを奪って、この金庫を使い続けた。下にもう一段あるとは知らずに。', ko: 'Lark는 바를 빼앗고 그 금고를 계속 썼지. 아래에 한 칸이 더 있는 줄은 몰랐어.', pt: 'O Lark ficou com o bar e continuou usando o cofre. Nunca soube que havia uma camada embaixo.', zh: 'Lark 收了酒吧，就接着用这个柜子。他不知道底下还有一层。', ru: 'Lark забрал бар и продолжал пользоваться сейфом. Он так и не узнал, что под ним есть ещё слой.' },
+            ] },
+          ] },
+          19: { video: 'assets/ch1/story/v04.mp4', poster: 'assets/ch1/story/v04-poster.jpg' },
         },
       },
       // 后面几章还没做关卡和角色，先占位：界面上显示为锁住的章节和背景
