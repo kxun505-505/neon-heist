@@ -560,3 +560,4 @@
 - **测试**（WebKit）：gen2 verify 违例 0；layout PASS；smoke 桌面 54/54、iPhone 54/54；iostap PASS；rehook PASS；homecheck ALL PASS。没动玩法代码，playtest 没重跑（WebKit 实时跑第 4、9 关的已知假失败同 11-30 上一条）。
 - **第三个链接**（`pub-heist` → cd/main `2218b3f`）：`index.html` 加 `data-max-level="40"`，加载 main.js 前把 `RRLevels` 截到 40、`RRChapters.list` 截到 2 章。主页 2 个章节、相册 2 章、第 40 关能进、无报错。关卡数据没删。
 
+- **补充**：线上跑 homecheck 时"照片大图打开"误报（第一次打开要下载，700 毫秒内 naturalWidth 还是 0）。改成等图片真的加载完，最多 8 秒；线上重跑 ALL PASS。

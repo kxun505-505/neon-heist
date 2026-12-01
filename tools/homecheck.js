@@ -258,7 +258,8 @@ async function idle(p, extra) {
 
     // 照片大图
     await p.click('#albumBody .aslot.photo.got');
-    await p.waitForTimeout(700);
+    // 线上第一次打开大图要下载，等它真的加载完（最多 8 秒），不然 naturalWidth 还是 0
+    await p.waitForFunction(() => { const i = document.getElementById('viewImg'); return i.complete && i.naturalWidth > 0; }, null, { timeout: 8000 }).catch(() => {});
     const pv = await p.evaluate(() => ({
       show: document.getElementById('viewer').classList.contains('show'),
       src: document.getElementById('viewImg').getAttribute('src'),
