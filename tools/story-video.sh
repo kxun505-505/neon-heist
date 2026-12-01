@@ -4,7 +4,7 @@
 #   tools/story-video.sh v01 ch2    → 指定章节目录（默认 ch1）
 # 页序和字幕写在 tools/story-video/<v>.txt（规则见 docs/ch1-storyboard-06-20.md §0.2）：
 #   每行一页：插画文件|分屏类型|字幕（可空，多句用 // 分开）
-#     分屏类型：single 单屏（推 / 拉 / 横移轮流）、tb 上下分屏（上 → 下摇）、lr 左右分屏（左 → 右移）
+#     分屏类型：single 单屏（推 / 拉 / 横移轮流）、tb 上下分屏（上 → 下摇）、diag 斜分屏（左上 → 右下斜移）、lr 左右分屏（左 → 右移，竖屏一般不用）
 #   最后一行可以是：END|结尾字卡文字
 #   # 开头是注释。支持 5-10 页（每环前 4 集 4-8 页 + 第 5 集 1-2 页）。
 # 规格：竖屏 1080×1920，每页 2.5 秒，相邻两页 0.25 秒淡接，H.264，无声，带封面帧。
@@ -34,7 +34,7 @@ for raw in open(LIST, encoding='utf-8'):
     if f[0] == 'END': end = f[1]; continue
     img, kind = f[0], (f[1] if len(f) > 1 and f[1] else 'single')
     cap = f[2] if len(f) > 2 else ''
-    if kind not in ('single', 'tb', 'lr'): sys.exit('未知分屏类型 %s（只能是 single / tb / lr）' % kind)
+    if kind not in ('single', 'tb', 'diag', 'lr'): sys.exit('未知分屏类型 %s（只能是 single / tb / diag / lr）' % kind)
     path = img if os.path.isabs(img) else os.path.join(DIR, img)
     if not os.path.exists(path): sys.exit('找不到插画 ' + path)
     pages.append((path, kind, cap))
@@ -51,6 +51,7 @@ SINGLE = [
 MOVE = {
     'tb': "z='1.18':x='iw/2-(iw/zoom/2)':y='(ih-ih/zoom)*%s'" % k,
     'lr': "z='1.18':x='(iw-iw/zoom)*%s':y='ih/2-(ih/zoom/2)'" % k,
+    'diag': "z='1.22':x='(iw-iw/zoom)*%s':y='(ih-ih/zoom)*%s'" % (k, k),
 }
 
 def esc(p): return p.replace('\\', '\\\\').replace(':', '\\:').replace("'", "\\'")
