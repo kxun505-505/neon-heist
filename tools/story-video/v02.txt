@@ -1,0 +1,14 @@
+# 第 2 环（第 6-10 关）视频 v02：第 6-9 集 8 页（已解锁过）+ 第 10 集 2 页（只在视频里出现）
+# 母版是 1080×1920 PNG，在 assets-src/ch1/story-r2/（没进 git，只在用户的 Mac 上）
+# 插画文件|分屏类型（single / tb / diag）|字幕（只给第 5 集的页加，多句用 // 分开）
+.tools/../assets-src/ch1/story-r2/ch1-06-p1.png|tb|
+.tools/../assets-src/ch1/story-r2/ch1-06-p2.png|tb|
+.tools/../assets-src/ch1/story-r2/ch1-07-p1.png|tb|
+.tools/../assets-src/ch1/story-r2/ch1-07-p2.png|single|
+.tools/../assets-src/ch1/story-r2/ch1-08-p1.png|tb|
+.tools/../assets-src/ch1/story-r2/ch1-08-p2.png|single|
+.tools/../assets-src/ch1/story-r2/ch1-09-p1.png|single|
+.tools/../assets-src/ch1/story-r2/ch1-09-p2.png|tb|
+.tools/../assets-src/ch1/story-r2/ch1-10-p1.png|single|Why would you trust me? I lied to you.//Because when you lied, you couldn't look at me.
+.tools/../assets-src/ch1/story-r2/ch1-10-p2.png|tb|Partners?//Partners. From now on you don't carry it alone.
+END|Trust is a weapon.

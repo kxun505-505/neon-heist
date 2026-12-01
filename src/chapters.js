@@ -211,6 +211,44 @@
             ] },
           ] },
           4: { video: 'assets/ch1/story/v01.mp4', poster: 'assets/ch1/story/v01-poster.jpg' },
+          // 第 2 环（docs/ch1-storyboard-06-40.md v1.3，11-30 出图）：车内档案 → 仓库伏击 → 逃亡之夜 → Kira 的秘密；第 10 集的 2 页只在视频 v02 里
+          5: { pages: [
+            { img: 'assets/ch1/story/ch1-06-p1.webp', bubbles: [
+            { who: 'nico', at: 'c', en: 'Five years. I told myself you were forced. But you\'re smiling in that photo.', ja: '5年。お前は無理やりだったと思ってた。でも写真のお前は笑ってる。', ko: '5년. 네가 억지로 그런 거라 믿었어. 그런데 사진 속 넌 웃고 있네.', pt: 'Cinco anos. Eu dizia a mim mesmo que te obrigaram. Mas você está sorrindo nessa foto.', zh: '五年。我以为你是被逼的。可照片里你在笑。', ru: 'Пять лет. Я убеждал себя, что тебя заставили. Но на этом фото ты улыбаешься.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-06-p2.webp', bubbles: [
+            { who: 'kira', at: 'c', en: 'Nico. We can slow down.', ja: 'Nico、ゆっくりでいいよ。', ko: 'Nico, 천천히 해도 돼.', pt: 'Nico. A gente pode ir com calma.', zh: 'Nico，我们可以慢一点。', ru: 'Nico. Можно не торопиться.' },
+            { who: 'nico', at: 'br', en: 'We can\'t. She\'s already watching us.', ja: '無理だ。あいつはもう俺たちを見てる。', ko: '안 돼. 그녀는 이미 우릴 지켜보고 있어.', pt: 'Não dá. Ela já está de olho na gente.', zh: '不能慢。她已经在盯着我们了。', ru: 'Нельзя. Она уже следит за нами.' },
+            ] },
+          ] },
+          6: { pages: [
+            { img: 'assets/ch1/story/ch1-07-p1.webp', bubbles: [
+            { who: 'nico', at: 'c', en: 'Run! Don\'t look back!', ja: '走れ！振り向くな！', ko: '뛰어! 뒤돌아보지 마!', pt: 'Corre! Não olha pra trás!', zh: '跑！别回头！', ru: 'Беги! Не оглядывайся!' },
+            ] },
+            { img: 'assets/ch1/story/ch1-07-p2.webp', bubbles: [
+            ] },
+          ] },
+          7: { pages: [
+            { img: 'assets/ch1/story/ch1-08-p1.webp', bubbles: [
+            ] },
+            { img: 'assets/ch1/story/ch1-08-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Was it... always like this? Before?', ja: '前も……いつもこんな感じだったの？', ko: '예전에도… 늘 이랬어?', pt: 'Era sempre... assim? Antes?', zh: '你以前……也这样吗？', ru: 'Раньше… всегда так было?' },
+            { who: 'nico', at: 'tl', en: 'Worse. Back then nobody hit the brakes for me.', ja: 'もっとひどかった。あの頃は誰もブレーキを踏んでくれなかった。', ko: '더 심했지. 그땐 아무도 날 위해 브레이크를 밟아 주지 않았어.', pt: 'Pior. Naquela época ninguém pisava no freio por mim.', zh: '更糟。那时候没人替我踩刹车。', ru: 'Хуже. Тогда никто не жал за меня на тормоз.' },
+            ] },
+          ] },
+          8: { pages: [
+            { img: 'assets/ch1/story/ch1-09-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Sol\'s Sunset. Three shells deep, and the top one is Lark.', ja: 'Sol\'s Sunset。ペーパー会社が3層、一番上はLarkだ。', ko: 'Sol\'s Sunset. 껍데기 회사 세 겹, 맨 위는 Lark야.', pt: 'Sol\'s Sunset. Três empresas de fachada, e a do topo é do Lark.', zh: 'Sol\'s Sunset。收购方背后三层空壳，最上面那一层是 Lark。', ru: 'Sol\'s Sunset. Три подставные фирмы, а на самом верху — Lark.' },
+            ] },
+            { img: 'assets/ch1/story/ch1-09-p2.webp', bubbles: [
+            { who: 'kira', at: 'tl', en: 'I\'m sorry. I should have told you.', ja: 'ごめん。もっと早く言うべきだった。', ko: '미안해. 진작 말했어야 했는데.', pt: 'Desculpa. Eu devia ter te contado.', zh: '对不起。我该早点告诉你。', ru: 'Прости. Надо было сказать раньше.' },
+            { who: 'nico', at: 'c', en: 'You\'re hunting Lark too.', ja: 'お前もLarkを追ってるんだな。', ko: '너도 Lark를 쫓고 있구나.', pt: 'Você também está atrás do Lark.', zh: '你也在找 Lark。', ru: 'Ты тоже охотишься на Lark.' },
+            { who: 'kira', at: 'c', en: '...Yes. That bar was my father\'s.', ja: '……うん。あのバーは父のだった。', ko: '……응. 그 바는 아빠 거였어.', pt: '...Sim. Aquele bar era do meu pai.', zh: '……是。那家酒吧是我爸的。', ru: '…Да. Тот бар был моего отца.' },
+            { who: 'nico', at: 'bl', en: 'And whoever hired you to test me?', ja: 'じゃあ、俺を試せと雇ったのは？', ko: '그럼 날 시험하라고 고용한 사람은?', pt: 'E quem te contratou pra me testar?', zh: '那雇你来试我的人呢？', ru: 'А кто нанял тебя проверить меня?' },
+            { who: 'kira', at: 'br', en: 'Never met them. Cash only. Every note signed with one letter. V.', ja: '会ったことない。いつも現金で、メモの署名はひと文字だけ。V。', ko: '만난 적 없어. 늘 현금이었고, 쪽지엔 한 글자만 적혀 있었어. V.', pt: 'Nunca vi. Só dinheiro vivo. Todo bilhete assinado com uma letra. V.', zh: '没见过面。只给现金，便条只签一个字母——V。', ru: 'Никогда не видела. Только наличные. Каждая записка подписана одной буквой. V.' },
+            ] },
+          ] },
+          9: { video: 'assets/ch1/story/v02.mp4', poster: 'assets/ch1/story/v02-poster.jpg' },
         },
       },
       // 后面几章还没做关卡和角色，先占位：界面上显示为锁住的章节和背景

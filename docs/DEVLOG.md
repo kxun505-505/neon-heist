@@ -550,3 +550,13 @@
   playtest 在 WebKit 实时跑时第 4、9 关报 FAIL，同样的结果在没改过的 b336dd5 上一模一样（拖动时序问题，不是这次改动），这次没动玩法代码。
   `smoke.html` 的剧情图名检查从 p01 改成 ch1-01-p1；`homecheck.js` 的"对白已生成"从 ≥3 句改成 ≥1 句（新第 1 页只有 1 句旁白）。
 
+## 11-30：第 2 环剧情（第 6-10 关）接进测试版；第三个链接只开 40 关
+
+- **用户原话**：「6-10级插画已交付，合成进游戏。……最新的zip就是压缩包。同时把测试第三个链接当前关卡保留到40关，剩余关卡隐藏。」
+- **素材**：`NEON_HEIST_CH1_Lv06-10_Illustrations.zip`，10 页 1080×1920 PNG。第 6-9 集 8 页转 webp + jpg 放 `assets/ch1/story/`；第 10 集 2 页不放，只进视频。母版存 `assets-src/ch1/story-r2/`。
+- **剧情配置**：`src/chapters.js` 第 5-8 关（第 6-9 集）各 2 页，对白按 `docs/ch1-storyboard-06-40.md` v1.3（含第 9 集"雇主只签 V"），6 种语言；第 9 关 = 视频 v02。
+- **视频 v02**：`tools/story-video.sh v02`，10 页 + 字幕（第 10 集两页各两句）+ 结尾字卡 "Trust is a weapon."，24.1 秒，8.4 MB。
+- **测试页跟着改**：smoke 的相册检查（剧情 2 集、第 1 章剩 10 格、第一格是第 11 关）；homecheck 的剧情集数、第 6 关是剧情、第 1 章没有照片视频、没有视频格时跳过视频预览。
+- **测试**（WebKit）：gen2 verify 违例 0；layout PASS；smoke 桌面 54/54、iPhone 54/54；iostap PASS；rehook PASS；homecheck ALL PASS。没动玩法代码，playtest 没重跑（WebKit 实时跑第 4、9 关的已知假失败同 11-30 上一条）。
+- **第三个链接**（`pub-heist` → cd/main `2218b3f`）：`index.html` 加 `data-max-level="40"`，加载 main.js 前把 `RRLevels` 截到 40、`RRChapters.list` 截到 2 章。主页 2 个章节、相册 2 章、第 40 关能进、无报错。关卡数据没删。
+

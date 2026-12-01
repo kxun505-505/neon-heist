@@ -103,9 +103,9 @@ async function idle(p, extra) {
     });
     ok(a.show, '相册面板打开');
     ok(a.total === 6 && a.story === 1, '剧情区 + 5 个章节', { total: a.total, story: a.story });
-    ok(a.eps === 1, '剧情区 1 集（第 1-5 关）', a.eps);
+    ok(a.eps === 2, '剧情区 2 集（第 1-10 关）', a.eps);
     ok(a.chapters.length === 5, '5 个章节分区', a.chapters.map((c) => c.head));
-    ok(a.chapters[0].slots === 15, '第 1 章 15 格奖励（第 1 组已换成剧情）', a.chapters[0]);
+    ok(a.chapters[0].slots === 10, '第 1 章 10 格奖励（第 1、2 组已换成剧情）', a.chapters[0]);
     ok(a.chapters.slice(1).every((c) => c.slots === 20 && c.bg === 1), '第 2-5 章各 20 格 + 1 张背景', a.chapters);
     ok(a.chapters.slice(1).every((c) => c.locked), '第 2-5 章相册锁住', a.chapters);
     ok(a.got === 0, '新存档相册里没有已解锁内容', a.got);
@@ -167,9 +167,9 @@ async function idle(p, extra) {
     ok(d.locked === 14, '第 6 关开放', d.locked);
     ok(/LEVEL 6/.test(d.play), 'PLAY 指向第 6 关', d.play);
     ok(d.first.every((f) => /story/.test(f.cls) && /Episode/.test(f.badge) && f.img), '第 1-5 格是剧情卡（插画 + Episode N），不是照片', d.first);
-    ok(/Clear level 6/.test(d.sixth.badge) && /photo/.test(d.sixth.cls), '第 6 格是第 6 关的照片奖励（未通关，显示 Clear level 6）', d.sixth);
+    ok(/Clear level 6/.test(d.sixth.badge) && /story/.test(d.sixth.cls), '第 6 格是第 6 关的剧情（未通关，显示 Clear level 6）', d.sixth);
     ok(/Story/.test(d.card1rw || ''), '关卡卡片第 1 关标 Story', d.card1rw);
-    ok(/Photo 5/.test(d.card6 || ''), '关卡卡片第 6 关标 Photo 5', d.card6);
+    ok(/Story/.test(d.card6 || ''), '关卡卡片第 6 关标 Story', d.card6);
     await p.click('#albumStrip .ph');
     await p.waitForTimeout(800);
     const v = await p.evaluate(() => ({
@@ -191,7 +191,7 @@ async function idle(p, extra) {
       epThumb: getComputedStyle(document.querySelector('#albumBody .asec.astory .epcard .th')).backgroundImage,
       got: document.querySelectorAll('#albumBody .aslot.got').length,
     }));
-    ok(a.eps.length === 1 && !a.eps[0].locked, '剧情第 1 集已解锁', a.eps);
+    ok(a.eps.length === 2 && !a.eps[0].locked && a.eps[1].locked, '剧情第 1 集已解锁，第 2 集锁着', a.eps);
     ok(/story/.test(a.epThumb || ''), '剧情集缩略图用的是插画', a.epThumb);
     ok(a.got === 0, '相册里还没有照片/视频（1-5 关给的是剧情）', a.got);
     ok(p.errs.length === 0, '无 JS 报错 B', p.errs);
@@ -223,7 +223,7 @@ async function idle(p, extra) {
       strip: document.querySelectorAll('#albumStrip .ph').length,
     }));
     ok(c1.cards.length === 20 && c1.cards[0] === '1' && c1.cards[19] === '20', '第 1 章卡片是第 1-20 关', c1.cards);
-    ok(c1.count === '10/20' && c1.got === 10, '第 1 章相册 10/20（5 剧情 + 4 照片 + 1 视频）', c1);
+    ok(c1.count === '10/20' && c1.got === 10, '第 1 章相册 10/20（10 关剧情）', c1);
     await p.screenshot({ path: '/tmp/home-C-home-ch1.png' });
     // 切到第 3 / 5 章
     await p.click('#chapters .chip:nth-child(3)');
@@ -252,7 +252,7 @@ async function idle(p, extra) {
     console.log('  各章：', JSON.stringify(a.secs));
     ok(a.secs.length === 5, '相册 5 章', a.secs.length);
     const ch1 = a.secs[0];
-    ok(ch1.photos === 4 && ch1.videos === 1, '第 1 章：4 张照片 + 1 段视频（照片 1-4 已换成剧情）', ch1);
+    ok(ch1.photos === 0 && ch1.videos === 0 && ch1.soon === 10, '第 1 章：第 1-10 关已换成剧情，剩下 10 格是 Coming soon', ch1);
     ok(a.secs[1].photos === 16 && a.secs[1].videos === 0, '第 2 章：16 张照片（视频素材未做）', a.secs[1]);
     ok(a.secs.slice(2).every((s) => s.got === 0 && s.soon === 20), '第 3-5 章 20 格都标 Coming soon', a.secs.slice(2));
 
@@ -276,6 +276,8 @@ async function idle(p, extra) {
       const s = [...document.querySelectorAll('#albumBody .aslot.video.got')][0];
       return s ? s.textContent.trim() : null;
     });
+    // 11-30 起第 1 章的视频位都换成了剧情，全部章节暂时没有视频格：没有就跳过这一段
+    if (vidSrc) {
     await p.click('#albumBody .aslot.video.got');
     await p.waitForTimeout(1200);
     const vv = await p.evaluate(() => {
@@ -286,6 +288,7 @@ async function idle(p, extra) {
     await p.screenshot({ path: '/tmp/home-C-video.png' });
     await p.click('#btnCloseViewer');
     await p.waitForTimeout(400);
+    } else console.log('  （跳过视频预览：相册里没有已解锁的视频格）');
     // 背景预览
     await p.click('#albumBody .abg.got');
     await p.waitForTimeout(800);

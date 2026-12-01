@@ -113,8 +113,8 @@ NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
 | 网址 | 内容 | 分支 |
 |---|---|---|
 | 正式版 neon-heist | 停在 11-25 的旧版本 | `main` |
-| 测试版 neon-loops-staging | **11-30 起 = 100 关 + 正式外观 + 第 1 环新剧情（v6 图）**（`data-skin="heist" data-look="g"`，5 章，第 20 关后占位女生）。分支 `fx-b`（从 b336dd5 接着做，不含 fx-100 上的第 2 环旧剧情和按钮改动） | `staging` = `fx-b` |
-| 第三个网址 neon-loops-cd | **第 1 章第 1-5 关剧情小样**，G 漫画画法。`?test=28` 可以打开第 28 关的美术测试 | `pub-heist` → cd 的 main |
+| 测试版 neon-loops-staging | **11-30 起 = 100 关 + 正式外观 + 第 1-2 环新剧情（第 1-10 关）**（`data-skin="heist" data-look="g"`，5 章，第 20 关后占位女生）。分支 `fx-b`（从 b336dd5 接着做，不含 fx-100 上的第 2 环旧剧情和按钮改动） | `staging` = `fx-b` |
+| 第三个网址 neon-loops-cd | **11-30 起只开第 1-40 关（第 1-2 章）**：`index.html` 的 `data-max-level="40"`，去掉就恢复 100 关。剧情还是 11-29 那版（第 2 环是旧 Dorian 线），G 漫画画法 | `pub-heist` → cd 的 main |
 | 开发主线 | 最新的全部代码和文档，备份在 neon-heist 仓库的 `dev` 分支 | `fx-100` → origin 的 `dev` |
 
 - `fx-heist` 分支被另一个 session 的工作区占着（`.tools/wt-heist`），里面是用户**否掉**的「G v2/v3」画法。不要用它发布。发布第三个网址时，用 `pub-heist`：基于 cd/main，合并 fx-b，再用 fx-b 的版本覆盖 `src/`、`style.css`，改 `index.html` 的 data 属性，运行 `tools/stamp.sh`，快进推送。
@@ -127,6 +127,7 @@ NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
 - 剧情：插画加视频，替代原来的照片奖励。规则和第一季逐环大纲见 `docs/story.md`（v2）。
   - 第 1 章第 1-5 关（11-30 换成 v6 图，剧情按 `docs/Lv1-100story1130.md`）：第 1-4 关各 2 页插画 `assets/ch1/story/ch1-0N-pM.webp`（另有同名 jpg），
     第 5 关是视频 v01，由第 1-5 集全部 10 页插画合成（第 5 集的 2 页不单独展示）。母版在 `assets-src/ch1/story-v6/`。
+  - 第 6-10 关（11-30）：第 6-9 关各 2 页 `ch1-06-p1` ~ `ch1-09-p2`，第 10 关视频 v02 由 10 页合成（`tools/story-video/v02.txt`）。母版在 `assets-src/ch1/story-r2/`。
   - 奖励规则：每环前 4 集解锁 1-2 页插画，第 5 集的 1-2 页只合成进视频；视频用 `tools/story-video.sh v01`，页序和字幕在 `tools/story-video/v01.txt`，支持 5-10 页。
   - 结算画面有「每关后看剧情」开关，默认打开；相册里可以一集一集连播。
 - 陪玩女生的反应规则 v2 见 `docs/girl-reactions.md`。Kira 一共 9 个表情，smirk 和 excited 是 11-28 新加的。
