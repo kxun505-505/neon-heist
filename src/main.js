@@ -129,11 +129,13 @@
     fx = []; shakes = {}; lift = {}; flashLinks = {}; slowmo = null; timeScale = 1; stampAt = 0; rain = []; counted = -1;
     const chap = chapterOf(n);
     $('lvNameText').textContent = chap.name + ' · ' + ((n % PER) + 1);
+    fitLvName();
     $('lvNum').textContent = t('level') + ' ' + (n + 1);
     bgIndex = qBg != null ? +qBg - 1 : DAY ? 4 : CINE ? (chap.bg === 5 ? 5 : 0) : chap.bg; // 电影感用日落海岸（迈阿密黄金时刻）；第 2 章 Mika 用东京雨夜（11-30）
     // E 测试页：章节角色还是占位图时，借第 1 章的 Kira 看效果（12-01 起第 2 章有 Mika，不再借）
     Girl.setChapter(ELOOK && TEST_LEVEL && chap.girl.name === 'Coming soon' ? (Girl.testChap = Girl.testChap || Object.assign({}, chap, { girl: CH.list[0].girl })) : chap);
     lastProgress = performance.now(); blockedTaps = []; firstFly = false; hintUsed = false; blockedTotal = 0;
+    try { Reel.badge(); Reel.tip(); } catch (e) { /* 开机时 Reel 还没建好 */ }
     if (n % PER === 0 && progress[n] == null) setTimeout(() => Girl.react('greet'), 600);
     else if (ELOOK && TEST_LEVEL && !Girl.testGreeted) { Girl.testGreeted = true; setTimeout(() => Girl.react('greet'), 600); }
     $('score').textContent = money(0);
@@ -170,6 +172,7 @@
     if (area.y1 - area.y0 < 200) area.y1 = area.y0 + 200;
     // 不压到右下角的陪玩角色：按立绘的实际轮廓避让，躲不开时整体缩小
     const f = RRLayout.fit(footprint, area, Girl.rects());
+    Girl.syncHit();
     scale = f.scale; ox = f.ox; oy = f.oy;
     const cx = ox + bounds.cx * scale, cy = oy + bounds.cy * scale;
     RRBg.paint(bg, W, H, DPR, GLOOK ? null : { x: cx, y: cy, r: Math.max(bounds.w, bounds.h) * scale * 0.62 }, bgIndex); // G：海报要亮，棋盘后面不压暗
@@ -635,6 +638,7 @@
   function refreshTexts() {
     I18N.apply();
     $('lvNum').textContent = t('level') + ' ' + (levelIndex + 1);
+    Reel.badge();
     if ($('menu').classList.contains('show')) openMenu();
     if ($('album').classList.contains('show')) openAlbum();
   }
@@ -894,6 +898,12 @@
   }
   btn('btnPlay', playMid);
 
+  // 关卡条放不下「章节名 · 关号」时缩字（最小 13px），不出省略号
+  function fitLvName() {
+    const el = $('lvName'); el.style.fontSize = '';
+    for (let fs = parseFloat(getComputedStyle(el).fontSize), k = 0; k < 8 && el.scrollWidth > el.clientWidth + 1 && fs > 13; k++) { fs -= 1; el.style.fontSize = fs + 'px'; }
+  }
+  window.addEventListener('resize', () => setTimeout(fitLvName, 50));
   // ---------- 选关面板（12-02）：点左上的「SUNSET COAST · N」打开 ----------
   // 章节按钮：锁住的章节点了抖一下、写明解锁条件；关卡格：当前关高亮，通关打 ✓，困难关标 HARD，没解锁的上锁
   let pkCh = 0;
@@ -939,6 +949,130 @@
   btn('lvName', openPicker);
   btn('btnClosePicker', closePicker);
   $('picker').addEventListener('click', (e) => { if (e.target.id === 'picker') closePicker(); });
+
+  // ---------- 剧情回放（12-02）：点右下角的陪玩角色打开 ----------
+  // 每章 4 集，每集 5 关；每关一格（普通关 = 插画页，第 5 关 = 剧情视频）。
+  // 「继续看」= 本章第一段解锁了还没看过的；都看过 = 最新解锁的那段；一段都没解锁 = 空状态（告诉玩家通关第几关解锁）
+  const Reel = (() => {
+    const box = $('reel');
+    let ci = 0;
+    const has = (n) => !!storyOf(n);
+    const unseen = (n) => has(n) && storyUnlocked(n) && !storySeen[n];
+    function countNew() { let k = 0; for (let n = 0; n < LEVELS.length; n++) if (unseen(n)) k++; return k; }
+    function badge() {
+      const k = countNew(), b = $('girlBadge');
+      b.textContent = k ? t('newN', { n: k }) : '';
+      b.classList.toggle('on', k > 0);
+    }
+    function thumbOf(n) {
+      const ch = chapterOf(n), th = ch.thumbs && ch.thumbs[n], st = storyOf(n);
+      return th || (st ? [st.pages ? st.pages[0].img : st.poster, 38] : null);
+    }
+    function play(list, back) {
+      if (!list.length) return;
+      box.classList.remove('show');
+      Story.play(list.flatMap(storyItems), () => { badge(); if (back) open(ci, true); });
+    }
+    function open(c, quiet) {
+      if (won || document.querySelector('.overlay.show')) return;
+      ci = c == null ? chapterIndex(levelIndex) : c;
+      render();
+      box.classList.add('show');
+      if (!quiet) { SFX.ensure(); if (HEIST) HA.button(); else SFX.button(); HAP.fire('tap'); Girl.poke(); }
+      try { localStorage.setItem('neonheist-reel-tip', '1'); } catch (e) { /* 隐私模式 */ }
+    }
+    function close() { box.classList.remove('show'); lastProgress = performance.now(); badge(); }
+    function render() {
+      const chap = CH.list[ci], g = chap.girl;
+      // 美术交付后（docs/story-reel-gpt.md）优先用专门的头像 / 封口卡 / 空状态图，没给就用现在的代码画法
+      const art = chap.reelArt || {};
+      $('rlFace').src = art.avatar || (g && (g.expr.wink || g.expr.happy || g.expr.idle)) || '';
+      $('rlFace').classList.toggle('real', !!art.avatar);
+      box.style.setProperty('--rl-locked', art.locked ? 'url("' + art.locked + '")' : 'none');
+      $('rlName').textContent = g && g.name !== 'Coming soon' ? g.name.split(' ')[0] : '';
+      $('rlNote').textContent = '';
+      // 章节：只列有剧情或已开放的章节；锁住的抖一下、写解锁条件
+      const chips = $('rlChapters'); chips.innerHTML = '';
+      CH.list.forEach((c, k) => {
+        if (k > 0 && !chapterOpen(k) && !c.story) return;
+        const open = chapterOpen(k), b = document.createElement('button');
+        const got = Array.from({ length: PER }, (_, j) => k * PER + j).filter((n) => has(n) && storyUnlocked(n)).length;
+        const fresh = Array.from({ length: PER }, (_, j) => k * PER + j).some(unseen);
+        b.className = 'chip' + (k === ci ? ' on' : '') + (open ? '' : ' locked') + (fresh ? ' new' : '');
+        b.innerHTML = (open ? '' : '🔒 ') + c.name + '<small>' + (open && c.story ? got + '/' + PER : '') + '</small>';
+        b.addEventListener('click', () => {
+          SFX.button();
+          if (!open) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); HAP.fire('blocked'); $('rlNote').textContent = t('bgLocked', { n: PER, c: CH.list[k - 1].name }); return; }
+          ci = k; render();
+        });
+        chips.appendChild(b);
+      });
+      const lv = Array.from({ length: chapterLevels(ci) }, (_, j) => ci * PER + j);
+      const got = lv.filter((n) => has(n) && storyUnlocked(n));
+      // 「继续看」大卡
+      const hero = $('rlHero'), empty = $('rlEmpty');
+      const pickN = got.find((n) => !storySeen[n]) ?? got[got.length - 1];
+      if (pickN == null) {
+        hero.style.display = 'none'; empty.style.display = '';
+        const first = lv.find(has);
+        empty.innerHTML = (art.empty ? '<img src="' + art.empty + '" alt="">' : '') + '<b>' + (chap.story ? '🔒' : '✦') + '</b><small>' + (first != null ? t('unlockAt', { n: first + 1 }) : t('storySoon')) + '</small>';
+      } else {
+        hero.style.display = ''; empty.style.display = 'none';
+        const st = storyOf(pickN), th = thumbOf(pickN), isNew = !storySeen[pickN];
+        hero.className = 'rlhero ' + (st.pages ? 'ispages' : 'isvideo');
+        $('rlHeroImg').src = th[0]; $('rlHeroImg').style.objectPosition = '50% ' + th[1] + '%';
+        $('rlHeroTag').textContent = isNew ? t('reelContinue') : t('reelLatest');
+        $('rlHeroTag').classList.toggle('replay', !isNew);
+        const ep = ci * (PER / SETN) + Math.floor((pickN % PER) / SETN) + 1;
+        $('rlHeroEp').textContent = t('episodeN', { n: ep }) + ' · ' + ((pickN % SETN) + 1) + '/' + SETN + (st.pages ? '' : ' · ' + t('storyVideo'));
+        $('rlHeroTitle').textContent = CH.titleOf(pickN, I18N.lang) || t('levelN', { n: pickN + 1 });
+        hero.onclick = () => { SFX.button(); play([pickN], true); };
+      }
+      // 每集一排 5 格
+      const eps = $('rlEps'); eps.innerHTML = '';
+      for (let set = 0; set * SETN < lv.length; set++) {
+        const row = lv.slice(set * SETN, set * SETN + SETN), ok = row.filter((n) => has(n) && storyUnlocked(n));
+        const ep = ci * (PER / SETN) + set + 1, sec = document.createElement('div');
+        sec.className = 'rlep' + (ok.length ? '' : ' locked');
+        sec.innerHTML = '<div class="rleph"><b>' + t('episodeN', { n: ep }) + '</b><span>' + ok.length + '/' + SETN + '</span>' +
+          (ok.length ? '<button class="rlall" type="button">' + t('reelPlayAll') + '</button>' : '') + '</div><div class="rlrow"></div>';
+        const rr = sec.querySelector('.rlrow');
+        row.forEach((n) => {
+          const st = storyOf(n), open = st && storyUnlocked(n), c = document.createElement('button');
+          c.type = 'button';
+          c.className = 'rlcell' + (open ? ' got' : st ? ' locked' : ' soon') + (open && !storySeen[n] ? ' new' : '') + (st && !st.pages ? ' vid' : '') + (n === pickN ? ' cur' : '');
+          const th = open ? thumbOf(n) : null;
+          c.innerHTML = (th ? '<img src="' + th[0] + '" alt="" loading="lazy" style="object-position:50% ' + th[1] + '%">' : '') +
+            '<span class="lv">' + (n + 1) + '</span>' + (open ? (storySeen[n] ? '<i class="ok">✓</i>' : '<i class="nw">NEW</i>') : '<i class="lk">' + (st ? '🔒' : '…') + '</i>') +
+            (st && !st.pages ? '<i class="pv"></i>' : '');
+          c.setAttribute('aria-label', t('level') + ' ' + (n + 1));
+          c.addEventListener('click', () => {
+            if (open) { SFX.button(); play([n], true); return; }
+            HAP.fire('blocked'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+            $('rlNote').textContent = st ? t('unlockAt', { n: n + 1 }) : t('storySoon');
+          });
+          rr.appendChild(c);
+        });
+        const all = sec.querySelector('.rlall');
+        if (all) all.addEventListener('click', () => { SFX.button(); play(ok, true); });
+        eps.appendChild(sec);
+      }
+      $('rlFoot').textContent = chap.story ? t('reelCount', { a: got.length, b: lv.length }) : '';
+      // 角色的一句话：有新剧情时说“继续”，否则说“想重温哪段”
+      $('rlLine').textContent = Girl.chap === chap ? Girl.line(got.length ? 'reelOpen' : chap.story ? 'reelEmpty' : 'reelSoon') : '';
+    }
+    $('girlHit').addEventListener('click', () => { if (!drag) open(); });
+    btn('btnCloseReel', close);
+    box.addEventListener('click', (e) => { if (e.target.id === 'reel') close(); });
+    // 第一次有剧情可以重看时，角色提醒一次「点我」（只提醒一次）
+    function tip() {
+      try { if (localStorage.getItem('neonheist-reel-tip')) return; } catch (e) { return; }
+      if (!countNew() && !Object.keys(storySeen).length) return;
+      try { localStorage.setItem('neonheist-reel-tip', '1'); } catch (e) { /* 隐私模式 */ }
+      setTimeout(() => { if (!won && !document.querySelector('.overlay.show')) Girl.say(Girl.line('reelTip')); }, 1600);
+    }
+    return { open, close, badge, tip, countNew };
+  })();
 
   // 主页顶部的相册条：这一章的 16 张照片 + 4 段视频，按关卡顺序；滑到最新解锁的那张，下一张模糊预览
   function renderStrip(ci) {
@@ -1175,7 +1309,21 @@
       if (!r.width || getComputedStyle(el).display === 'none') return [];
       return RRLayout.girlRects({ left: r.left, top: r.top, width: r.width, height: r.height }, chap.girl.mask);
     }
-    return { setChapter, react, glance, rects, get expr() { return cur; } };
+    // 点角色的热区：每条横带一个透明块，和 rects() 一样大（不加避让留白），所以不会挡到棋盘
+    function syncHit() {
+      const box = $('girlHit'); box.innerHTML = '';
+      if (!chap || !chap.girl || !chap.girl.mask) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width) return;
+      RRLayout.girlRects({ left: r.left, top: r.top, width: r.width, height: r.height }, chap.girl.mask, 0).forEach((q) => {
+        const d = document.createElement('i');
+        d.style.cssText = 'left:' + q.x0 + 'px;top:' + q.y0 + 'px;width:' + (q.x1 - q.x0) + 'px;height:' + (q.y1 - q.y0) + 'px';
+        box.appendChild(d);
+      });
+    }
+    function line(group) { return chap ? pick(group) : ''; }
+    function poke() { show('wink'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); clearTimeout(backTimer); backTimer = setTimeout(() => show('idle'), 1600); }
+    return { setChapter, react, glance, rects, syncHit, line, poke, say: (txt) => { show('wink'); say(txt); clearTimeout(backTimer); backTimer = setTimeout(() => show('idle'), 2800); }, get chap() { return chap; }, get expr() { return cur; } };
   })();
 
   function stuckReact() {
@@ -2302,7 +2450,8 @@
   if (qLevel >= 0 && qLevel < LEVELS.length && unlocked(qLevel)) loadLevel(qLevel);
   else loadLevel(Math.max(0, Math.min(LEVELS.length - 1, Object.keys(progress).length)));
   requestAnimationFrame(frame);
-  if (!(qLevel >= 0 && qLevel < LEVELS.length && unlocked(qLevel))) openMenu();
+  // 12-02 用户：打开就直接进当前关卡，不先进主页、不先播剧情（主页的代码保留，测试页还会用）
+  setTimeout(() => { Reel.badge(); fitLvName(); }, 0); // 等 ?lang 生效后再写角标文字
   if (/[?&]open=settings/.test(location.search)) openSettings();
   if (/[?&]notrans/.test(location.search)) document.body.classList.add('notrans');
   const qReact = (location.search.match(/[?&]react=(\w+)/) || [])[1];
@@ -2329,7 +2478,7 @@
   // 给验证脚本用的接口
   window.__neon = {
     get state() { return { levelIndex, angles: S.angles.slice(), ring: S.ring.slice(), link: S.link.slice(), moves, score, won, dragging: !!drag, frameCount }; },
-    loadLevel, openAlbum, girl: () => Girl.expr, win, story: Story, storyItems, react: (g) => Girl.react(g), // 测试用
+    loadLevel, openAlbum, openMenu, reel: () => Reel, girl: () => Girl.expr, win, story: Story, storyItems, react: (g) => Girl.react(g), // 测试用
     toScreen(x, y) { return { x: ox + x * scale, y: oy + y * scale }; },
   };
 })();

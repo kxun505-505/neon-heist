@@ -71,6 +71,38 @@
           },
           // 台词：英文为原文，其余为翻译。分组对应触发情境。
           lines: {
+            reelOpen: {
+              en: ['Which part do you want to relive?', 'We went through all of this together.'],
+              ja: ['どの場面をもう一度見る？', '全部、私たちが一緒に経験したことよ。'],
+              ko: ['어느 장면을 다시 볼래?', '이거 전부 우리가 같이 겪은 거야.'],
+              pt: ['Qual parte você quer reviver?', 'A gente passou por tudo isso junto.'],
+              zh: ['想重温哪一段？', '这些都是我们一起经历的。'],
+              ru: ['Какой момент хочешь пережить снова?', 'Мы прошли через всё это вместе.'],
+            },
+            reelEmpty: {
+              en: ['Clear a few levels. Our story\'s just getting started.'],
+              ja: ['何レベルかクリアして。私たちの物語はこれからよ。'],
+              ko: ['몇 판만 깨 봐. 우리 이야기는 이제 시작이야.'],
+              pt: ['Passa uns níveis. Nossa história está só começando.'],
+              zh: ['先过几关，我们的故事才刚开始。'],
+              ru: ['Пройди пару уровней. Наша история только начинается.'],
+            },
+            reelSoon: {
+              en: ['The next part\'s still being written.'],
+              ja: ['続きはまだ書いてる途中。'],
+              ko: ['다음 이야기는 아직 쓰는 중이야.'],
+              pt: ['A próxima parte ainda está sendo escrita.'],
+              zh: ['后面的故事还在写。'],
+              ru: ['Продолжение ещё пишется.'],
+            },
+            reelTip: {
+              en: ['Want to see the story again? Just tap me.'],
+              ja: ['ストーリーをもう一度見たい？ 私をタップして。'],
+              ko: ['스토리 다시 보고 싶어? 나를 탭해.'],
+              pt: ['Quer ver a história de novo? É só me tocar.'],
+              zh: ['想重看剧情？点我就行。'],
+              ru: ['Хочешь пересмотреть сюжет? Просто нажми на меня.'],
+            },
             greet: {
               en: ["Hey, new face. I'm Kira. Let's see what you've got.", "Sunset's in twenty minutes. Think you can keep up?"],
               ja: ['はじめまして、キラよ。お手並み拝見ね。', '日没まであと20分。ついてこられる？'],
@@ -380,6 +412,38 @@
           mask: [[0.302, 0.659], [0.206, 0.735], [0.127, 0.742], [0.093, 0.741], [0.012, 0.904], [0.01, 0.942], [0.016, 0.986], [0.046, 1.0], [0.084, 0.972], [0.1, 0.836]], // tools/assets.sh ch2 算出
           expr: ['idle', 'happy', 'surprised', 'wink', 'pout', 'thinking', 'smirk', 'excited', 'blink'].reduce((o, e) => { o[e] = 'assets/ch2/girl/' + e + '.webp'; return o; }, {}),
           lines: {
+            reelOpen: {
+              en: ['Every file\'s here. Pick one.', 'Which recording do you want to replay?'],
+              ja: ['ファイルは全部ここ。選んで。', 'どの記録を再生する？'],
+              ko: ['파일은 전부 여기 있어. 골라.', '어떤 기록을 다시 볼래?'],
+              pt: ['Todos os arquivos estão aqui. Escolhe um.', 'Qual gravação você quer rever?'],
+              zh: ['档案都在这。挑一个。', '想回放哪一段？'],
+              ru: ['Все файлы здесь. Выбирай.', 'Какую запись воспроизвести?'],
+            },
+            reelEmpty: {
+              en: ['Nothing decrypted yet. Clear a level first.'],
+              ja: ['まだ何も復号してない。まず1レベルクリアして。'],
+              ko: ['아직 해독된 게 없어. 먼저 한 판 깨.'],
+              pt: ['Nada descriptografado ainda. Passa um nível primeiro.'],
+              zh: ['还没解密出东西。先过一关。'],
+              ru: ['Пока ничего не расшифровано. Сначала пройди уровень.'],
+            },
+            reelSoon: {
+              en: ['Still decrypting. Give me a little more time.'],
+              ja: ['まだ復号中。もう少し時間をちょうだい。'],
+              ko: ['아직 해독 중이야. 조금만 더 기다려.'],
+              pt: ['Ainda descriptografando. Me dá mais um tempo.'],
+              zh: ['档案还在解密，再给我点时间。'],
+              ru: ['Ещё расшифровываю. Дай мне немного времени.'],
+            },
+            reelTip: {
+              en: ['Need a replay? Tap me.'],
+              ja: ['リプレイが必要？ 私をタップ。'],
+              ko: ['다시 보고 싶어? 나를 탭해.'],
+              pt: ['Precisa rever? Me toca.'],
+              zh: ['要回放剧情，点我。'],
+              ru: ['Нужен повтор? Нажми на меня.'],
+            },
             greet: {
               en: ["Mika. I handle the locks you can't see. Try to keep up, operator.", "Rain's at 94% humidity. Perfect for quiet work. Let's begin."],
               ja: ['ミカよ。見えない鍵は私の担当。ついてきて、オペレーター。', '湿度94%。静かな仕事には最適ね。始めましょう。'],

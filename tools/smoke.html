@@ -25,7 +25,12 @@
     const check = (name, ok) => log.push((ok ? 'OK   ' : 'FAIL ') + name);
     const st = () => w.__neon.state;
     for (let k = 0; k < 30 && st().frameCount === 0; k++) await sleep(100); // 等第一帧（无头浏览器里第一帧可能晚到，最后再统一检查）
-    check('开机停在第 6 关并打开主页', st().levelIndex === 5 && $('menu').classList.contains('show'));
+    check('开机直接进第 6 关，不打开主页、不播剧情', st().levelIndex === 5 && !$('menu').classList.contains('show') && !$('story').classList.contains('show'));
+    check('右下角色有可点的热区和 NEW 角标（' + $('girlBadge').textContent + '）', d.querySelectorAll('#girlHit i').length > 0 && $('girlBadge').classList.contains('on'));
+    d.querySelector('#girlHit i:nth-child(5)').click(); await sleep(150);
+    check('点角色打开剧情回放（' + d.querySelectorAll('#rlEps .rlcell.got').length + ' 格已解锁）', $('reel').classList.contains('show') && d.querySelectorAll('#rlEps .rlcell').length === 20 && d.querySelectorAll('#rlEps .rlcell.got').length === 5);
+    $('btnCloseReel').click(); await sleep(250);
+    w.__neon.openMenu(); await sleep(100); // 下面继续测主页（正式流程已经不进主页，代码还在）
     check('主页转盘列出第 1 章的 20 关', d.querySelectorAll('#levels .lvcard').length === 20);
     const chips = d.querySelectorAll('#chapters .chip');
     check('第 1 章按钮显示进度（' + chips[0].textContent + '）', chips[0].classList.contains('on') && /SUNSET COAST/.test(chips[0].textContent) && /5\/20/.test(chips[0].textContent));
