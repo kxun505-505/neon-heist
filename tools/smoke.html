@@ -86,9 +86,12 @@
       check('切换到 ' + code + '：标题 = ' + d.querySelector('.ptitle').textContent + '，关卡 = ' + $('lvNum').textContent, w.RRI18n.lang === code);
     }
     $('btnLang').click(); await sleep(40); [...$('langList').children][0].click(); await sleep(320);
-    $('btnHome').click(); await sleep(100);
-    check('设置里点 Home 回到主页', $('menu').classList.contains('show') && !$('settings').classList.contains('show'));
-    d.querySelectorAll('#levels .lvcard')[0].click(); await sleep(400); $('btnPlay').click(); await sleep(150);
+    $('btnCloseSettings').click(); await sleep(100);
+    check('设置里没有 Home 按钮', !$('btnHome'));
+    $('lvName').click(); await sleep(150);
+    check('点左上关卡条打开选关（' + d.querySelectorAll('#pkGrid .pkcell').length + ' 格）', $('picker').classList.contains('show') && d.querySelectorAll('#pkGrid .pkcell').length === 20);
+    d.querySelectorAll('#pkGrid .pkcell')[0].click(); await sleep(250);
+    check('选关后关闭面板、进入第 1 关', !$('picker').classList.contains('show') && st().levelIndex === 0);
     $('btnSettings').click(); await sleep(50); $('btnRestart').click(); await sleep(100);
     check('设置里点 Restart 重开当前关', st().levelIndex === 0 && st().moves === 0 && !$('settings').classList.contains('show'));
     // 用提示一步步通关第 1 关，然后点下一关

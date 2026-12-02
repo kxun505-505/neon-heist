@@ -128,7 +128,7 @@
     drag = null; hint = null; combo = { n: 0, t: 0 };
     fx = []; shakes = {}; lift = {}; flashLinks = {}; slowmo = null; timeScale = 1; stampAt = 0; rain = []; counted = -1;
     const chap = chapterOf(n);
-    $('lvName').textContent = chap.name + ' · ' + ((n % PER) + 1);
+    $('lvNameText').textContent = chap.name + ' · ' + ((n % PER) + 1);
     $('lvNum').textContent = t('level') + ' ' + (n + 1);
     bgIndex = qBg != null ? +qBg - 1 : DAY ? 4 : CINE ? (chap.bg === 5 ? 5 : 0) : chap.bg; // 电影感用日落海岸（迈阿密黄金时刻）；第 2 章 Mika 用东京雨夜（11-30）
     // E 测试页：章节角色还是占位图时，借第 1 章的 Kira 看效果（12-01 起第 2 章有 Mika，不再借）
@@ -623,7 +623,6 @@
   // 点弹窗外面收起
   $('settings').addEventListener('pointerdown', (e) => { if (!e.target.closest('#langList') && !e.target.closest('#btnLang')) langOpen(false); });
   function markLang() { [...$('langList').children].forEach((b) => b.classList.toggle('on', b.dataset.code === I18N.lang)); }
-  btn('btnHome', () => { closeSettings(); openMenu(); });
   btn('btnAlbum', openAlbum);
   btn('btnCloseAlbum', () => { $('album').classList.remove('show'); $('albumNew').classList.toggle('on', hasNew()); if ($('menu').classList.contains('show')) renderStrip(homeCh); });
   btn('btnCloseViewer', closeViewer);
@@ -647,7 +646,7 @@
   function syncStoryTog() { $('togStory').classList.toggle('on', storyOn()); if ($('win').classList.contains('show') || won) syncWinNext(); }
   btn('btnStorySkip', () => Story.finish());
   // iPhone：按钮上盖透明原生开关，直接点按就有震感
-  ['btnSettings', 'btnReset', 'btnHint', 'togMusic', 'togSound', 'togVibe', 'btnLang', 'btnHome', 'btnRestart', 'btnCloseSettings', 'btnNext', 'togStory']
+  ['btnSettings', 'btnReset', 'btnHint', 'togMusic', 'togSound', 'togVibe', 'btnLang', 'btnRestart', 'btnCloseSettings', 'btnNext', 'togStory']
     .forEach((id) => HAP.attach($(id)));
   I18N.apply();
 
@@ -892,6 +891,52 @@
     SFX.ensure(); SFX.button(); $('menu').classList.remove('show'); loadLevel(homeMid);
   }
   btn('btnPlay', playMid);
+
+  // ---------- 选关面板（12-02）：点左上的「SUNSET COAST · N」打开 ----------
+  // 章节按钮：锁住的章节点了抖一下、写明解锁条件；关卡格：当前关高亮，通关打 ✓，困难关标 HARD，没解锁的上锁
+  let pkCh = 0;
+  function openPicker() {
+    if (won || $('picker').classList.contains('show')) return;
+    pkCh = chapterIndex(levelIndex);
+    renderPicker();
+    $('picker').classList.add('show');
+  }
+  function closePicker() { $('picker').classList.remove('show'); }
+  function renderPicker() {
+    const chips = $('pkChapters'); chips.innerHTML = ''; $('pkNote').textContent = '';
+    CH.list.forEach((chap, ci) => {
+      const open = chapterOpen(ci), b = document.createElement('button');
+      b.className = 'chip' + (ci === pkCh ? ' on' : '') + (open ? '' : ' locked');
+      b.innerHTML = (open ? '' : '🔒 ') + chap.name + '<small>' + (open ? chapterCount(ci) + '/' + PER : '') + '</small>';
+      b.addEventListener('click', () => {
+        SFX.button();
+        if (!open) {
+          b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); HAP.fire('blocked');
+          $('pkNote').textContent = chapterLevels(ci) ? t('bgLocked', { n: PER, c: CH.list[ci - 1].name }) : t('comingSoon');
+          return;
+        }
+        pkCh = ci; renderPicker();
+      });
+      chips.appendChild(b);
+    });
+    const grid = $('pkGrid'); grid.innerHTML = '';
+    for (let n = pkCh * PER; n < pkCh * PER + chapterLevels(pkCh); n++) {
+      const open = unlocked(n), c = document.createElement('button');
+      c.className = 'pkcell' + (open ? '' : ' locked') + (cleared(n) ? ' done' : '') + (n === levelIndex ? ' current' : '') + (CH.isHard(n) ? ' hard' : '');
+      c.innerHTML = '<span class="no">' + ((n % PER) + 1) + '</span>' + (open ? (cleared(n) ? '<i>✓</i>' : '') : '<i>🔒</i>') + (CH.isHard(n) ? '<b>' + t('hard') + '</b>' : '');
+      c.setAttribute('aria-label', t('level') + ' ' + (n + 1));
+      c.addEventListener('click', () => {
+        if (!open) { HAP.fire('blocked'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); $('pkNote').textContent = t('unlockAt', { n }); return; }
+        SFX.ensure(); SFX.button(); HAP.fire('tap'); closePicker();
+        if (n !== levelIndex) loadLevel(n);
+      });
+      grid.appendChild(c);
+    }
+    const on = chips.children[pkCh]; if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+  btn('lvName', openPicker);
+  btn('btnClosePicker', closePicker);
+  $('picker').addEventListener('click', (e) => { if (e.target.id === 'picker') closePicker(); });
 
   // 主页顶部的相册条：这一章的 16 张照片 + 4 段视频，按关卡顺序；滑到最新解锁的那张，下一张模糊预览
   function renderStrip(ci) {

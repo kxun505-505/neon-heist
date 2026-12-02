@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" href="icon.png">
   <title>NEON HEIST · Ring Puzzle</title>
-  <link rel="stylesheet" href="style.css?v=12012321">
+  <link rel="stylesheet" href="style.css?v=12012349">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -23,7 +23,8 @@
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
     </button>
     <div class="title">
-      <div id="lvName"></div>
+      <!-- 12-02：点左上的关卡条打开选关面板（章节 + 关卡） -->
+      <button id="lvName" type="button" aria-haspopup="dialog"><span id="lvNameText"></span><i class="chev" aria-hidden="true"></i></button>
       <div id="lvNum">LEVEL 1</div>
     </div>
     <div id="scoreBox"><span id="score">0</span></div>
@@ -68,14 +69,23 @@
         <span class="ico">A</span><span class="lbl" data-i18n="language">Language</span><span id="langVal" class="val"></span><span class="chev">›</span>
       </button>
       <div id="langList" class="langlist"></div>
-      <div class="row">
-        <button id="btnHome" class="secondary"><span data-i18n="home">Home</span></button>
+      <div class="row one">
         <button id="btnRestart" class="primary"><span data-i18n="restart">Restart</span></button>
       </div>
     </div>
   </section>
 
   <!-- 主页：顶部相册（女生照片）+ 章节 + 左右滑动选关，一屏放下 -->
+  <!-- 选关面板：从左上关卡条下面展开。上面一排章节，下面 4×5 关卡格 -->
+  <section id="picker" class="overlay picker">
+    <div class="panel pk">
+      <div class="pkhead"><b data-i18n="pickLevel">Choose level</b><button id="btnClosePicker" class="close" aria-label="Close">×</button></div>
+      <div id="pkChapters" class="pkchips"></div>
+      <div id="pkNote" class="pknote"></div>
+      <div id="pkGrid" class="pkgrid"></div>
+    </div>
+  </section>
+
   <section id="menu" class="overlay home">
     <div class="homebox">
       <!-- logo 样式：lg-chrome（A 铬金劫案）/ lg-tube（B 霓虹灯牌）/ lg-outrun（C 夕阳复古），预览见 tools/logo.html -->
@@ -134,18 +144,18 @@
     <button id="btnCloseViewer" class="close" aria-label="Close">×</button>
   </section>
 
-  <script src="src/i18n.js?v=12012321"></script>
-  <script src="src/haptics.js?v=12012321"></script>
-  <script src="src/core.js?v=12012321"></script>
-  <script src="src/layout.js?v=12012321"></script>
-  <script src="src/levels.js?v=12012321"></script>
-  <script src="src/chapters.js?v=12012321"></script>
-  <script src="src/audio.js?v=12012321"></script>
-  <script src="src/heist-audio.js?v=12012321"></script>
-  <script src="src/bg.js?v=12012321"></script>
+  <script src="src/i18n.js?v=12012349"></script>
+  <script src="src/haptics.js?v=12012349"></script>
+  <script src="src/core.js?v=12012349"></script>
+  <script src="src/layout.js?v=12012349"></script>
+  <script src="src/levels.js?v=12012349"></script>
+  <script src="src/chapters.js?v=12012349"></script>
+  <script src="src/audio.js?v=12012349"></script>
+  <script src="src/heist-audio.js?v=12012349"></script>
+  <script src="src/bg.js?v=12012349"></script>
   <!-- 11-30 用户：第三个链接只保留第 1-40 关（第 1-2 章），其余关卡和章节隐藏。去掉 data-max-level 就恢复 100 关 -->
   <script>(function () { var m = +document.documentElement.dataset.maxLevel || 0; if (!m) return;
     RRLevels.length = Math.min(RRLevels.length, m); RRChapters.list.length = Math.ceil(RRLevels.length / RRChapters.PER_CHAPTER); })();</script>
-  <script src="src/main.js?v=12012321"></script>
+  <script src="src/main.js?v=12012349"></script>
 </body>
 </html>
