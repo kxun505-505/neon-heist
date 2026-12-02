@@ -110,14 +110,17 @@
   }
 
   // 凸起的采样圆（世界坐标）：关卡自带的凸钉 + 滑脱后留下的空夹套杆
+  // 12-02 修：连接断开、但被扣的环还在（它身上还有别的夹套）时，空夹套原来不算碰撞，别的环会直接穿过去。
+  // 现在只要连接断了就算凸起；只对“原来被它扣住的那只环”不算（skip），那只环还要继续转去松别的夹套。
   function knobCircles(G, s, i, ang) {
     const R = G.rings[i], out = [];
     for (const L of G.links) {
-      if (L.owner !== i || s.link[L.k] || s.ring[L.held]) continue;
+      if (L.owner !== i || s.link[L.k]) continue;
+      const skip = s.ring[L.held] ? L.held : -1;
       const a = L.stubAt + ang, c = Math.cos(a), sn = Math.sin(a), sg = L.stubIn ? -1 : 1;
-      for (let t = TUBE / 2 + STEM / 2; t < L.stubLen - 6; t += 4) out.push({ x: R.x + c * (R.r + sg * t), y: R.y + sn * (R.r + sg * t), rad: STEM / 2 });
+      for (let t = TUBE / 2 + STEM / 2; t < L.stubLen - 6; t += 4) out.push({ x: R.x + c * (R.r + sg * t), y: R.y + sn * (R.r + sg * t), rad: STEM / 2, skip });
       const e = R.r + sg * L.stubLen; // 空夹套中心，原来套在被扣环的管子上
-      out.push({ x: R.x + c * e, y: R.y + sn * e, rad: CLAMP_LEN / 2 });
+      out.push({ x: R.x + c * e, y: R.y + sn * e, rad: CLAMP_LEN / 2, skip });
     }
     for (const k of R.knobs) {
       // rad：凸钉末端半径，默认 KNOB。炸弹用它（16），碰撞和校验都按真实大小算
@@ -168,8 +171,8 @@
     for (let j = 0; j < G.rings.length; j++) {
       if (j === i || !s.ring[j]) continue;
       const Q = G.rings[j];
-      for (const p of mine) if (hitsPiece(Q, s.angles[j], p)) return p;
-      if (Q.kind !== 'bar') for (const q of knobCircles(G, s, j, s.angles[j])) obstacles.push(q);
+      for (const p of mine) if (p.skip !== j && hitsPiece(Q, s.angles[j], p)) return p;
+      if (Q.kind !== 'bar') for (const q of knobCircles(G, s, j, s.angles[j])) { if (q.skip !== i) obstacles.push(q); }
       else if (R.kind !== 'bar') for (const q of barCircles(Q, s.angles[j])) obstacles.push(q);
     }
     for (const L of G.links) {
@@ -251,7 +254,7 @@
       if (j === i || !s.ring[j]) continue;
       const Q = G.rings[j];
       pieces.push(j);
-      if (Q.kind !== 'bar') for (const q of knobCircles(G, s, j, s.angles[j])) obstacles.push(q);
+      if (Q.kind !== 'bar') for (const q of knobCircles(G, s, j, s.angles[j])) { if (q.skip !== i) obstacles.push(q); }
       else if (R.kind !== 'bar') for (const q of barCircles(Q, s.angles[j])) obstacles.push(q);
     }
     for (const L of G.links) {
@@ -284,7 +287,7 @@
     const mine = R.kind === 'bar' ? barCircles(R, ang) : ctx.mine ? knobCircles(G, s, i, ang) : [];
     for (const j of ctx.pieces) {
       const Q = G.rings[j];
-      for (const p of mine) if (hitsPiece(Q, s.angles[j], p)) return p;
+      for (const p of mine) if (p.skip !== j && hitsPiece(Q, s.angles[j], p)) return p;
     }
     for (const q of ctx.obs) {
       for (const p of mine) if (hitsCircle(p, q)) return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };

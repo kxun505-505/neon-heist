@@ -914,3 +914,7 @@ body:has(.overlay.show) .girlhit i { pointer-events: none; }
 .story .sb.who-mika::after { content: ''; position: absolute; width: 14px; height: 14px; background: #fff4e0;
   border: 3px solid #1a0b2e; border-top: 0; border-left: 0; right: 22px; bottom: -9px; transform: rotate(45deg); border-color: #18b8a8; }
 .story .sb.who-mika { border-color: #18b8a8; box-shadow: 0 4px 0 #18b8a8; }
+/* 12-02 用户：按住剧情缩略图不放，图会被拖出来（浏览器的拖图 / iPhone 长按预览）。所有图片都不能拖，按钮里的图不接收按压 */
+img { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+button img, .wstory img, .rlhero img, .rlcell img, .ph img, #storyImg, #viewImg { pointer-events: none; }
+button, .wstory, .rlhero, .rlcell { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

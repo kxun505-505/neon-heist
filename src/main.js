@@ -259,6 +259,8 @@
   }
 
   // ---------- 输入 ----------
+  // 兜底：任何图片都不能开始拖动（老的 Safari 不认 -webkit-user-drag）
+  document.addEventListener('dragstart', (e) => { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
   document.addEventListener('pointerdown', () => { const el = $('tip'); if (el.classList.contains('show')) { clearTimeout(tipTimer); el.style.transition = 'none'; el.classList.remove('show'); void el.offsetWidth; el.style.transition = ''; } }, true);
   cv.addEventListener('pointerdown', (e) => {
     SFX.ensure();
