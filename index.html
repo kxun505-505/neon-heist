@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" href="icon.png">
   <title>NEON HEIST · Ring Puzzle</title>
-  <link rel="stylesheet" href="style.css?v=12011752">
+  <link rel="stylesheet" href="style.css?v=12012236">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -94,16 +94,21 @@
     </div>
   </section>
   <section id="win" class="overlay">
-    <div class="panel">
-      <h2 id="winTitle" class="logo small">Nice!</h2>
-      <div id="winScore" class="bigscore">0</div>
+    <!-- 12-01 过关弹窗 v2：关卡横幅 + 本关进账 + 剧情漫画格（竖图局部 + 标题字幕框）+ 自动播放开关 + 一个主按钮 -->
+    <div class="panel winp">
+      <div class="wbanner"><small id="winChap"></small><h2 id="winTitle">LEVEL 1 CLEAR</h2></div>
+      <div class="wtake"><span data-i18n="take">Take</span><b id="winScore" class="bigscore">0</b></div>
       <p id="winInfo"></p>
-      <button id="winPhoto" class="winphoto"><span class="thumb"><img id="winPhotoImg" alt=""><i>▶</i></span><span><b id="winPhotoTitle">New photo unlocked!</b><small data-i18n="tapToView">Tap to view</small></span></button>
+      <button id="winPhoto" class="wstory" type="button">
+        <span class="wframe"><img id="winPhotoImg" alt=""><i class="wplay">▶</i></span>
+        <span id="winTag" class="wtag">NEW</span>
+        <span class="wcap"><small id="winEp"></small><b id="winPhotoTitle"></b></span>
+        <span id="winHow" class="whow"></span>
+      </button>
       <div id="winBg" class="winbg"><b data-i18n="newBg">New background unlocked!</b><span id="winBgName"></span></div>
-      <!-- 每关后看剧情：默认打开，记住玩家的选择（docs/story.md） -->
-      <button id="togStory" class="storytog"><span class="sw"><i></i></span><span data-i18n="storyToggle">Story after each level</span></button>
-      <div class="row">
-        <button id="btnRetry" class="secondary"><span data-i18n="retry">Retry</span></button>
+      <!-- 每关后看剧情：默认打开，记住玩家的选择 -->
+      <button id="togStory" class="storytog" type="button"><span class="sw"><i></i></span><span data-i18n="storyAuto">Play story after each level</span></button>
+      <div class="row one">
         <button id="btnNext" class="primary"><span id="btnNextLabel" data-i18n="next">Next ›</span></button>
       </div>
     </div>
@@ -130,18 +135,18 @@
     <button id="btnCloseViewer" class="close" aria-label="Close">×</button>
   </section>
 
-  <script src="src/i18n.js?v=12011752"></script>
-  <script src="src/haptics.js?v=12011752"></script>
-  <script src="src/core.js?v=12011752"></script>
-  <script src="src/layout.js?v=12011752"></script>
-  <script src="src/levels.js?v=12011752"></script>
-  <script src="src/chapters.js?v=12011752"></script>
-  <script src="src/audio.js?v=12011752"></script>
-  <script src="src/heist-audio.js?v=12011752"></script>
-  <script src="src/bg.js?v=12011752"></script>
+  <script src="src/i18n.js?v=12012236"></script>
+  <script src="src/haptics.js?v=12012236"></script>
+  <script src="src/core.js?v=12012236"></script>
+  <script src="src/layout.js?v=12012236"></script>
+  <script src="src/levels.js?v=12012236"></script>
+  <script src="src/chapters.js?v=12012236"></script>
+  <script src="src/audio.js?v=12012236"></script>
+  <script src="src/heist-audio.js?v=12012236"></script>
+  <script src="src/bg.js?v=12012236"></script>
   <!-- 11-30 用户：第三个链接只保留第 1-40 关（第 1-2 章），其余关卡和章节隐藏。去掉 data-max-level 就恢复 100 关 -->
   <script>(function () { var m = +document.documentElement.dataset.maxLevel || 0; if (!m) return;
     RRLevels.length = Math.min(RRLevels.length, m); RRChapters.list.length = Math.ceil(RRLevels.length / RRChapters.PER_CHAPTER); })();</script>
-  <script src="src/main.js?v=12011752"></script>
+  <script src="src/main.js?v=12012236"></script>
 </body>
 </html>

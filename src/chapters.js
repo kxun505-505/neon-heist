@@ -34,6 +34,11 @@
   root.RRChapters = {
     PER_CHAPTER, SET,
     // 第 n 关（从 0 数）的奖励：{ kind: 'photo' | 'video', i: 在本章里的序号 }
+    // 剧情标题：先找本章 titles[n][lang]，没有就用英文
+    titleOf(n, lang) {
+      const ch = this.list[Math.floor(n / PER_CHAPTER)], t = ch && ch.titles && ch.titles[n];
+      return t ? t[lang] || t.en : '';
+    },
     rewardAt(n) {
       // 有剧情的关卡，奖励是剧情（插画或视频）
       const ch = this.list[Math.floor(n / PER_CHAPTER)];
@@ -161,6 +166,52 @@
          * 气泡由游戏叠加：who 是说话的人（决定尾巴方向），at 是位置：tr 右上、tl 左上、bl 左下、br 右下、c 中间（贴在物件上的字，没有尾巴）。
          * 插画到了之前用占位图（.svg），换成 tools/assets.sh 转出来的 .webp 即可。video 为 null 时播放 poster 占位画面。
          */
+        // 12-01 过关弹窗的剧情格：每集标题（docs/ch1-storyboard-06-40.md）和缩略图取景 [图, 纵向位置%]
+        titles: {
+          0: { en: 'Beach Encounter', ja: '浜辺の出会い', ko: '해변의 만남', pt: 'Encontro na Praia', zh: '海滩邂逅', ru: 'Встреча на пляже' },
+          1: { en: 'Dockside Wager', ja: '埠頭の賭け', ko: '부두의 내기', pt: 'Aposta no Cais', zh: '码头赌局', ru: 'Ставка на причале' },
+          2: { en: 'The Mystery Job', ja: '謎の依頼', ko: '수상한 의뢰', pt: 'O Trabalho Misterioso', zh: '神秘委托', ru: 'Таинственный заказ' },
+          3: { en: 'Casing the Party', ja: 'パーティーの下見', ko: '파티 정찰', pt: 'Sondando a Festa', zh: '派对踩点', ru: 'Разведка на вечеринке' },
+          4: { en: 'Panic in the Study', ja: '書斎の恐怖', ko: '서재의 공포', pt: 'Pânico no Escritório', zh: '书房惊魂', ru: 'Ужас в кабинете' },
+          5: { en: 'The File\'s Truth', ja: 'ファイルの真実', ko: '파일의 진실', pt: 'A Verdade do Arquivo', zh: '档案真相', ru: 'Правда из досье' },
+          6: { en: 'Warehouse Ambush', ja: '倉庫の待ち伏せ', ko: '창고 매복', pt: 'Emboscada no Galpão', zh: '仓库伏击', ru: 'Засада на складе' },
+          7: { en: 'Night on the Run', ja: '逃亡の夜', ko: '도주의 밤', pt: 'Noite de Fuga', zh: '逃亡之夜', ru: 'Ночь в бегах' },
+          8: { en: 'Kira\'s Secret', ja: 'Kiraの秘密', ko: 'Kira의 비밀', pt: 'O Segredo de Kira', zh: 'Kira 的秘密', ru: 'Тайна Kira' },
+          9: { en: 'Partners', ja: '手を組む約束', ko: '함께하는 약속', pt: 'Parceiros', zh: '联手承诺', ru: 'Партнёры' },
+          10: { en: 'Lark\'s Invitation', ja: 'Larkの招待', ko: 'Lark의 초대', pt: 'O Convite de Lark', zh: 'Lark 的邀请', ru: 'Приглашение Lark' },
+          11: { en: 'Into the Casino', ja: 'カジノ潜入', ko: '카지노 잠입', pt: 'Infiltração no Cassino', zh: '赌场潜入', ru: 'Проникновение в казино' },
+          12: { en: 'Face to Face', ja: '真実の対決', ko: '진실의 대면', pt: 'Cara a Cara', zh: '真相对峙', ru: 'Лицом к лицу' },
+          13: { en: 'Casino Chase', ja: 'カジノ追跡', ko: '카지노 추격', pt: 'Perseguição no Cassino', zh: '赌场追逐', ru: 'Погоня в казино' },
+          14: { en: 'Red Heels', ja: '赤いハイヒール', ko: '빨간 하이힐', pt: 'Saltos Vermelhos', zh: '红色高跟鞋', ru: 'Красные каблуки' },
+          15: { en: 'Vivian\'s Deal', ja: 'Vivianの取引', ko: 'Vivian의 거래', pt: 'O Acordo de Vivian', zh: 'Vivian 的交易', ru: 'Сделка Vivian' },
+          16: { en: 'Three-Way Fight', ja: '三つ巴', ko: '삼파전', pt: 'Fogo Cruzado', zh: '三方混战', ru: 'Схватка трёх сторон' },
+          17: { en: 'Highway Escape', ja: 'ハイウェイ逃走', ko: '고속도로 탈출', pt: 'Fuga na Estrada', zh: '公路逃亡', ru: 'Побег по трассе' },
+          18: { en: 'Back to the Bar', ja: 'バーへ戻る', ko: '다시 바로', pt: 'De Volta ao Bar', zh: '回到酒吧', ru: 'Назад в бар' },
+          19: { en: 'A New Start', ja: '新しい始まり', ko: '새로운 시작', pt: 'Um Novo Começo', zh: '新的开始', ru: 'Новое начало' },
+        },
+        // 单屏取中上部；上下分屏取上半格中间，避开中间的分割线
+        thumbs: {
+          0: ['assets/ch1/story/ch1-01-p1.webp', 50],
+          1: ['assets/ch1/story/ch1-02-p2.webp', 12],
+          2: ['assets/ch1/story/ch1-03-p1.webp', 15],
+          3: ['assets/ch1/story/ch1-04-p1.webp', 12],
+          4: ['assets/ch1/story/thumb-05.webp', 10], // 困难关：用只进视频的那一页做封面
+          5: ['assets/ch1/story/ch1-06-p1.webp', 15],
+          6: ['assets/ch1/story/ch1-07-p2.webp', 22],
+          7: ['assets/ch1/story/ch1-08-p2.webp', 30],
+          8: ['assets/ch1/story/ch1-09-p1.webp', 25],
+          9: ['assets/ch1/story/thumb-10.webp', 30], // 困难关：用只进视频的那一页做封面
+          10: ['assets/ch1/story/ch1-11-p1.webp', 20],
+          11: ['assets/ch1/story/ch1-12-p2.webp', 12],
+          12: ['assets/ch1/story/ch1-13-p1.webp', 30],
+          13: ['assets/ch1/story/ch1-14-p2.webp', 30],
+          14: ['assets/ch1/story/thumb-15.webp', 88], // 困难关：用只进视频的那一页做封面
+          15: ['assets/ch1/story/ch1-16-p2.webp', 12],
+          16: ['assets/ch1/story/ch1-17-p2.webp', 28],
+          17: ['assets/ch1/story/ch1-18-p1.webp', 60],
+          18: ['assets/ch1/story/ch1-19-p1.webp', 35],
+          19: ['assets/ch1/story/thumb-20.webp', 80], // 困难关：用只进视频的那一页做封面
+        },
         story: {
           // 第 1 环（docs/Lv1-100story1130.md，11-30 v6 图）：海滩邂逅 → 码头赌局 → 游艇上的 V → 派对踩点；第 5 集的 2 页只在视频 v01 里
           0: { pages: [

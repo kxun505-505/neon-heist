@@ -710,3 +710,67 @@ body:has(#menu.show):not(:has(#album.show)):not(:has(#settings.show)):not(:has(#
 .look-e .astory .scont:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .look-e .panel.album { padding-top: 34px; }
 .look-e .panel.album .close { top: 8px; right: 8px; }
+
+/* ---------- 过关弹窗 v2（12-01）：GTA 漫画海报风 ----------
+   斜切热粉横幅（第 N 关 通关）→ 绿色现金贴纸（本关进账）→ 剧情漫画格（竖图局部 + 黄色字幕框 + 角标）→ 自动播放开关 → 一个主按钮
+   规则同 art-bible：3px 墨线、往下的硬投影、Anton 字、不发光、不斜体渐变 */
+.winp { padding: 18px 20px 20px; }
+.winp .wbanner { margin: 0 -6px 14px; padding: 8px 12px 10px; background: var(--pink, #ff4f9a); border: 3px solid var(--ink, #1a0b2e);
+  box-shadow: 0 4px 0 var(--ink, #1a0b2e); transform: rotate(-2deg); clip-path: polygon(2% 0, 100% 0, 98% 100%, 0 100%); }
+.winp .wbanner small { display: block; font: 400 12px/1.2 Anton, Impact, sans-serif; letter-spacing: 3px; color: var(--sun1, #ffc93c); text-transform: uppercase; }
+.look-e .winp #winTitle, .winp #winTitle { margin: 2px 0 0; font: 400 32px/1.05 Anton, Impact, sans-serif; letter-spacing: 1.5px; color: var(--cream, #fff4e0);
+  text-shadow: 0 3px 0 var(--ink, #1a0b2e); background: none; -webkit-background-clip: border-box; background-clip: border-box; filter: none; text-transform: uppercase; }
+.winp .wtake { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 4px; }
+.winp .wtake > span { font: 400 13px/1 Anton, Impact, sans-serif; letter-spacing: 2px; color: rgba(26,11,46,0.7); text-transform: uppercase; }
+.look-e .winp .bigscore, .winp .bigscore { margin: 0; padding: 4px 14px 6px; font: 400 40px/1 Anton, Impact, sans-serif; color: var(--cream, #fff4e0);
+  background: var(--cash, #2fbf71); border: 3px solid var(--ink, #1a0b2e); border-radius: 6px; box-shadow: 0 4px 0 var(--ink, #1a0b2e);
+  transform: rotate(1.5deg); text-shadow: 0 2px 0 var(--ink, #1a0b2e); font-variant-numeric: tabular-nums; }
+.winp #winInfo { margin: 8px 0 0; font-weight: 800; }
+.winp #winInfo:empty { display: none; }
+
+/* 剧情漫画格 */
+.wstory { display: none; position: relative; width: 100%; margin: 20px 0 30px; padding: 0; background: var(--ink, #1a0b2e);
+  border: 3px solid var(--ink, #1a0b2e); border-radius: 6px; box-shadow: 0 5px 0 var(--ink, #1a0b2e); transform: rotate(-1deg); text-align: left; color: var(--ink, #1a0b2e); }
+.wstory.show { display: block; }
+.wstory:active { transform: rotate(-1deg) translateY(3px); box-shadow: 0 2px 0 var(--ink, #1a0b2e); }
+.wstory .wframe { position: relative; display: block; height: 178px; overflow: hidden; border-radius: 3px; }
+.wstory .wframe img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* 网点 + 下沿压暗，让字幕框读得清 */
+.wstory .wframe::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(rgba(26,11,46,0.35) 1px, transparent 1.3px) 0 0 / 5px 5px, linear-gradient(180deg, rgba(26,11,46,0) 55%, rgba(26,11,46,0.55));
+  -webkit-mask: linear-gradient(180deg, transparent 40%, #000); mask: linear-gradient(180deg, transparent 40%, #000); }
+.wstory .wplay { position: absolute; left: 50%; top: 44%; width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--cream, #fff4e0); border: 3px solid var(--ink, #1a0b2e); box-shadow: 0 4px 0 var(--ink, #1a0b2e);
+  font: normal 20px/1 sans-serif; color: var(--ink, #1a0b2e); padding-left: 4px; z-index: 1; }
+.wstory .wtag { position: absolute; left: 10px; top: -13px; padding: 4px 9px 5px; font: 400 13px/1 Anton, Impact, sans-serif; letter-spacing: 1.5px;
+  color: var(--cream, #fff4e0); background: var(--pink, #ff4f9a); border: 2px solid var(--ink, #1a0b2e); border-radius: 3px;
+  box-shadow: 0 3px 0 var(--ink, #1a0b2e); transform: rotate(-4deg); text-transform: uppercase; z-index: 2; }
+.wstory.replay .wtag { color: var(--ink, #1a0b2e); background: var(--cream, #fff4e0); }
+.wstory.soon .wtag { color: var(--cream, #fff4e0); background: #6b5a85; }
+.wstory .wcap { position: absolute; left: 10px; bottom: -18px; max-width: 78%; padding: 6px 10px 7px; background: var(--sun1, #ffc93c);
+  border: 3px solid var(--ink, #1a0b2e); box-shadow: 0 3px 0 var(--ink, #1a0b2e); z-index: 2; }
+.wstory .wcap small { display: block; font: 400 11px/1.2 Anton, Impact, sans-serif; letter-spacing: 1.5px; color: rgba(26,11,46,0.72); text-transform: uppercase; }
+.wstory .wcap b { display: block; font: 800 17px/1.2 -apple-system, system-ui, sans-serif; color: var(--ink, #1a0b2e); }
+.wstory .whow { position: absolute; right: 10px; bottom: 10px; padding: 3px 8px; font: 800 12px/1.3 -apple-system, system-ui, sans-serif;
+  color: var(--cream, #fff4e0); background: rgba(26,11,46,0.78); border-radius: 999px; z-index: 1; }
+.wstory .whow:empty { display: none; }
+/* 制作中：没有剧情可看，用陪玩立绘的脸占位，压暗、去色，不给播放键 */
+.wstory.soon { box-shadow: none; border-style: dashed; cursor: default; }
+.wstory.soon:active { transform: rotate(-1deg); }
+.wstory.soon .wframe img { filter: saturate(0.35) brightness(0.6); }
+.wstory.soon .wplay { display: none; }
+/* 进场：横幅先落下，漫画格滑入，角标最后“盖章” */
+.overlay.show .winp .wbanner { animation: wbDrop .32s cubic-bezier(.2,1.4,.4,1) both; }
+.overlay.show .winp .wstory { animation: wsIn .36s .14s cubic-bezier(.2,1.2,.4,1) both; }
+.overlay.show .winp .wstory .wtag { animation: wsStamp .26s .42s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes wbDrop { from { transform: translateY(-14px) rotate(-6deg); opacity: 0; } to { transform: rotate(-2deg); opacity: 1; } }
+@keyframes wsIn { from { transform: translateY(16px) rotate(-4deg); opacity: 0; } to { transform: rotate(-1deg); opacity: 1; } }
+@keyframes wsStamp { from { transform: scale(1.7) rotate(-12deg); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .overlay.show .winp .wbanner, .overlay.show .winp .wstory, .overlay.show .winp .wstory .wtag { animation: none; } }
+/* 开关：开着是热粉色；这一关没有剧情时不显示 */
+.winp .storytog { margin: 0 auto 12px; }
+.winp .storytog.hide { display: none; }
+.look-e .storytog.on .sw { background: var(--pink, #ff4f9a); }
+.look-e .storytog .sw i { border: 2px solid var(--ink, #1a0b2e); top: 1px; left: 1px; }
+.winp .row.one button { flex: 1 1 100%; height: 56px; font-size: 20px; }
+.winp .winbg { margin: -14px 0 14px; }

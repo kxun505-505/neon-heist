@@ -109,7 +109,7 @@
     for (let k = 0; k < 70; k++) { if (w.__neon.girl() === 'wink') sawWink = true; await sleep(50); }
     check('第 1 关通关并弹出过关面板', st().won && $('win').classList.contains('show'));
     check('过关时角色换成眨眼表情', sawWink);
-    check('重玩已通关的第 1 关，不会再弹出新照片', !$('winPhoto').classList.contains('show'));
+    check('重玩已通关的第 1 关，剧情格不标“新剧情”', !$('winPhoto').classList.contains('new'));
     check('过关按钮里的震动开关没被文字覆盖', !w.RRHaptics || $('btnNext').querySelector('span#btnNextLabel') != null);
     $('btnNext').click(); await sleep(200);
     check('点下一关进入第 2 关', st().levelIndex === 1 && !st().won);
@@ -143,7 +143,7 @@
       }
       await sleep(2300);
       check('第 5 关通关', st2().won);
-      check('过关面板显示“解锁了新剧情”（第 5 关是剧情视频）', d2.getElementById('winPhoto').classList.contains('show') && d2.getElementById('winPhoto').classList.contains('isvideo') && /story/i.test(d2.getElementById('winPhotoTitle').textContent));
+      check('过关面板显示“解锁了新剧情”（第 5 关是剧情视频）', d2.getElementById('winPhoto').classList.contains('show') && d2.getElementById('winPhoto').classList.contains('isvideo') && d2.getElementById('winPhoto').classList.contains('new') && /new/i.test(d2.getElementById('winTag').textContent));
       check('解锁剧情时角色眨眼（' + w.__neon.girl() + '）', w.__neon.girl() === 'wink');
       check('还没打完第 1 章，不会解锁新背景', !d2.getElementById('winBg').classList.contains('show'));
       d2.getElementById('winPhoto').click(); await sleep(100);

@@ -502,29 +502,53 @@
     setTimeout(() => Girl.react(isNew ? (st && !st.pages ? 'video' : rw.kind) : cleanRun ? 'clean' : 'clear'), 450);
     // 劫案皮肤：保险柜门转开（和“保险箱打开”的声音对齐：把手 → 门闩 → 密封嘶声时门开始转）
     if (HEIST) { setTimeout(() => HA.vault(), 550); stampAt = performance.now() + 850; }
-    const wp = $('winPhoto');
-    wp.classList.toggle('show', isNew);
-    wp.classList.toggle('soon', isNew && !rsrc);
-    wp.classList.toggle('isvideo', rw.kind === 'video' || !!(st && !st.pages));
-    if (isNew) {
-      $('winPhotoTitle').textContent = st ? t('newStory') : rw.kind === 'video' ? t('newVideo') : t('newPhoto');
-      $('winPhotoImg').src = (rw.kind === 'photo' || st) && rsrc ? rsrc : (chap.girl ? chap.girl.expr.happy : '');
-      // 剧情卡：点一下就在这里播，播完回到结算画面
-      wp.onclick = () => { if (st) Story.play(storyItems(levelIndex)); else if (rsrc) openViewer(rw.kind === 'video' ? 'video' : 'img', rsrc, ci, rw.kind, rw.i); };
-    }
+    // ---- 过关弹窗 v2（12-01）：没有拖动次数、没有“漂亮/厉害”、没有重玩 ----
+    // 剧情格三种状态：new（第一次通关解锁）/ replay（重玩，点了能重看）/ soon（这关还没有剧情，制作中）
+    const wp = $('winPhoto'), isVid = !!(st && !st.pages);
+    const ring = Math.floor((levelIndex % PER) / SETN), ep = ci * (PER / SETN) + ring + 1, part = (levelIndex % SETN) + 1;
+    const state = st ? (isNew ? 'new' : 'replay') : 'soon';
+    winWatched = false;
+    wp.className = 'wstory show ' + state + (isVid ? ' isvideo' : '');
+    const th = (chap.thumbs && chap.thumbs[levelIndex]) || (st ? [rsrc, 38] : [chap.girl && chap.girl.expr.happy, 18]);
+    $('winPhotoImg').src = th[0] || '';
+    $('winPhotoImg').style.objectPosition = '50% ' + th[1] + '%';
+    $('winEp').textContent = t('episodeN', { n: ep }) + ' · ' + part + '/' + SETN + (isVid ? ' · ' + t('storyVideo') : '');
+    $('winPhotoTitle').textContent = st ? CH.titleOf(levelIndex, I18N.lang) || t('newStory') : t('storySoon');
+    $('winTag').textContent = state === 'new' ? (isVid ? t('tagNewVideo') : t('tagNew')) : state === 'replay' ? t('replayStory') : t('comingSoon');
+    // 剧情格：点一下就在这里播，播完回到结算画面，按钮变回“下一关”
+    wp.onclick = () => {
+      if (!st) return;
+      markSeen(ci, 'story', levelIndex);
+      Story.play(storyItems(levelIndex), () => { winWatched = true; syncWinNext(); });
+    };
+    $('togStory').classList.toggle('hide', !st);
     syncStoryTog();
     $('winBg').classList.toggle('show', newBg);
     if (newBg) $('winBgName').textContent = CH.list[ci + 1].name;
     setTimeout(() => {
       if (HEIST) HA.win(); else SFX.win();
-      const last = levelIndex === LEVELS.length - 1;
-      $('winTitle').textContent = last ? t('demoDone') : t('wins')[levelIndex % 4];
-      $('winScore').textContent = money(score);
-      $('winInfo').textContent = t('moves', { n: moves });
-      $('btnNextLabel').textContent = last ? t('toLevels') : t('next');
+      $('winChap').textContent = chap.name + ' · ' + ((levelIndex % PER) + 1);
+      $('winTitle').textContent = t('levelClear', { n: levelIndex + 1 });
+      $('winInfo').textContent = levelIndex === LEVELS.length - 1 ? t('demoDone') : '';
+      syncWinNext();
+      countUp($('winScore'), score);
       HAP.fire('win');
       $('win').classList.add('show');
     }, HEIST ? 2600 : 1900);
+  }
+  // 主按钮：这一关有新剧情、开关开着、还没在弹窗里看过 →「看剧情 ▶」（看完自动进下一关）；否则「下一关 ›」
+  let winWatched = false;
+  function willPlayStory() { return storyOn() && !!storyOf(levelIndex) && (lastFirstClear || !!TEST_LEVEL) && !winWatched; }
+  function syncWinNext() {
+    const last = levelIndex === LEVELS.length - 1;
+    $('btnNextLabel').textContent = willPlayStory() ? t('watchStory') : last ? t('toLevels') : t('next');
+    $('winHow').textContent = !storyOf(levelIndex) ? '' : winWatched ? '✓ ' + t('watched') : t('tapToWatch');
+  }
+  // 进账数字从 0 跳到最终金额（0.6 秒，先快后慢）
+  function countUp(el, to) {
+    const t0 = performance.now(), D = 600;
+    const step = (now) => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = money(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = money(0); requestAnimationFrame(step);
   }
 
   // ---------- 提示：求解器算出下一步，用手指动画演示 ----------
@@ -614,14 +638,13 @@
   btn('btnNext', () => {
     $('win').classList.remove('show');
     const go = () => { if (TEST_LEVEL) loadLevel(TEST_TO && levelIndex + 1 < TEST_TO ? levelIndex + 1 : TEST_TO ? TEST_LEVEL - 1 : levelIndex); else if (levelIndex < LEVELS.length - 1) loadLevel(levelIndex + 1); else openMenu(); };
-    if (storyOn() && storyOf(levelIndex) && (lastFirstClear || TEST_LEVEL)) Story.play(storyItems(levelIndex), go); else go();
+    if (willPlayStory()) { markSeen(chapterIndex(levelIndex), 'story', levelIndex); Story.play(storyItems(levelIndex), go); } else go();
   });
   btn('togStory', () => { try { localStorage.setItem(STORY_KEY, storyOn() ? '0' : '1'); } catch (e) { /* 隐私模式 */ } syncStoryTog(); });
-  function syncStoryTog() { $('togStory').classList.toggle('on', storyOn()); }
+  function syncStoryTog() { $('togStory').classList.toggle('on', storyOn()); if ($('win').classList.contains('show') || won) syncWinNext(); }
   btn('btnStorySkip', () => Story.finish());
-  btn('btnRetry', () => { $('win').classList.remove('show'); loadLevel(levelIndex); });
   // iPhone：按钮上盖透明原生开关，直接点按就有震感
-  ['btnSettings', 'btnReset', 'btnHint', 'togMusic', 'togSound', 'togVibe', 'btnLang', 'btnHome', 'btnRestart', 'btnCloseSettings', 'btnNext', 'btnRetry', 'togStory']
+  ['btnSettings', 'btnReset', 'btnHint', 'togMusic', 'togSound', 'togVibe', 'btnLang', 'btnHome', 'btnRestart', 'btnCloseSettings', 'btnNext', 'togStory']
     .forEach((id) => HAP.attach($(id)));
   I18N.apply();
 
