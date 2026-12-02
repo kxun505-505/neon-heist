@@ -499,7 +499,7 @@
     const newBg = firstClear && ci + 1 < CH.list.length && chapterDone(ci);
     // 过关：没用提示、没碰壁算“干净利落”，说夸奖的台词；表情都是 wink
     const cleanRun = !hintUsed && blockedTotal === 0;
-    setTimeout(() => Girl.react(isNew ? rw.kind : cleanRun ? 'clean' : 'clear'), 450);
+    setTimeout(() => Girl.react(isNew ? (st && !st.pages ? 'video' : rw.kind) : cleanRun ? 'clean' : 'clear'), 450);
     // 劫案皮肤：保险柜门转开（和“保险箱打开”的声音对齐：把手 → 门闩 → 密封嘶声时门开始转）
     if (HEIST) { setTimeout(() => HA.vault(), 550); stampAt = performance.now() + 850; }
     const wp = $('winPhoto');
@@ -1020,7 +1020,7 @@
       bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 2800);
     }
     // 新的台词分组没写时，借用相近的分组
-    const LINE_FALLBACK = { combo2: 'combo', comboBig: 'combo', clean: 'clear', story: 'clear' };
+    const LINE_FALLBACK = { combo2: 'combo', comboBig: 'combo', clean: 'clear', story: 'clear', photo: 'story' }; // 12-01 照片台词已删，照片奖励借剧情台词
     function pick(group) {
       const L = chap.girl.lines[group] || chap.girl.lines[LINE_FALLBACK[group]];
       const arr = (L && (L[I18N.lang] || L.en)) || [];
