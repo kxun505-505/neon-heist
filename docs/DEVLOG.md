@@ -610,3 +610,9 @@
 - **图标**：`neon-heist-app-icon-kira.png`（1024×1024）母版存主目录 `assets-src/icon/`。生成 `icon.png`（180，iOS 主屏 / 网页）、`favicon-32.png`（浏览器标签）、`store-icon-512.png`（Google Play）。
 - **过关弹窗**：第一次通关、开关开着时，剧情格整个不显示，只剩标题、开关和「看剧情 ▶」。切掉开关，剧情格（缩略图 + 点击翻看 / 点击播放）马上出现，按钮变「下一关 ›」。重玩已通关的关卡、或在弹窗里看过之后，剧情格照常显示。
 - **测试**：开 / 关 / 再开 / 重玩 四种状态都对；smoke 桌面 / iPhone 54/54。
+
+## 12-02：iPhone「添加到主屏幕」还显示旧图标
+
+- **用户原话**：「iphone safari，add to home screen页面，左上icon还是旧icon，没有换为新logo。检查」
+- **查到**：线上 `icon.png` 已经是新图（和本地 md5 一样），是 Safari 按网址缓存了旧图标，网址没变它就不重新下载。
+- **改**：新加 `apple-touch-icon.png`（新文件名），所有图标链接带 `?v=版本号`，`tools/stamp.sh` 每次发布自动更新。
