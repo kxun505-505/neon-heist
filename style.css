@@ -817,3 +817,6 @@ body:has(#picker.show) #lvName .chev { transform: rotate(180deg); }
 .pk .chip.locked { color: rgba(26,11,46,0.55); background: #e6dccb; border-color: rgba(26,11,46,0.4); box-shadow: 0 2px 0 rgba(26,11,46,0.4); }
 .pk .pkcell { display: flex; align-items: center; justify-content: center; }
 .pk .pkcell .no { display: block; }
+/* 自动播放开着、这一关有新剧情：不显示剧情格（主按钮「看剧情 ▶」会直接播）；关掉开关就显示 */
+.wstory.show.auto { display: none; }
+.wstory.show.auto + .winbg + .storytog, .wstory.show.auto + .winbg:not(.show) + .storytog { margin-top: 22px; }
