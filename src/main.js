@@ -92,8 +92,11 @@
   let progress = {};
   try { progress = JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch (e) { progress = {}; }
   const unlocked = (n) => UNLOCK_ALL || n === 0 || progress[n - 1] != null;
-  function saveScore(n, sc) {
-    if (progress[n] == null || progress[n] < sc) progress[n] = sc;
+  // 12-02 用户：每关积分固定，重玩也不多给。金额只看关卡号，困难关翻倍；旧存档里的分数统一改成固定值
+  const payout = (n) => (1000 + 100 * n) * (CH.isHard(n) ? 2 : 1);
+  Object.keys(progress).forEach((k) => { progress[k] = payout(+k); });
+  function saveScore(n) {
+    progress[n] = payout(n);
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) { /* 隐私模式 */ }
   }
 
@@ -376,8 +379,9 @@
     if (flew) {
       combo.n = now - combo.t < 1400 ? combo.n + flew : flew;
       combo.t = now;
-      const gain = flew * 200 * Math.min(combo.n, 5);
-      score += gain;
+      // 进账按“已经飞走的环占几成”涨到本关固定金额；连击只给 ×N 标签和台词，不加钱
+      const nR = S.ring.length, gone = S.ring.filter((a) => !a).length;
+      score = Math.round(payout(levelIndex) * gone / nR / 100) * 100;
       if (!HEIST) $('score').textContent = money(score); // 劫案皮肤：在 frame() 里滚动上涨
       bumpScore();
       const R = G.rings[events.find((e) => e.type === 'fly').i];
@@ -488,7 +492,7 @@
     won = true;
     if (drag) endDrag(null, true);
     const firstClear = progress[levelIndex] == null;
-    saveScore(levelIndex, score);
+    score = payout(levelIndex); saveScore(levelIndex);
     const ci = chapterIndex(levelIndex), chap = chapterOf(levelIndex), rw = CH.rewardAt(levelIndex);
     const st = rw.kind === 'story' ? storyOf(levelIndex) : null;
     const rsrc = st ? (st.pages ? st.pages[0].img : st.poster) : rw.kind === 'photo' ? chap.photos[rw.i] : chap.videos[rw.i];
@@ -663,9 +667,9 @@
   const storyUnlocked = (n) => UNLOCK_ALL || cleared(n);
   const Story = (() => {
     const box = $('story'), img = $('storyImg'), vid = $('storyVid'), zones = { top: box.querySelector('.sz-top'), c: box.querySelector('.sz-c'), bot: box.querySelector('.sz-bot') };
-    let q = [], k = 0, done = null, shown = 0, total = 0, timers = [];
+    let q = [], k = 0, done = null, shown = 0, total = 0, timers = [], waiting = false, readyAt = 0;
     function reset() {
-      timers.forEach(clearTimeout); timers = [];
+      timers.forEach(clearTimeout); timers = []; waiting = false; box.classList.remove('loading');
       Object.values(zones).forEach((z) => { z.innerHTML = ''; });
       vid.onended = null; vid.pause();
     }
@@ -674,20 +678,30 @@
       const it = q[k];
       storySeen[it.n] = true;
       try { localStorage.setItem(STORY_SEEN, JSON.stringify(storySeen)); } catch (e) { /* 隐私模式 */ }
+      box.classList.toggle('isvid', !!it.video);
       $('storyCount').textContent = q.length > 1 ? (k + 1) + ' / ' + q.length : '';
       shown = 0; total = 0;
       if (it.page) {
-        vid.style.display = 'none'; img.style.display = ''; img.src = it.page.img;
+        // 12-02 用户：点了「继续」要等下一张插画真正刷新出来，加载完之前的点击一律不算（Skip 除外）
         const bs = it.page.bubbles || [];
         total = bs.length;
-        // 对白一个接一个冒出来（0.35 秒开始，之后每 0.9 秒一个）；点一下立刻全部出来
-        bs.forEach((b, i) => {
-          const el = document.createElement('div');
-          el.className = 'sb at-' + b.at + ' who-' + b.who;
-          el.textContent = b[I18N.lang] || b.en;
-          (b.at === 'c' ? zones.c : /^t/.test(b.at) ? zones.top : zones.bot).appendChild(el);
-          timers.push(setTimeout(() => { el.classList.add('show'); shown = i + 1; }, 350 + i * 900));
-        });
+        waiting = true; box.classList.add('loading');
+        const myK = k, ready = () => {
+          if (k !== myK || !waiting) return;
+          waiting = false; box.classList.remove('loading'); readyAt = performance.now();
+          // 对白一个接一个冒出来（0.35 秒开始，之后每 0.9 秒一个）；点一下立刻全部出来
+          bs.forEach((b, i) => {
+            const el = document.createElement('div');
+            el.className = 'sb at-' + b.at + ' who-' + b.who;
+            el.textContent = b[I18N.lang] || b.en;
+            (b.at === 'c' ? zones.c : /^t/.test(b.at) ? zones.top : zones.bot).appendChild(el);
+            timers.push(setTimeout(() => { el.classList.add('show'); shown = i + 1; }, 350 + i * 900));
+          });
+        };
+        vid.style.display = 'none'; img.style.display = '';
+        img.onload = ready;
+        img.src = it.page.img;
+        if (img.complete && img.naturalWidth) ready();
       } else if (it.video) {
         // 先显示封面帧，避免开始播放前黑屏；视频本身没有声音，静音自动播放在 iPhone 上也能直接开始
         img.style.display = 'none'; vid.style.display = ''; vid.muted = true; vid.poster = it.poster || ''; vid.src = it.video; vid.onended = next;
@@ -699,6 +713,10 @@
     }
     function next() { if (k + 1 < q.length) { k++; show(); } else finish(); }
     function tap() {
+      // 新图还没出来，或刚出来不到 0.3 秒（防连点跳页）：不翻页
+      if (waiting || performance.now() - readyAt < 300) return;
+      // 视频：点画面不跳过（跳过用右上角 Skip）；iPhone 没自动播放时，点一下开始播
+      if (q[k] && q[k].video) { if (vid.paused) vid.play().catch(() => {}); return; }
       if (q[k] && q[k].page && shown < total) {
         timers.forEach(clearTimeout); timers = [];
         box.querySelectorAll('.sb').forEach((e) => e.classList.add('show')); shown = total;
@@ -722,7 +740,7 @@
     }
     box.addEventListener('click', (e) => { if (!e.target.closest('#btnStorySkip') && box.classList.contains('show')) tap(); });
     // 有的 iPhone 不加载 WebP（锁定模式）：换成同名 .jpg
-    img.addEventListener('error', () => { const u = img.getAttribute('src') || ''; if (/\.webp$/.test(u)) img.src = u.replace(/\.webp$/, '.jpg'); });
+    img.addEventListener('error', () => { const u = img.getAttribute('src') || ''; if (/\.webp$/.test(u)) img.src = u.replace(/\.webp$/, '.jpg'); else if (img.onload) img.onload(); });
     return { play, finish };
   })();
   // 相册里的剧情：每 5 关一集，一集点一下就从头连播（插画 + 视频）；「继续看剧情」从第一段没看过的开始

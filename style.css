@@ -775,3 +775,9 @@ body:has(#menu.show):not(:has(#album.show)):not(:has(#settings.show)):not(:has(#
 .look-e .storytog .sw i { border: 2px solid var(--ink, #1a0b2e); top: 1px; left: 1px; }
 .winp .row.one button { flex: 1 1 100%; height: 56px; font-size: 20px; }
 .winp .winbg { margin: -14px 0 14px; }
+/* 剧情：下一张插画加载中，提示条换成转圈，不能点着跳页（12-02） */
+.story.loading .shint { opacity: 0.35; }
+.story.loading .sstage::after { content: ''; position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+  border-radius: 50%; border: 4px solid rgba(255,244,224,0.3); border-top-color: #fff4e0; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.story.isvid .shint { display: none; }
