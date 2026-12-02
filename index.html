@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="icon" href="icon.png">
   <title>NEON HEIST · Ring Puzzle</title>
-  <link rel="stylesheet" href="style.css?v=12012236">
+  <link rel="stylesheet" href="style.css?v=12012303">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -96,13 +96,12 @@
   <section id="win" class="overlay">
     <!-- 12-01 过关弹窗 v2：关卡横幅 + 本关进账 + 剧情漫画格（竖图局部 + 标题字幕框）+ 自动播放开关 + 一个主按钮 -->
     <div class="panel winp">
-      <div class="wbanner"><small id="winChap"></small><h2 id="winTitle">LEVEL 1 CLEAR</h2></div>
-      <div class="wtake"><span data-i18n="take">Take</span><b id="winScore" class="bigscore">0</b></div>
+      <!-- 12-02：标题一行「章节名 · 章内关号 CLEAR」，不要斜横幅、不要金额、不要黄色进度框 -->
+      <h2 id="winTitle" class="wtitle"><span id="winChap"></span> <em data-i18n="clearWord">CLEAR</em></h2>
       <p id="winInfo"></p>
       <button id="winPhoto" class="wstory" type="button">
-        <span class="wframe"><img id="winPhotoImg" alt=""><i class="wplay">▶</i></span>
+        <span class="wframe"><img id="winPhotoImg" alt=""><i class="wplay"></i></span>
         <span id="winTag" class="wtag">NEW</span>
-        <span class="wcap"><small id="winEp"></small><b id="winPhotoTitle"></b></span>
         <span id="winHow" class="whow"></span>
       </button>
       <div id="winBg" class="winbg"><b data-i18n="newBg">New background unlocked!</b><span id="winBgName"></span></div>
@@ -135,18 +134,18 @@
     <button id="btnCloseViewer" class="close" aria-label="Close">×</button>
   </section>
 
-  <script src="src/i18n.js?v=12012236"></script>
-  <script src="src/haptics.js?v=12012236"></script>
-  <script src="src/core.js?v=12012236"></script>
-  <script src="src/layout.js?v=12012236"></script>
-  <script src="src/levels.js?v=12012236"></script>
-  <script src="src/chapters.js?v=12012236"></script>
-  <script src="src/audio.js?v=12012236"></script>
-  <script src="src/heist-audio.js?v=12012236"></script>
-  <script src="src/bg.js?v=12012236"></script>
+  <script src="src/i18n.js?v=12012303"></script>
+  <script src="src/haptics.js?v=12012303"></script>
+  <script src="src/core.js?v=12012303"></script>
+  <script src="src/layout.js?v=12012303"></script>
+  <script src="src/levels.js?v=12012303"></script>
+  <script src="src/chapters.js?v=12012303"></script>
+  <script src="src/audio.js?v=12012303"></script>
+  <script src="src/heist-audio.js?v=12012303"></script>
+  <script src="src/bg.js?v=12012303"></script>
   <!-- 11-30 用户：第三个链接只保留第 1-40 关（第 1-2 章），其余关卡和章节隐藏。去掉 data-max-level 就恢复 100 关 -->
   <script>(function () { var m = +document.documentElement.dataset.maxLevel || 0; if (!m) return;
     RRLevels.length = Math.min(RRLevels.length, m); RRChapters.list.length = Math.ceil(RRLevels.length / RRChapters.PER_CHAPTER); })();</script>
-  <script src="src/main.js?v=12012236"></script>
+  <script src="src/main.js?v=12012303"></script>
 </body>
 </html>

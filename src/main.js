@@ -508,12 +508,10 @@
     const ring = Math.floor((levelIndex % PER) / SETN), ep = ci * (PER / SETN) + ring + 1, part = (levelIndex % SETN) + 1;
     const state = st ? (isNew ? 'new' : 'replay') : 'soon';
     winWatched = false;
-    wp.className = 'wstory show ' + state + (isVid ? ' isvideo' : '');
+    wp.className = 'wstory show ' + state + (isVid ? ' isvideo' : st ? ' ispages' : '');
     const th = (chap.thumbs && chap.thumbs[levelIndex]) || (st ? [rsrc, 38] : [chap.girl && chap.girl.expr.happy, 18]);
     $('winPhotoImg').src = th[0] || '';
     $('winPhotoImg').style.objectPosition = '50% ' + th[1] + '%';
-    $('winEp').textContent = t('episodeN', { n: ep }) + ' · ' + part + '/' + SETN + (isVid ? ' · ' + t('storyVideo') : '');
-    $('winPhotoTitle').textContent = st ? CH.titleOf(levelIndex, I18N.lang) || t('newStory') : t('storySoon');
     $('winTag').textContent = state === 'new' ? (isVid ? t('tagNewVideo') : t('tagNew')) : state === 'replay' ? t('replayStory') : t('comingSoon');
     // 剧情格：点一下就在这里播，播完回到结算画面，按钮变回“下一关”
     wp.onclick = () => {
@@ -528,12 +526,13 @@
     setTimeout(() => {
       if (HEIST) HA.win(); else SFX.win();
       $('winChap').textContent = chap.name + ' · ' + ((levelIndex % PER) + 1);
-      $('winTitle').textContent = t('levelClear', { n: levelIndex + 1 });
       $('winInfo').textContent = levelIndex === LEVELS.length - 1 ? t('demoDone') : '';
       syncWinNext();
-      countUp($('winScore'), score);
       HAP.fire('win');
       $('win').classList.add('show');
+      // 标题必须一行：放不下就缩字（最小 18px）
+      const wt = $('winTitle'); wt.style.fontSize = '';
+      for (let fs = 28; fs > 18 && wt.scrollWidth > wt.clientWidth; fs -= 1) wt.style.fontSize = fs - 1 + 'px';
     }, HEIST ? 2600 : 1900);
   }
   // 主按钮：这一关有新剧情、开关开着、还没在弹窗里看过 →「看剧情 ▶」（看完自动进下一关）；否则「下一关 ›」
@@ -542,13 +541,13 @@
   function syncWinNext() {
     const last = levelIndex === LEVELS.length - 1;
     $('btnNextLabel').textContent = willPlayStory() ? t('watchStory') : last ? t('toLevels') : t('next');
-    $('winHow').textContent = !storyOf(levelIndex) ? '' : winWatched ? '✓ ' + t('watched') : t('tapToWatch');
-  }
-  // 进账数字从 0 跳到最终金额（0.6 秒，先快后慢）
-  function countUp(el, to) {
-    const t0 = performance.now(), D = 600;
-    const step = (now) => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); el.textContent = money(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); };
-    el.textContent = money(0); requestAnimationFrame(step);
+    // 点击引导分两种：插画页 = 翻看（页数图标 + 页数），视频 = 播放（中间播放键）
+    const st = storyOf(levelIndex), how = $('winHow');
+    if (!st) { how.innerHTML = ''; return; }
+    if (winWatched) { how.textContent = '✓ ' + t('watched'); return; }
+    how.innerHTML = st.pages
+      ? '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="2" width="11" height="14" rx="1.5"/><rect x="3" y="4.5" width="11" height="14" rx="1.5"/></svg>' + t('tapToRead') + ' · ' + t('pagesN', { n: st.pages.length })
+      : t('tapToPlay');
   }
 
   // ---------- 提示：求解器算出下一步，用手指动画演示 ----------
