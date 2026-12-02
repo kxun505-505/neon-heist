@@ -526,6 +526,209 @@
             },
           },
         },
+        titles: {
+          20: { en: 'Rainy Arrival', ja: '雨の夜の到着', ko: '비 오는 밤의 도착', pt: 'Chegada na Chuva', zh: '雨夜抵达', ru: 'Прибытие в дождь' },
+          21: { en: 'The Mirror Tower', ja: '鏡のビル', ko: '거울 빌딩', pt: 'A Torre Espelhada', zh: '镜面大楼', ru: 'Зеркальная башня' },
+          22: { en: 'The Glass Room on B3', ja: 'B3のガラス部屋', ko: 'B3의 유리방', pt: 'A Sala de Vidro no B3', zh: 'B3 的玻璃房', ru: 'Стеклянная комната на B3' },
+          23: { en: 'The First Layer', ja: '第1層の暗号', ko: '첫 번째 암호', pt: 'A Primeira Camada', zh: '第一层密码', ru: 'Первый слой' },
+          24: { en: 'A Crew of Three', ja: '三人のチーム', ko: '3인조', pt: 'Equipe de Três', zh: '三人小队', ru: 'Команда из трёх' },
+          25: { en: 'The Collector', ja: 'コレクター', ko: '수집가', pt: 'O Colecionador', zh: '收藏家', ru: 'Коллекционер' },
+          26: { en: 'The Auction Hall', ja: 'オークション会場', ko: '경매장', pt: 'O Salão do Leilão', zh: '拍卖厅', ru: 'Аукционный зал' },
+          27: { en: 'Lot 13', ja: '13番の出品', ko: '13번 경매품', pt: 'Lote 13', zh: '第 13 号拍品', ru: 'Лот 13' },
+          28: { en: 'Death Certificate', ja: '死亡証明書', ko: '사망 증명서', pt: 'Certidão de Óbito', zh: '死亡证明', ru: 'Свидетельство о смерти' },
+          29: { en: 'Under the Lantern', ja: '提灯の下の人', ko: '등불 아래의 사람', pt: 'Sob a Lanterna', zh: '灯笼下的人', ru: 'Под фонарём' },
+          30: { en: 'Old Debts', ja: '古い貸し借り', ko: '묵은 빚', pt: 'Contas Antigas', zh: '旧账', ru: 'Старые счёты' },
+          31: { en: 'Beneath the Store', ja: 'デパートの地下', ko: '백화점 지하', pt: 'Sob a Loja', zh: '百货公司的地下', ru: 'Под универмагом' },
+          32: { en: 'The List', ja: '名簿', ko: '명단', pt: 'A Lista', zh: '名单', ru: 'Список' },
+          33: { en: 'Rear Guard', ja: 'しんがり', ko: '후방 엄호', pt: 'Ficando para Trás', zh: '断后', ru: 'Прикрытие' },
+          34: { en: 'The Red Heel', ja: '赤いハイヒール', ko: '빨간 하이힐', pt: 'O Salto Vermelho', zh: '红色高跟鞋', ru: 'Красная туфля' },
+          35: { en: 'Back to Miami', ja: 'マイアミへ帰る', ko: '다시 마이애미로', pt: 'De Volta a Miami', zh: '回到迈阿密', ru: 'Снова в Майами' },
+          36: { en: 'Server Room in the Bar', ja: 'バーの中のサーバールーム', ko: '바 안의 서버실', pt: 'Servidores no Bar', zh: '酒吧里的机房', ru: 'Серверная в баре' },
+          37: { en: 'Soda on the Roof', ja: '屋上のソーダ', ko: '옥상 위의 탄산수', pt: 'Refrigerante no Terraço', zh: '屋顶上的汽水', ru: 'Газировка на крыше' },
+          38: { en: 'The Private Island', ja: 'プライベートアイランド', ko: '개인 섬', pt: 'A Ilha Particular', zh: '私人岛屿', ru: 'Частный остров' },
+          39: { en: 'Time to End This', ja: '終わらせる時', ko: '끝낼 시간', pt: 'Hora de Acabar com Isso', zh: '是时候结束了', ru: 'Пора с этим покончить' },
+        },
+        thumbs: {
+          20: ['assets/ch2/story/ch2-21-p1.webp', 30],
+          21: ['assets/ch2/story/ch2-22-p1.webp', 30],
+          22: ['assets/ch2/story/ch2-23-p2.webp', 30],
+          23: ['assets/ch2/story/ch2-24-p1.webp', 30],
+          24: ['assets/ch2/story/thumb-25.webp', 30],
+          25: ['assets/ch2/story/ch2-26-p1.webp', 30],
+          26: ['assets/ch2/story/ch2-27-p1.webp', 30],
+          27: ['assets/ch2/story/ch2-28-p2.webp', 30],
+          28: ['assets/ch2/story/ch2-29-p1.webp', 30],
+          29: ['assets/ch2/story/thumb-30.webp', 30],
+          30: ['assets/ch2/story/ch2-31-p2.webp', 30],
+          31: ['assets/ch2/story/ch2-32-p1.webp', 30],
+          32: ['assets/ch2/story/ch2-33-p1.webp', 30],
+          33: ['assets/ch2/story/ch2-34-p1.webp', 30],
+          34: ['assets/ch2/story/thumb-35.webp', 30],
+          35: ['assets/ch2/story/ch2-36-p1.webp', 30],
+          36: ['assets/ch2/story/ch2-37-p1.webp', 30],
+          37: ['assets/ch2/story/ch2-38-p2.webp', 30],
+          38: ['assets/ch2/story/ch2-39-p1.webp', 30],
+          39: ['assets/ch2/story/thumb-40.webp', 30],
+        },
+        // 12-02：第 21-40 集剧情（docs/ch1-storyboard-06-40.md 第 7-10 节），困难关只放视频
+        story: {
+          20: { pages: [
+            { img: 'assets/ch2/story/ch2-21-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'We have the ledgers. They\'re locked. The one person who can open them is in Tokyo.', ja: '帳簿は手に入れた。だが鍵がかかってる。開けられる人間は東京にいる。', ko: '장부는 손에 넣었어. 그런데 잠겨 있지. 열 수 있는 사람은 도쿄에 있어.', pt: 'Pegamos os livros. Estão trancados. A única pessoa que pode abri-los está em Tóquio.', zh: '账本拿到了，可它锁着。能开这把锁的人，在东京。', ru: 'Бухгалтерия у нас. Но она заперта. Единственный, кто её откроет, — в Токио.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-21-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Mika Tanaka. Best hacker in Tokyo. Vanished three months ago.', ja: 'Mika Tanaka。東京一のハッカー。3か月前に消えた。', ko: 'Mika Tanaka. 도쿄 최고의 해커. 석 달 전에 사라졌어.', pt: 'Mika Tanaka. A melhor hacker de Tóquio. Sumiu há três meses.', zh: 'Mika Tanaka。东京最好的黑客。三个月前不见了。', ru: 'Mika Tanaka. Лучший хакер Токио. Пропала три месяца назад.' },
+            { who: 'nico', at: 'bl', en: 'She didn\'t vanish. Someone locked her up.', ja: '消えたんじゃない。誰かに閉じ込められたんだ。', ko: '사라진 게 아니야. 누가 가둔 거지.', pt: 'Ela não sumiu. Alguém a trancou.', zh: '不是不见了。是被人关起来了。', ru: 'Она не пропала. Её кто-то запер.' },
+            ] },
+          ] },
+          21: { pages: [
+            { img: 'assets/ch2/story/ch2-22-p1.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Level B3 isn\'t on any record. But the elevator goes down there twice a day.', ja: 'B3は記録にない。なのにエレベーターは毎日2回そこへ下りる。', ko: 'B3층은 기록에 없어. 그런데 엘리베이터는 매일 두 번 거기로 내려가.', pt: 'O nível B3 não existe em nenhum registro. Mas o elevador desce lá duas vezes por dia.', zh: 'B3 层没有登记。电梯却每天下去两次。', ru: 'Уровня B3 нет ни в одном документе. Но лифт спускается туда дважды в день.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-22-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Elevator\'s on your left. Guard change in ninety seconds.', ja: 'エレベーターは左。警備の交代まで90秒。', ko: '엘리베이터는 왼쪽. 경비 교대까지 90초.', pt: 'Elevador à sua esquerda. Troca de guarda em noventa segundos.', zh: '电梯在你左边。保安换班还有九十秒。', ru: 'Лифт слева. Смена охраны через девяносто секунд.' },
+            { who: 'nico', at: 'bl', en: 'Plenty.', ja: '十分だ。', ko: '충분해.', pt: 'Sobra tempo.', zh: '够了。', ru: 'Хватит с запасом.' },
+            ] },
+          ] },
+          22: { pages: [
+            { img: 'assets/ch2/story/ch2-23-p1.webp', bubbles: [
+            { who: 'mika', at: 'tr', en: 'You\'re forty-one minutes late.', ja: '41分遅刻よ。', ko: '41분 늦었어.', pt: 'Você está quarenta e um minutos atrasado.', zh: '你迟到了四十一分钟。', ru: 'Ты опоздал на сорок одну минуту.' },
+            { who: 'nico', at: 'bl', en: 'Book ahead next time.', ja: '次は予約してくれ。', ko: '다음엔 예약해 둬.', pt: 'Da próxima vez, marca hora.', zh: '下次提前预约。', ru: 'В следующий раз запишись заранее.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-23-p2.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'Left. In ten seconds every camera they have goes blind.', ja: '左へ。10秒後、奴らのカメラは全部目が見えなくなる。', ko: '왼쪽. 10초 뒤면 저놈들 카메라는 전부 먹통이야.', pt: 'Esquerda. Em dez segundos todas as câmeras deles ficam cegas.', zh: '左转。十秒后，他们的摄像头全瞎。', ru: 'Налево. Через десять секунд все их камеры ослепнут.' },
+            { who: 'kira', at: 'br', en: 'Move! I can\'t hold this door!', ja: '急いで！ ドアがもたない！', ko: '빨리! 문이 못 버텨!', pt: 'Anda! Não consigo segurar essa porta!', zh: '快点！门撑不住了！', ru: 'Быстрее! Я не удержу дверь!' },
+            ] },
+          ] },
+          23: { pages: [
+            { img: 'assets/ch2/story/ch2-24-p1.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'First layer\'s open. And for the record, that ambush in Miami? Nobody sold you out.', ja: '第1層は解けた。ついでに言うと、マイアミの待ち伏せは誰の裏切りでもない。', ko: '첫 번째 층은 풀렸어. 그리고 말해 두는데, 마이애미 매복은 누가 팔아넘긴 게 아니야.', pt: 'A primeira camada abriu. E só pra constar: aquela emboscada em Miami? Ninguém te entregou.', zh: '第一层解开了。顺便告诉你们：迈阿密那次伏击，不是有人出卖。', ru: 'Первый слой открыт. И к слову: та засада в Майами? Никто вас не сдавал.' },
+            { who: 'mika', at: 'br', en: 'It was the deposit. The second it hit your old account, Lark\'s bank flagged it.', ja: 'あの前金よ。古い口座に入った瞬間、Larkの銀行がフラグを立てた。', ko: '그 선금이야. 네 옛 계좌에 들어온 순간 Lark의 은행이 표시를 했지.', pt: 'Foi o depósito. No segundo em que caiu na sua conta antiga, o banco do Lark marcou.', zh: '是那笔定金。钱打进旧账户的那一刻，Lark 的银行就标了红。', ru: 'Дело в задатке. Как только он упал на твой старый счёт, банк Lark его отметил.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-24-p2.webp', bubbles: [
+            { who: 'mika', at: 'tr', en: 'Lark runs an underground auction here. He sells other people\'s secrets. I\'ll get you in. One condition.', ja: 'Larkはここで地下オークションをやってる。他人の秘密を売ってるの。中に入れてあげる。条件はひとつ。', ko: 'Lark는 여기서 지하 경매를 열어. 남의 비밀을 팔지. 들어가게 해 줄게. 조건은 하나.', pt: 'O Lark faz um leilão clandestino aqui. Vende segredos dos outros. Eu ponho vocês lá dentro. Uma condição.', zh: 'Lark 在东京办地下拍卖，卖别人的秘密。我帮你们进去。条件只有一个——', ru: 'Lark проводит здесь подпольный аукцион. Продаёт чужие секреты. Я проведу вас. Одно условие.' },
+            { who: 'mika', at: 'c', en: 'Tell me where Vivian Cross is.', ja: 'Vivian Crossの居場所を教えて。', ko: 'Vivian Cross가 어디 있는지 말해.', pt: 'Me diz onde está a Vivian Cross.', zh: '告诉我 Vivian Cross 在哪儿。', ru: 'Скажи, где Vivian Cross.' },
+            { who: 'kira', at: 'bl', en: '...Is she always this direct?', ja: '……彼女、いつもこんなにストレート？', ko: '……쟤 원래 이렇게 직설적이야?', pt: '...Ela é sempre tão direta assim?', zh: '……她说话一直这么直接？', ru: '…Она всегда такая прямолинейная?' },
+            ] },
+          ] },
+          24: { video: 'assets/ch2/story/ch2-v01.mp4', poster: 'assets/ch2/story/ch2-v01-poster.jpg' },
+          25: { pages: [
+            { img: 'assets/ch2/story/ch2-26-p1.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Tonight you\'re a collector from Hong Kong.', ja: '今夜のあなたは香港から来たコレクター。', ko: '오늘 밤 넌 홍콩에서 온 수집가야.', pt: 'Hoje à noite você é um colecionador de Hong Kong.', zh: '今晚你是香港来的收藏家。', ru: 'Сегодня ты коллекционер из Гонконга.' },
+            { who: 'nico', at: 'tl', en: 'What do I collect?', ja: '何を集めてる？', ko: '뭘 모으는데?', pt: 'Eu coleciono o quê?', zh: '我收藏什么？', ru: 'И что я коллекционирую?' },
+            { who: 'kira', at: 'br', en: 'Other people\'s leverage.', ja: '他人の弱み。', ko: '남의 약점.', pt: 'As fraquezas dos outros.', zh: '别人的把柄。', ru: 'Чужой компромат.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-26-p2.webp', bubbles: [
+            { who: 'mika', at: 'bl', en: 'Invitation\'s live. Your name is Mr. Lau.', ja: '招待状は有効。あなたの名前はMr. Lau。', ko: '초대장 활성화됐어. 네 이름은 Mr. Lau야.', pt: 'O convite está valendo. Seu nome é Mr. Lau.', zh: '邀请函生效了。你的名字叫 Mr. Lau。', ru: 'Приглашение активно. Тебя зовут мистер Лау.' },
+            ] },
+          ] },
+          26: { pages: [
+            { img: 'assets/ch2/story/ch2-27-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'A room full of people, every one of them here to buy someone else\'s life.', ja: '部屋中の人間が、誰かの人生を買いに来ている。', ko: '방 안 가득한 사람들, 하나같이 남의 목숨을 사러 왔지.', pt: 'Uma sala cheia de gente, todos aqui pra comprar a vida de outra pessoa.', zh: '一屋子人，每个都是来买别人命的。', ru: 'Полный зал, и каждый пришёл купить чужую жизнь.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-27-p2.webp', bubbles: [
+            { who: 'mika', at: 'tr', en: 'Seven and eight, gone. One left.', ja: '7番と8番、消えた。残りはひとつ。', ko: '7번, 8번 끝. 하나 남았어.', pt: 'Sete e oito, fora. Falta um.', zh: '七号、八号，没了。还剩一个。', ru: 'Седьмой и восьмой — всё. Остался один.' },
+            { who: 'kira', at: 'bl', en: 'Leave it to me.', ja: '任せて。', ko: '나한테 맡겨.', pt: 'Deixa comigo.', zh: '交给我。', ru: 'Предоставь это мне.' },
+            ] },
+          ] },
+          27: { pages: [
+            { img: 'assets/ch2/story/ch2-28-p1.webp', bubbles: [
+            { who: 'caption', at: 'tl', en: 'LOT 13. OPENING AT FIFTY MILLION.', ja: '13番。開始価格5000万。', ko: '13번. 시작가 5천만.', pt: 'LOTE 13. LANCE INICIAL: CINQUENTA MILHÕES.', zh: '13 号，起拍价五千万。', ru: 'ЛОТ 13. СТАРТ — ПЯТЬДЕСЯТ МИЛЛИОНОВ.' },
+            { who: 'mika', at: 'br', en: 'Perfect timing on that bid. You\'re calmer than I expected.', ja: '入札のタイミングは完璧。思ったより冷静ね。', ko: '입찰 타이밍 완벽해. 생각보다 침착하네.', pt: 'Lance no tempo perfeito. Você é mais calmo do que eu esperava.', zh: '出价的时机很完美。你比我想的冷静。', ru: 'Идеально выбрал момент. Ты спокойнее, чем я думала.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-28-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: '"Calmer than expected." Of course she thinks so.', ja: '「思ったより冷静」……そりゃ彼女はそう思うでしょうね。', ko: '"생각보다 침착하네"…… 쟤는 당연히 그렇게 생각하겠지.', pt: '"Mais calmo do que eu esperava." Claro que ela acha isso.', zh: '“很冷静”……她当然这么觉得。', ru: '«Спокойнее, чем я думала». Ну конечно, она так считает.' },
+            ] },
+          ] },
+          28: { pages: [
+            { img: 'assets/ch2/story/ch2-29-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Vivian Cross. Date of death: three days ago.', ja: 'Vivian Cross。死亡日：3日前。', ko: 'Vivian Cross. 사망일: 사흘 전.', pt: 'Vivian Cross. Data da morte: três dias atrás.', zh: 'Vivian Cross。死亡日期：三天前。', ru: 'Vivian Cross. Дата смерти: три дня назад.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-29-p2.webp', bubbles: [
+            { who: 'mika', at: 'tr', en: 'The paper\'s fake. That watermark was printed last week.', ja: 'その書類は偽物。透かしは先週印刷されたもの。', ko: '그 서류 가짜야. 워터마크가 지난주에 찍힌 거야.', pt: 'O papel é falso. Essa marca d\'água foi impressa semana passada.', zh: '纸是假的。水印是上周才印的。', ru: 'Бумага поддельная. Водяной знак напечатан на прошлой неделе.' },
+            { who: 'kira', at: 'bl', en: 'Nico. You hear that? It\'s fake.', ja: 'Nico、聞こえた？ 偽物だって。', ko: 'Nico, 들었어? 가짜래.', pt: 'Nico. Ouviu? É falso.', zh: 'Nico，听见了吗？是假的。', ru: 'Nico. Слышишь? Это подделка.' },
+            ] },
+          ] },
+          29: { video: 'assets/ch2/story/ch2-v02.mp4', poster: 'assets/ch2/story/ch2-v02-poster.jpg' },
+          30: { pages: [
+            { img: 'assets/ch2/story/ch2-31-p1.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'Three years ago you sold my crew to Lark.', ja: '3年前、あなたは私のチームをLarkに売った。', ko: '3년 전에 넌 내 팀을 Lark한테 팔았어.', pt: 'Três anos atrás você vendeu minha equipe pro Lark.', zh: '三年前，你把我的团队卖给了 Lark。', ru: 'Три года назад ты сдала мою команду Lark.' },
+            { who: 'vivian', at: 'tr', en: 'I sold names. Your life was the one I kept off the list.', ja: '売ったのは名前だけ。あなたの命はリストから外しておいた。', ko: '내가 판 건 이름이야. 네 목숨은 내가 명단에서 뺐어.', pt: 'Eu vendi nomes. A sua vida foi a que eu deixei fora da lista.', zh: '我卖的是名字。你的命，是我留的。', ru: 'Я продала имена. Твою жизнь я из списка вычеркнула.' },
+            { who: 'kira', at: 'bl', en: 'Enough. Both of you, sit.', ja: 'もういい。二人とも座って。', ko: '그만. 둘 다 앉아.', pt: 'Chega. As duas, sentem.', zh: '够了。都给我坐下。', ru: 'Хватит. Обе — сели.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-31-p2.webp', bubbles: [
+            { who: 'vivian', at: 'tl', en: 'He has a vault in Tokyo. The list is in it. Everyone who works for him.', ja: '彼は東京に金庫を持ってる。リストはそこ。彼のために働く全員の。', ko: '그는 도쿄에 금고가 있어. 명단이 그 안에 있지. 그를 위해 일하는 모든 사람.', pt: 'Ele tem um cofre em Tóquio. A lista está lá. Todo mundo que trabalha pra ele.', zh: '东京有他的保险库。名单在里面——所有给他干活的人。', ru: 'У него в Токио хранилище. Список там. Все, кто на него работает.' },
+            { who: 'nico', at: 'tr', en: 'Including you.', ja: 'お前も含めて。', ko: '너도 포함해서.', pt: 'Inclusive você.', zh: '包括你。', ru: 'Включая тебя.' },
+            { who: 'vivian', at: 'br', en: 'Including me.', ja: '私も含めて。', ko: '나도 포함해서.', pt: 'Inclusive eu.', zh: '包括我。', ru: 'Включая меня.' },
+            ] },
+          ] },
+          31: { pages: [
+            { img: 'assets/ch2/story/ch2-32-p1.webp', bubbles: [
+            { who: 'vivian', at: 'tl', en: 'Fourth basement. The elevator doesn\'t go there and the stairs are sealed.', ja: '地下4階。エレベーターは行かないし、階段は封鎖されてる。', ko: '지하 4층. 엘리베이터는 안 가고, 계단은 막혀 있어.', pt: 'Quarto subsolo. O elevador não vai até lá e a escada está lacrada.', zh: '地下四层。电梯不到，楼梯被封了。', ru: 'Четвёртый подземный этаж. Лифт туда не ходит, лестница заварена.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-32-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'You two are in sync.', ja: '二人、息が合ってるね。', ko: '너희 둘 호흡 잘 맞네.', pt: 'Vocês duas estão em sintonia.', zh: '你们俩挺合拍。', ru: 'Вы двое на одной волне.' },
+            { who: 'nico', at: 'bl', en: 'She opens the doors. You get us out. We don\'t work without either of you.', ja: '彼女がドアを開けて、お前が俺たちを連れ出す。どっちが欠けても成り立たない。', ko: '쟤는 문을 열고, 넌 우릴 빼내. 둘 중 하나라도 없으면 안 돼.', pt: 'Ela abre as portas. Você tira a gente de lá. Sem qualquer uma de vocês, não funciona.', zh: '她开门，你带我们出去。少一个都不行。', ru: 'Она открывает двери. Ты нас выводишь. Без любой из вас ничего не выйдет.' },
+            ] },
+          ] },
+          32: { pages: [
+            { img: 'assets/ch2/story/ch2-33-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'This lock is nineteen years old. He never changes his locks.', ja: '19年前の錠だ。あいつは錠を絶対に替えない。', ko: '19년 된 자물쇠야. 그는 자물쇠를 절대 안 바꿔.', pt: 'Essa fechadura tem dezenove anos. Ele nunca troca as fechaduras.', zh: '十九年前的锁。他从来不换锁。', ru: 'Этому замку девятнадцать лет. Он никогда не меняет замки.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-33-p2.webp', bubbles: [
+            { who: 'vivian', at: 'tr', en: 'My name\'s on the last page. There\'s a line under it.', ja: '私の名前は最後のページ。下に線が引いてある。', ko: '내 이름은 마지막 장에 있어. 밑에 줄이 그어져 있고.', pt: 'Meu nome está na última página. Tem uma linha embaixo.', zh: '我的名字在最后一页。下面画了一条线。', ru: 'Моё имя на последней странице. Под ним черта.' },
+            { who: 'nico', at: 'tl', en: 'Meaning?', ja: 'どういう意味だ？', ko: '무슨 뜻이야?', pt: 'O que significa?', zh: '什么意思？', ru: 'Что это значит?' },
+            { who: 'vivian', at: 'br', en: 'Meaning I\'ve already been taken care of.', ja: '私はもう始末済みってこと。', ko: '나는 이미 처리됐다는 뜻이지.', pt: 'Significa que eu já fui resolvida.', zh: '意思是，我已经被处理掉了。', ru: 'Значит, со мной уже разобрались.' },
+            ] },
+          ] },
+          33: { pages: [
+            { img: 'assets/ch2/story/ch2-34-p1.webp', bubbles: [
+            { who: 'vivian', at: 'tr', en: 'Staff corridor, straight to the end!', ja: '従業員通路、突き当たりまで真っすぐ！', ko: '직원 통로, 끝까지 직진!', pt: 'Corredor de funcionários, direto até o fim!', zh: '员工通道，直走到底！', ru: 'Служебный коридор, прямо до конца!' },
+            ] },
+            { img: 'assets/ch2/story/ch2-34-p2.webp', bubbles: [
+            { who: 'vivian', at: 'tr', en: 'Go. This time I\'m the one who stays.', ja: '行って。今度は私が残る番。', ko: '가. 이번엔 내가 남을 차례야.', pt: 'Vai. Desta vez sou eu que fico.', zh: '走。这次换我挡。', ru: 'Уходи. В этот раз остаюсь я.' },
+            { who: 'nico', at: 'bl', en: 'Vivian—', ja: 'Vivian——', ko: 'Vivian——', pt: 'Vivian—', zh: 'Vivian——', ru: 'Vivian—' },
+            ] },
+          ] },
+          34: { video: 'assets/ch2/story/ch2-v03.mp4', poster: 'assets/ch2/story/ch2-v03-poster.jpg' },
+          35: { pages: [
+            { img: 'assets/ch2/story/ch2-36-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'I flew home with one of her shoes. The other one stayed in a Tokyo river.', ja: '彼女の靴を片方だけ持って帰った。もう片方は東京の川の底だ。', ko: '그녀의 구두 한 짝을 들고 돌아왔어. 다른 한 짝은 도쿄의 강에 남았지.', pt: 'Voltei pra casa com um dos sapatos dela. O outro ficou num rio de Tóquio.', zh: '我带着她的一只鞋回家。另一只，留在东京的河里。', ru: 'Я улетел домой с одной её туфлей. Вторая осталась в реке Токио.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-36-p2.webp', bubbles: [
+            { who: 'mika', at: 'tr', en: '...It\'s too bright.', ja: '……まぶしすぎる。', ko: '……너무 눈부셔.', pt: '...Está claro demais.', zh: '……太亮了。', ru: '…Слишком ярко.' },
+            { who: 'kira', at: 'bl', en: 'Welcome to Miami.', ja: 'マイアミへようこそ。', ko: '마이애미에 온 걸 환영해.', pt: 'Bem-vinda a Miami.', zh: '欢迎来到迈阿密。', ru: 'Добро пожаловать в Майами.' },
+            ] },
+          ] },
+          36: { pages: [
+            { img: 'assets/ch2/story/ch2-37-p1.webp', bubbles: [
+            { who: 'kira', at: 'tl', en: 'If my dad knew this place turned into a server room...', ja: '父さんがここがサーバールームになったって知ったら……', ko: '아빠가 여기가 서버실이 된 걸 알면……', pt: 'Se o meu pai soubesse que isso virou uma sala de servidores...', zh: '我爸要是知道这里变成了机房……', ru: 'Если бы папа знал, что тут теперь серверная…' },
+            { who: 'mika', at: 'br', en: 'He\'d say the Wi-Fi is terrible.', ja: 'Wi-Fiがひどいって言うわね。', ko: '와이파이가 형편없다고 하시겠지.', pt: 'Ia dizer que o Wi-Fi é péssimo.', zh: '他会觉得 Wi-Fi 太差。', ru: 'Сказал бы, что Wi-Fi ужасный.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-37-p2.webp', bubbles: [
+            { who: 'mika', at: 'bl', en: 'I\'m in. Lark\'s private line.', ja: '入った。Larkの専用回線。', ko: '들어갔어. Lark의 개인 회선이야.', pt: 'Entrei. A linha particular do Lark.', zh: '我进去了。Lark 的私人线路。', ru: 'Я внутри. Личная линия Lark.' },
+            ] },
+          ] },
+          37: { pages: [
+            { img: 'assets/ch2/story/ch2-38-p1.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'I\'m bad at this. ...He looks at you differently than he looks at me.', ja: 'こういうの苦手なの。……彼、あなたを見る目は私を見る目と違う。', ko: '난 이런 거 못해. ……그가 널 보는 눈은 날 보는 눈이랑 달라.', pt: 'Sou ruim nisso. ...Ele olha pra você de um jeito diferente de como olha pra mim.', zh: '我不擅长这种事。……他看你的时候，和看我不一样。', ru: 'Я в этом не сильна. …Он смотрит на тебя не так, как на меня.' },
+            { who: 'kira', at: 'tr', en: '(laughing) Are you trying to comfort me?', ja: '（笑）慰めてくれてるの？', ko: '(웃으며) 지금 나 위로하는 거야?', pt: '(rindo) Você está tentando me consolar?', zh: '（笑）你这是在安慰我？', ru: '(смеясь) Ты меня утешаешь?' },
+            { who: 'mika', at: 'bl', en: 'I\'m stating a fact.', ja: '事実を述べてるだけ。', ko: '사실을 말하는 거야.', pt: 'Estou constatando um fato.', zh: '是在陈述事实。', ru: 'Я констатирую факт.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-38-p2.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'His calls bounce around half the world. But they have to land somewhere.', ja: 'あいつの電話は世界の半分を経由する。でもどこかには着地する。', ko: '그의 통화는 세상 절반을 돌아다녀. 하지만 어딘가엔 떨어지게 돼 있어.', pt: 'As ligações dele rodam meio mundo. Mas uma hora precisam pousar.', zh: '他的电话绕了半个世界。可总有一个地方要落地。', ru: 'Его звонки облетают полмира. Но где-то им приходится приземляться.' },
+            ] },
+          ] },
+          38: { pages: [
+            { img: 'assets/ch2/story/ch2-39-p1.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'Every call ends up routing back here.', ja: '全部の通話が、最後はここに戻ってくる。', ko: '모든 통화가 결국 여기로 돌아와.', pt: 'Toda ligação acaba voltando pra cá.', zh: '所有通话，最后都绕回这里。', ru: 'Все звонки в итоге сходятся сюда.' },
+            ] },
+            { img: 'assets/ch2/story/ch2-39-p2.webp', bubbles: [
+            { who: 'nico', at: 'bl', en: 'Two people he owes. He pays for both.', ja: 'あいつには借りが二人分ある。まとめて払わせる。', ko: '그가 빚진 사람은 둘. 둘 다 갚게 할 거야.', pt: 'Ele deve a duas pessoas. Vai pagar pelas duas.', zh: '两个人欠我们的。一起还。', ru: 'Он должен за двоих. Заплатит за обоих.' },
+            ] },
+          ] },
+          39: { video: 'assets/ch2/story/ch2-v04.mp4', poster: 'assets/ch2/story/ch2-v04-poster.jpg' },
+        },
         // 占位图：照片 1-16（第 21-24、26-29、31-34、36-39 关）；视频还没做
         photos: Array.from({ length: 16 }, (_, k) => 'assets/ch2/photo' + (k + 1) + '.svg'),
         videos: Array(4).fill(null),

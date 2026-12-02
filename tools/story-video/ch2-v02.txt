@@ -1,0 +1,12 @@
+# 第 2 章视频 ch2-v02（第 30 关），母版 assets-src/ch2/story/（不进 git）
+.tools/../assets-src/ch2/story/ch2-26-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-26-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-27-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-27-p2.png|diag|
+.tools/../assets-src/ch2/story/ch2-28-p1.png|tb|
+.tools/../assets-src/ch2/story/ch2-28-p2.png|single|
+.tools/../assets-src/ch2/story/ch2-29-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-29-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-30-p1.png|tb|Heat signature outside. Go see who it is.//Stay close.
+.tools/../assets-src/ch2/story/ch2-30-p2.png|tb|You.//Lark is cleaning house in Miami. No exceptions.
+END|Ghosts don't stay buried.

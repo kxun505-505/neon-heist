@@ -1,0 +1,12 @@
+# 第 2 章视频 ch2-v04（第 40 关），母版 assets-src/ch2/story/（不进 git）
+.tools/../assets-src/ch2/story/ch2-36-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-36-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-37-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-37-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-38-p1.png|tb|
+.tools/../assets-src/ch2/story/ch2-38-p2.png|single|
+.tools/../assets-src/ch2/story/ch2-39-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-39-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-40-p1.png|single|A safecracker, a pickpocket and a hacker.//He never took us seriously.
+.tools/../assets-src/ch2/story/ch2-40-p2.png|tb|Time to end this.
+END|Chapter 2 complete.

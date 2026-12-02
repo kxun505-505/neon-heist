@@ -627,3 +627,12 @@
 - **修**：关卡条加了下拉三角后「SUNSET COAST · 13」会被截成省略号，改成放不下就缩字；浅色面板里没选中的章节按钮原来是奶白字看不见，改成奶白底墨字。
 - **美术需求**：`docs/story-reel-gpt.md`（头像、封口卡、空状态图）。代码已支持 `chapters.js` 里的 `reelArt: { avatar, locked, empty }`，交付后填路径即可。
 - **测试**：smoke 桌面 / iPhone 56/56（新增：开机直接进关、热区和角标、点角色打开回放 20 格 5 格已解锁）；iostap、layout PASS；手动：继续看 → 播完回面板、角标减 1、点锁住格提示、点角色旁边透明处不打开。
+
+## 12-02：第 21-40 集剧情接进游戏；顶部提示条只在前 5 关、一碰就收
+
+- **用户原话**：「1.将插图20-40集，更新到游戏内。/Users/zhanghanchao/Documents/ChatGPT/rings/NEON_HEIST_CH2_Lv21-25_Illustrations/ 2.游戏界面顶部黑窗的提示文字，只在前5关出现。并且一旦用户开始点击屏幕操作，黑窗不要等到展示时间结束，应立即消失」
+- **素材**：Lv21-25 + Lv26-40 两个文件夹，40 页 1080×1920。母版存主目录 `assets-src/ch2/story/`。普通集 32 页转 webp + jpg 到 `assets/ch2/story/`。
+- **剧情配置**：`src/chapters.js` 第 2 章 `story`（第 20-39 序号），对白按 `docs/ch1-storyboard-06-40.md` 第 7-10 节，56 句 × 6 种语言；拍卖师用 caption 条。新增 Mika 青绿边对白框。`titles`（20 集标题 6 语）、`thumbs`（单屏页做缩略图，困难关用只进视频的页 `thumb-25/30/35/40.webp`）。
+- **视频**：ch2-v01（结尾 Three is a crew.）、ch2-v02（Ghosts don't stay buried.，第 30 集按新分镜：Mika 报热源 → 冲出去 → 是 Vivian）、ch2-v03（She chose.）、ch2-v04（Chapter 2 complete.），各 24.1 秒。27-2 实际是斜分屏，视频里按 diag 运镜。清单在 `tools/story-video/ch2-v0*.txt`。
+- **提示条**：`showTip` 在第 6 关以后一律不显示（设置里的「音乐即将上线」除外）。整个页面任何一次 pointerdown（捕获阶段）立刻收起提示条，不等计时，也不淡出。
+- **测试**：第 1/3/5 关有提示、第 6/13/26 关没有；第 2 关提示出现后点一下立即消失；第 21 集图和对白、第 30 关视频能播；smoke 桌面 / iPhone 56/56（相册剧情改成 8 集）；rehook、iostap PASS。

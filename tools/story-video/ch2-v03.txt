@@ -1,0 +1,12 @@
+# 第 2 章视频 ch2-v03（第 35 关），母版 assets-src/ch2/story/（不进 git）
+.tools/../assets-src/ch2/story/ch2-31-p1.png|tb|
+.tools/../assets-src/ch2/story/ch2-31-p2.png|single|
+.tools/../assets-src/ch2/story/ch2-32-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-32-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-33-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-33-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-34-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-34-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-35-p1.png|single|This time... I finally got it right.
+.tools/../assets-src/ch2/story/ch2-35-p2.png|single|They never found her in the river.//Only this shoe.
+END|She chose.

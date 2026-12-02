@@ -1,0 +1,12 @@
+# 第 2 章视频 ch2-v01（第 25 关），母版 assets-src/ch2/story/（不进 git）
+.tools/../assets-src/ch2/story/ch2-21-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-21-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-22-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-22-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-23-p1.png|tb|
+.tools/../assets-src/ch2/story/ch2-23-p2.png|single|
+.tools/../assets-src/ch2/story/ch2-24-p1.png|single|
+.tools/../assets-src/ch2/story/ch2-24-p2.png|tb|
+.tools/../assets-src/ch2/story/ch2-25-p1.png|single|We've got a tail.
+.tools/../assets-src/ch2/story/ch2-25-p2.png|tb|Welcome to the crew.//...Temporarily.
+END|Three is a crew.

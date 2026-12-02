@@ -910,3 +910,7 @@ body:has(.overlay.show) .girlhit i { pointer-events: none; }
 /* 浅色面板（选关、剧情回放）里没选中的章节按钮：奶白底墨字，不然看不见 */
 .rl .chip:not(.on):not(.locked), .pk .chip:not(.on):not(.locked) { color: var(--ink, #1a0b2e); background: var(--cream, #fff4e0); border: 3px solid var(--ink, #1a0b2e); box-shadow: 0 3px 0 var(--ink, #1a0b2e); }
 .rl .chip:not(.on) small, .pk .chip:not(.on) small { color: rgba(26,11,46,0.6); }
+/* 第 2 章：Mika 青绿边（尾巴同 Kira 朝右下） */
+.story .sb.who-mika::after { content: ''; position: absolute; width: 14px; height: 14px; background: #fff4e0;
+  border: 3px solid #1a0b2e; border-top: 0; border-left: 0; right: 22px; bottom: -9px; transform: rotate(45deg); border-color: #18b8a8; }
+.story .sb.who-mika { border-color: #18b8a8; box-shadow: 0 4px 0 #18b8a8; }

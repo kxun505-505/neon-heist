@@ -147,8 +147,10 @@
   }
 
   let tipTimer = 0;
-  function showTip(text, ms) {
+  // 12-02 用户：顶部黑色提示条只在第 1-5 关出现；玩家一碰屏幕就立刻收起，不等时间到
+  function showTip(text, ms, always) {
     const el = $('tip');
+    if (levelIndex >= 5 && !always) text = '';
     el.textContent = text;
     if (!text) { el.classList.remove('show'); return; } // 没有提示的关卡不显示空条
     el.classList.add('show');
@@ -257,6 +259,7 @@
   }
 
   // ---------- 输入 ----------
+  document.addEventListener('pointerdown', () => { const el = $('tip'); if (el.classList.contains('show')) { clearTimeout(tipTimer); el.style.transition = 'none'; el.classList.remove('show'); void el.offsetWidth; el.style.transition = ''; } }, true);
   cv.addEventListener('pointerdown', (e) => {
     SFX.ensure();
     if (won || !G || drag) return;
@@ -591,7 +594,7 @@
   function closeSettings() { $('settings').classList.remove('show'); }
   btn('btnSettings', openSettings);
   btn('btnCloseSettings', closeSettings);
-  btn('togMusic', () => { SFX.setMusic(!SFX.music); syncToggles(); showTip(t('musicSoon'), 1800); });
+  btn('togMusic', () => { SFX.setMusic(!SFX.music); syncToggles(); showTip(t('musicSoon'), 1800, true); });
   btn('togSound', () => { SFX.toggle(); syncToggles(); });
   btn('togVibe', () => { HAP.set(!HAP.enabled); syncToggles(); });
   // 语言：半透明下拉弹窗，从语言按钮下方展开；选中后短暂高亮再收回
