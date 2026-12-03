@@ -22,7 +22,7 @@
   .phone { position: relative; width: 390px; height: 844px; border-radius: 34px; overflow: hidden; background: #000; box-shadow: 0 0 0 6px #241536, 0 20px 60px rgba(0,0,0,.6); flex: none; }
   @media (max-width: 430px) { .wrap { padding: 0; } .phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; } .side { display: none; } }
 
-  .court { position: absolute; left: 0; right: 0; top: 0; height: 64%; overflow: hidden; }
+  .court { position: absolute; left: 0; right: 0; top: 0; height: 75%; overflow: hidden; }
   .court canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .net { position: absolute; left: -2%; right: -2%; top: 31%; height: 13%; pointer-events: none; }
   .head { position: absolute; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; z-index: 5; }
@@ -51,28 +51,24 @@
     box-shadow: 0 4px 0 var(--ink); opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
   .toast.on { opacity: 1; }
 
-  /* 下面：一整条滚动的关卡列表，按章分段 */
-  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 36%; background: var(--cream); color: var(--ink); border-top: 3px solid var(--ink); border-radius: 18px 18px 0 0; overflow: hidden; }
-  .list { height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 12px max(16px, env(safe-area-inset-bottom)); scroll-behavior: smooth; }
-  .sec { padding-bottom: 10px; }
-  .sh { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; margin: 0 -12px 8px; padding: 9px 12px 8px; background: var(--cream); border-bottom: 2px solid rgba(26,11,46,.15); }
+  /* 12-03 v3：下面只有一条左右滑动的数字。只显示这一章已经解锁的关，默认停在最新一关（最右边、数字最大），往左滑看前面的 */
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; padding: 10px 0 max(12px, env(safe-area-inset-bottom)); background: var(--cream); color: var(--ink);
+    border-top: 3px solid var(--ink); border-radius: 18px 18px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .sh { display: flex; align-items: center; gap: 8px; padding: 0 12px; }
   .sh b { font: 400 18px/1 Anton, Impact, sans-serif; letter-spacing: 1px; }
   .sh span { font-weight: 700; opacity: .65; font-size: 13px; }
-  .sh .bg { margin-left: auto; display: flex; align-items: center; gap: 6px; border: 2.5px solid var(--ink); border-radius: 10px; padding: 3px 8px 3px 3px; background: #fff; color: var(--ink);
-    font-weight: 900; font-size: 12px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
-  .sh .bg canvas { width: 26px; height: 34px; border-radius: 6px; border: 1.5px solid var(--ink); display: block; }
+  .sh .bg { margin-left: auto; border: 2.5px solid var(--ink); border-radius: 10px; padding: 6px 10px; background: #fff; color: var(--ink); font-weight: 900; font-size: 12px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
   .sh .bg.on { background: var(--ink); color: var(--cream); }
-  .sec.locked .sh b, .sec.locked .sh span { opacity: .4; }
-  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
-  .lv { position: relative; aspect-ratio: 1.15; border: 2.5px solid var(--ink); border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 400 17px/1 Anton, Impact, sans-serif;
-    background: #fff; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
-  .lv.done { background: #7be3a6; }
-  .lv.done::after { content: '✓'; position: absolute; right: 4px; top: 2px; font: 900 10px/1 sans-serif; }
-  .lv.cur { background: linear-gradient(180deg, var(--sun1), var(--sun2)); animation: cur 1.6s ease-in-out infinite; }
-  @keyframes cur { 50% { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); } }
-  .lv.lock { background: #ece4f2; color: #a698bb; box-shadow: 0 2px 0 #b9aecb; border-color: #b9aecb; cursor: default; font-size: 15px; }
-  .lv.hard::before { content: '困难'; position: absolute; bottom: 3px; font: 800 8px/1 sans-serif; color: #b0123a; }
-  .lv.lock.hard::before { color: #a698bb; }
+  .strip { position: relative; flex: 1; display: flex; align-items: center; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    padding: 0 calc(50% - 34px); overscroll-behavior-x: contain; }
+  .strip::-webkit-scrollbar { display: none; }
+  .num { flex: none; scroll-snap-align: center; width: 68px; height: 68px; border: 3px solid var(--ink); border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    font: 400 30px/1 Anton, Impact, sans-serif; background: #fff; box-shadow: 0 4px 0 var(--ink); transform: scale(.78); opacity: .55; transition: transform .15s, opacity .15s; cursor: pointer; position: relative; }
+  .num.c { transform: scale(1.08); opacity: 1; background: linear-gradient(180deg, var(--sun1), var(--sun2)); }
+  .num.done::after { content: '✓'; position: absolute; right: 5px; top: 3px; font: 900 11px/1 sans-serif; }
+  .num.hard::before { content: '困难'; position: absolute; bottom: 4px; font: 800 9px/1 sans-serif; color: #b0123a; }
+  .go { margin: 0 auto; border: 3px solid var(--ink); border-radius: 14px; padding: 9px 26px; font: 400 18px/1 Anton, Impact, sans-serif; letter-spacing: 1px;
+    background: linear-gradient(180deg, var(--sun1), var(--sun2)); color: var(--ink); box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
 
   .side { width: 360px; color: #e8dcff; }
   .side h2 { font: 400 22px/1.2 Anton, Impact, sans-serif; letter-spacing: 1px; color: var(--sun1); margin: 4px 0 10px; }
@@ -80,7 +76,7 @@
   .side table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 12px; }
   .side td { border-top: 1px solid #3a2a52; padding: 6px 4px; vertical-align: top; }
   .side td:first-child { color: #ffc93c; white-space: nowrap; font-weight: 700; }
-  @media (prefers-reduced-motion: reduce) { .slot.sel .glow { animation: none; opacity: .7; } .lv.cur { animation: none; } .list { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { .slot.sel .glow { animation: none; opacity: .7; } .num { transition: none; } }
 </style>
 </head>
 <body>
@@ -98,16 +94,16 @@
       <div id="slots"></div>
       <div class="toast" id="toast"></div>
     </div>
-    <div class="panel"><div class="list" id="list"></div></div>
+    <div class="panel"><div class="sh"><b id="chName"></b><span id="chGirl"></span><button class="bg" id="bgBtn">设为背景</button></div><div class="strip" id="strip"></div><button class="go" id="go">PLAY</button></div>
   </div>
 
   <div class="side">
-    <h2>沙滩排球选关 · 效果页 v2</h2>
+    <h2>沙滩排球选关 · 效果页 v3</h2>
     <div>看不同进度：<a href="?lv=1">第 1 关</a><a href="?lv=21">第 21 关</a><a href="?lv=41">第 41 关</a><a href="?lv=61">第 61 关</a><a href="?lv=81">第 81 关</a></div>
     <table>
       <tr><td>打开方式</td><td>点左上角关卡条打开，替换现在的选关面板。开游戏照旧直接进当前关。</td></tr>
-      <tr><td>下面的关卡</td><td>1-100 关一条滚动列表，按章分段，每段头上是章节名、女主和"设为背景"。打开时自动滚到当前关。</td></tr>
-      <tr><td>滚动 ↔ 女生</td><td>滚到哪一章，上面的光就跟到那位女主身上（她已解锁的话）。点女生，列表滚到她那一章。</td></tr>
+      <tr><td>下面的关卡</td><td>一条左右滑动的数字，只放这一章已经解锁的关，不放插画。默认停在最新一关（最右边、数字最大），往左滑看前面的。中间那个数字最大，点 PLAY 或直接点数字进关。</td></tr>
+      <tr><td>点女生</td><td>光移到她身上，数字条换成她那一章（已打完的章停在第 20 关）。</td></tr>
       <tr><td>选中的女生</td><td>只有她身后有缓慢渐变闪烁的光。别的女生没有光。</td></tr>
       <tr><td>没解锁的章节</td><td>上面她的位置空着，什么都不画；下面那一段的关卡是灰的锁。</td></tr>
       <tr><td>Vivian</td><td>网对面拿着球，第 1 关就在，点不了（抖一下，说一句）。</td></tr>
@@ -162,48 +158,42 @@
       if (!unlocked(p.ch)) return; // 没解锁：位置留着，什么都不画
       const c = CH[p.ch];
       const d = slotEl((sel === p.ch ? 'sel' : '') + (p.bottom > 0 ? ' back' : ''), p, c.img ? '<img src="' + c.img + '" alt="' + c.girl + '">' : sil(c.color, '待出图'), c.girl.toUpperCase());
-      d.addEventListener('click', () => { sel = p.ch; drawSlots(); scrollTo(p.ch); });
+      d.addEventListener('click', () => { sel = p.ch; drawSlots(); drawStrip(); });
       box.appendChild(d);
       if (p.ch === 0) box.appendChild(slotEl('nico', NICO, sil('#4a3a3a', '待出图'), 'NICO'));
     });
   }
 
-  function drawList() {
-    const L = $('list'); L.innerHTML = '';
-    CH.forEach((c, ci) => {
-      const open = unlocked(ci), sec = document.createElement('div');
-      sec.className = 'sec' + (open ? '' : ' locked'); sec.dataset.ch = ci;
-      sec.innerHTML = '<div class="sh"><b>' + c.name + '</b><span>' + (open ? c.girl : '通关第 ' + ci * PER + ' 关解锁') + '</span>' +
-        (open ? '<button class="bg' + (bgPick === ci ? ' on' : '') + '"><canvas width="52" height="68"></canvas>' + (bgPick === ci ? '✓ 背景' : '设为背景') + '</button>' : '') + '</div><div class="grid"></div>';
-      const g = sec.querySelector('.grid');
-      for (let i = 0; i < PER; i++) {
-        const n = ci * PER + i, st = n < cleared ? 'done' : n === cleared ? 'cur' : 'lock', b = document.createElement('div');
-        b.className = 'lv ' + st + (i % 5 === 4 ? ' hard' : '');
-        b.textContent = st === 'lock' ? '🔒' : n + 1;
-        b.addEventListener('click', () => { if (st !== 'lock') toast('进入 ' + c.name + ' · ' + (i + 1)); });
-        g.appendChild(b);
-      }
-      const bb = sec.querySelector('.bg');
-      if (bb) { RRBg.paint(bb.querySelector('canvas'), 26, 34, 2, null, c.bg);
-        bb.addEventListener('click', () => { bgPick = bgPick === ci ? null : ci; toast(bgPick == null ? '背景跟章节走' : '所有关卡用 ' + c.name + ' 的场景'); const t = L.scrollTop; drawList(); L.scrollTop = t; }); }
-      L.appendChild(sec);
-    });
+  // 数字条：这一章已解锁的关，默认停在最新一关
+  let center = 0;
+  function drawStrip() {
+    const st = $('strip'), c = CH[sel], base = sel * PER, last = Math.min(base + PER - 1, cleared); st.innerHTML = '';
+    $('chName').textContent = c.name; $('chGirl').textContent = c.girl;
+    const on = bgPick === sel; $('bgBtn').textContent = on ? '✓ 背景' : '设为背景'; $('bgBtn').classList.toggle('on', on);
+    for (let n = base; n <= last; n++) {
+      const b = document.createElement('div');
+      b.className = 'num' + (n < cleared ? ' done' : '') + ((n % 5) === 4 ? ' hard' : ''); b.textContent = n + 1; b.dataset.n = n;
+      b.addEventListener('click', () => { if (+b.dataset.n === center) play(); else st.scrollTo({ left: b.offsetLeft - st.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); });
+      st.appendChild(b);
+    }
+    requestAnimationFrame(() => { st.scrollLeft = st.scrollWidth; mark(); });
   }
-  function scrollTo(ci) { const s = $('list').querySelector('.sec[data-ch="' + ci + '"]'); if (s) $('list').scrollTop = s.offsetTop; }
-  // 滚到哪一章，光就跟到那位女主（她已解锁才跟）
-  $('list').addEventListener('scroll', () => {
-    const L = $('list'), top = L.scrollTop + 8;
-    let ci = 0; L.querySelectorAll('.sec').forEach((s) => { if (s.offsetTop <= top) ci = +s.dataset.ch; });
-    if (ci !== sel && unlocked(ci)) { sel = ci; drawSlots(); }
-  }, { passive: true });
+  function mark() {
+    const st = $('strip'), mid = st.scrollLeft + st.clientWidth / 2; let best = null, bd = 1e9;
+    st.querySelectorAll('.num').forEach((b) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = b; } });
+    st.querySelectorAll('.num.c').forEach((b) => b.classList.remove('c'));
+    if (best) { best.classList.add('c'); center = +best.dataset.n; $('go').textContent = 'PLAY  ' + (center + 1); }
+  }
+  $('strip').addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+  function play() { toast('进入 ' + CH[sel].name + ' · ' + ((center % PER) + 1)); }
+  $('go').addEventListener('click', play);
+  $('bgBtn').addEventListener('click', () => { bgPick = bgPick === sel ? null : sel; drawStrip(); toast(bgPick == null ? '背景跟章节走' : '所有关卡用 ' + CH[sel].name + ' 的场景'); });
 
   let tt = 0;
   function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1600); }
   function drawBeach() { const r = $('court').getBoundingClientRect(); RRBg.paint($('beach'), r.width, r.height, Math.min(2, devicePixelRatio || 1), null, 4); }
 
-  drawBeach(); drawSlots(); drawList();
-  // 打开时滚到当前关所在的那一行
-  requestAnimationFrame(() => { const L = $('list'), cur = L.querySelector('.lv.cur'); L.style.scrollBehavior = 'auto'; if (cur) L.scrollTop = Math.max(0, cur.offsetTop - 60); L.style.scrollBehavior = ''; });
+  drawBeach(); drawSlots(); drawStrip();
   addEventListener('resize', drawBeach);
 })();
 </script>

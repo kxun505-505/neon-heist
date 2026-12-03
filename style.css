@@ -832,15 +832,15 @@ body:has(.overlay.show) .girlhit i { pointer-events: none; }
 .gbadge.on { display: block; }
 .girl.left .gbadge { left: auto; right: 18%; }
 /* 12-03 v2：手指点击引导（替代 NEW 角标）。漫画手 + 霓虹粉光，像霓虹灯一样闪现 3 下，每下指尖炸一个粉黄爆点，然后消失 */
-.gtap { position: absolute; left: 49%; top: 62%; z-index: 4; width: 40px; height: 45px; margin: -3px 0 0 -12px; display: none; pointer-events: none;
+.gtap { position: absolute; left: 62%; top: 66%; z-index: 4; width: 40px; height: 45px; margin: -3px 0 0 -12px; display: none; pointer-events: none;
   filter: drop-shadow(0 3px 0 rgba(26,11,46,.9)) drop-shadow(0 0 6px rgba(255,79,154,.9)); transform-origin: 12px 3px; }
 .gtap.on { display: block; animation: gtFlash 2.4s steps(1, end) forwards, gtPress 2.4s ease-out forwards; }
-.gtap svg { position: relative; z-index: 1; }
+.gtap svg { position: relative; z-index: 1; opacity: .72; } /* 12-03 用户：半透明；位置固定在手和胸之间，各章女生共用这个坐标 */
 .gtap .burst { position: absolute; left: 12px; top: 3px; width: 46px; height: 46px; margin: -23px 0 0 -23px; opacity: 0; transform: scale(.3) rotate(0deg);
   background: conic-gradient(from 0deg, #ffc93c 0 10%, transparent 10% 20%, #ff4f9a 20% 30%, transparent 30% 40%, #ffc93c 40% 50%, transparent 50% 60%, #ff4f9a 60% 70%, transparent 70% 80%, #ffc93c 80% 90%, transparent 90%);
   -webkit-mask: radial-gradient(circle, transparent 28%, #000 30%, #000 68%, transparent 70%); mask: radial-gradient(circle, transparent 28%, #000 30%, #000 68%, transparent 70%); }
 .gtap.on .burst { animation: gtBurst 2.4s ease-out forwards; }
-.girl.left .gtap { left: auto; right: 49%; transform: scaleX(-1); }
+.girl.left .gtap { left: auto; right: 62%; transform: scaleX(-1); }
 /* 闪现：亮 → 灭 → 亮 → 灭 → 亮 → 灭（霓虹灯那种硬切） */
 @keyframes gtFlash { 0% { opacity: 1; } 22% { opacity: 0; } 32% { opacity: 1; } 54% { opacity: 0; } 64% { opacity: 1; } 88%, 100% { opacity: 0; } }
 @keyframes gtPress { 0%, 32%, 64% { translate: 0 -5px; scale: 1.06; } 8%, 40%, 72% { translate: 0 2px; scale: .92; } 16%, 48%, 80%, 100% { translate: 0 0; scale: 1; } }
