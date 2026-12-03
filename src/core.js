@@ -94,19 +94,25 @@
     };
   }
 
-  const initState = (G) => ({ angles: G.angles0.slice(), ring: G.ringAlive0.slice(), link: G.linkAlive0.slice() });
-  const cloneState = (s) => ({ angles: s.angles.slice(), ring: s.ring.slice(), link: s.link.slice() });
+  // cut：夹套已经和被扣环彻底分开（缺口对着夹套时主环转走了），不会再扣回去。
+  // 0 = 没分开；1 = 正在从缺口里退出来（这段不和被扣环算碰撞）；2 = 已经完全退出来，照常碰撞
+  const initState = (G) => ({ angles: G.angles0.slice(), ring: G.ringAlive0.slice(), link: G.linkAlive0.slice(), cut: G.links.map(() => 0) });
+  const cloneState = (s) => ({ angles: s.angles.slice(), ring: s.ring.slice(), link: s.link.slice(), cut: s.cut ? s.cut.slice() : s.link.map(() => 0) });
+  // 夹套还挂在被扣环上（咬着或张开都算），没被主环带走
+  const attachedL = (s, L) => s.ring[L.owner] && s.ring[L.held] && !(s.cut && s.cut[L.k]);
 
   function ownsLive(G, s, i) { return G.links.some((L) => s.link[L.k] && L.owner === i); }
   function linkCount(G, s, i) { return G.links.reduce((n, L) => n + (s.link[L.k] && (L.owner === i || L.held === i) ? 1 : 0), 0); }
   // 主人环身上还有夹套挂在一只活着的环上（咬着或张开都算）。
   // 夹套的世界坐标是建关卡时算死的，主人环一转它就该跟着甩出去 —— 所以这种状态下主人环不许转。
-  const ownsAttached = (G, s, i) => G.links.some((L) => L.owner === i && L.mode !== 'bar' && s.ring[L.held]);
+  const ownsAttached = (G, s, i) => G.links.some((L) => L.owner === i && L.mode !== 'bar' && attachedL(s, L));
 
   // 不能转的原因：null 表示可以转
   function blockReason(G, s, i) {
     if (!s.ring[i]) return 'gone';
-    if (ownsLive(G, s, i) || ownsAttached(G, s, i)) return 'owner';
+    // 12-03 用户（第 20 关）：被扣环的缺口正对着夹套时，夹套是空的，主环可以转。
+    // 只要还有一个夹套咬着，主环就转不动；张开的夹套会在主环转动时被带走（见 sweep 的 cut）。
+    if (ownsLive(G, s, i)) return 'owner';
     const R = G.rings[i];
     if (R.kind !== 'bar' && !R.gap && !R.knobs.length && !G.links.some((L) => L.owner === i)) return 'closed';
     return null;
@@ -119,7 +125,7 @@
     const R = G.rings[i], out = [];
     for (const L of G.links) {
       if (L.owner !== i || s.link[L.k]) continue;
-      const skip = s.ring[L.held] ? L.held : -1;
+      const skip = attachedL(s, L) || (s.cut && s.cut[L.k] === 1 && s.ring[L.held]) ? L.held : -1;
       const a = L.stubAt + ang, c = Math.cos(a), sn = Math.sin(a), sg = L.stubIn ? -1 : 1;
       for (let t = TUBE / 2 + STEM / 2; t < L.stubLen - 6; t += 4) out.push({ x: R.x + c * (R.r + sg * t), y: R.y + sn * (R.r + sg * t), rad: STEM / 2, skip });
       const e = R.r + sg * L.stubLen; // 空夹套中心，原来套在被扣环的管子上
@@ -196,7 +202,7 @@
   // 缺口在夹套上 = 张开；缺口离开夹套 = 重新扣上。主人或被扣环飞走 = 这条连接没了。
   // 对照原作 Threading 约束：每帧按几何重新成立，所以支持“反复进出”。
   function linkLive(G, s, L) {
-    if (!s.ring[L.owner] || !s.ring[L.held]) return false;
+    if (!attachedL(s, L)) return false;
     return !isOpen(G, s, L);
   }
 
@@ -322,6 +328,17 @@
     const dir = Math.sign(delta), bar = G.rings[i].kind === 'bar';
     let left = Math.abs(delta), moved = 0;
     const mineL = G.links.filter((L) => L.held === i);
+    // 主环转动时把张开的夹套带走：从此它只是主环身上的凸起，不再扣回被扣环
+    const take = bar ? [] : G.links.filter((L) => L.owner === i && L.mode !== 'bar' && !s.link[L.k] && attachedL(s, L));
+    if (!s.cut) s.cut = s.link.map(() => 0);
+    for (const L of take) s.cut[L.k] = 1;
+    // 退出中的夹套：每一步看它是不是已经离开被扣环的管子，离开了就开始照常碰撞
+    const exiting = bar ? [] : G.links.filter((L) => L.owner === i && s.cut[L.k] === 1);
+    const clearOf = (L) => {
+      const O = G.rings[i], a = L.stubAt + s.angles[i], e = O.r + (L.stubIn ? -1 : 1) * L.stubLen;
+      const H = G.rings[L.held], d = Math.hypot(O.x + Math.cos(a) * e - H.x, O.y + Math.sin(a) * e - H.y);
+      return Math.abs(d - H.r) >= TUBE / 2 + CLAMP_LEN / 2; // 离开管子所在的那一圈（缺口里也算没离开）
+    };
     let ctx = sweepCtx(G, s, i);
     while (left > 1e-9) {
       if (!s.ring[i]) break;
@@ -332,6 +349,9 @@
       s.angles[i] = next;
       moved += dir * st;
       left -= st;
+      let cleared = false;
+      for (const L of exiting) if (s.cut[L.k] === 1 && (!s.ring[L.held] || clearOf(L))) { s.cut[L.k] = 2; cleared = true; }
+      if (cleared) ctx = sweepCtx(G, s, i);
       // 连接状态按几何实时刷新（对照原作）：缺口扫到夹套就张开，缺口再离开就重新扣上。
       // 所以“转出去、再转回来”是合法走法，夹套不会一次性报废。
       let changed = false;
@@ -348,6 +368,8 @@
         ctx = sweepCtx(G, s, i); // 夹套一开一合都会改变障碍物，重算
       }
     }
+    if (Math.abs(moved) < 1e-9) for (const L of take) s.cut[L.k] = 0; // 一步都没转动，夹套还在原处
+    else if (take.length && events) for (const L of take) events.push({ type: 'cut', k: L.k });
     return moved;
   }
 
@@ -374,7 +396,7 @@
     return out;
   }
 
-  const stateKey = (s, G) => s.angles.map((a, i) => (!s.ring[i] ? 'x' : G && G.rings[i].kind === 'bar' ? 'b' + Math.round(a / 3) : Math.round(a / DEG / 2) % 180)).join(',') + '|' + s.link.map(Number).join('');
+  const stateKey = (s, G) => s.angles.map((a, i) => (!s.ring[i] ? 'x' : G && G.rings[i].kind === 'bar' ? 'b' + Math.round(a / 3) : Math.round(a / DEG / 2) % 180)).join(',') + '|' + s.link.map(Number).join('') + (s.cut ? '|' + s.cut.map(Number).join('') : '');
 
   // 广度优先求最少拖动次数
   function solve(G, start, opts) {
@@ -505,6 +527,6 @@
 
   root.RRCore = {
     TAU, DEG, TUBE, STEM, CLAMP_LEN, KNOB, BAR, barCircles, norm, angDiff, build, initState, cloneState,
-    ownsLive, linkCount, blockReason, isOpen, linkLive, cascade, knobCircles, collision, releases, flyers, sweep, candidateMoves, solve, solveFast, hintMove, hintBudget, validate,
+    ownsLive, attachedL, linkCount, blockReason, isOpen, linkLive, cascade, knobCircles, collision, releases, flyers, sweep, candidateMoves, solve, solveFast, hintMove, hintBudget, validate,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

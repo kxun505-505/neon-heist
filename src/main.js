@@ -313,16 +313,8 @@
       if (blockedTaps.length >= 3) { blockedTaps = []; stuckReact(); }
       if (why === 'owner') {
         // 把它扣住的环闪一下，告诉玩家要先处理谁
-        // 12-03 第 20 关：夹套张开（缺口对着它）但被扣环还在，主环照样转不动（core.ownsAttached）。
-        // 原来只闪"咬着"的连接，这种情况一个都不闪、提示写"扣着 0 个"。现在张开的也算，
-        // 再把同一只被扣环身上别的主环的夹套一起闪，告诉玩家真正卡住它的是谁。
         let held = 0;
-        const nowF = performance.now();
-        G.links.forEach((L) => {
-          if (L.owner !== i || !S.ring[L.held] || (L.mode === 'bar' && !S.link[L.k])) return;
-          flashLinks[L.k] = nowF; held++;
-          G.links.forEach((M) => { if (M.held === L.held && M.owner !== i && S.link[M.k]) flashLinks[M.k] = nowF; });
-        });
+        G.links.forEach((L) => { if (S.link[L.k] && L.owner === i) { flashLinks[L.k] = performance.now(); held++; } });
         showTip(t('tipOwner', { n: held }), 2600);
       } else showTip(t('tipClosed'), 2600);
       return;
@@ -1831,7 +1823,7 @@
     for (const k of R.knobs) if (!k.bomb) drawKnob(R, cx, cy, ang, k, glow);
     // 被扣环飞走后留在主环上的杆和空夹套，跟着主环一起转（张开但被扣环还在时，照常画在原位，见下面）
     for (const L of G.links) {
-      if (L.owner !== i || S.link[L.k] || S.ring[L.held]) continue;
+      if (L.owner !== i || S.link[L.k] || C.attachedL(S, L)) continue;
       const a = L.stubAt + ang, c = Math.cos(a), sn = Math.sin(a), sg = L.stubIn ? -1 : 1;
       const r0 = R.r + sg * (TUBE / 2 - 2), r1 = R.r + sg * (L.stubLen - 4), re = R.r + sg * L.stubLen;
       lineTube(cx + c * r0, cy + sn * r0, cx + c * r1, cy + sn * r1, R.color, STEM, glow);
@@ -2411,7 +2403,7 @@
       if (slowmo && sm >= 0 && sm < 0.35) { const k = (1 - sm / 0.35) * 7; sx = (Math.random() - 0.5) * k; sy = (Math.random() - 0.5) * k; }
       ctx.setTransform(DPR * scale, 0, 0, DPR * scale, DPR * (ox + sx), DPR * (oy + sy));
       // 层次：杆 → 环（被拖动的最上面）→ 夹套
-      const attached = (L) => S.link[L.k] || (S.ring[L.owner] && S.ring[L.held]);
+      const attached = (L) => S.link[L.k] || C.attachedL(S, L);
       for (const L of G.links) if (attached(L)) drawStem(L, now);
       const order = [];
       for (let i = 0; i < G.rings.length; i++) if (S.ring[i] && !(drag && drag.i === i)) order.push(i);
