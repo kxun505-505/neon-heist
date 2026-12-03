@@ -7,6 +7,7 @@
  * 坐标为逻辑像素，原点在棋盘中心，y 轴向下；角度单位为度，0° 指向右，顺时针为正。
  * gap: 缺口（相对环自身的朝向和宽度），没有 gap 的是闭合环。angle: 初始转角。
  * knobs: 环身上凸出的短杆，转动时会撞到别的东西。rad 是末端半径（炸弹 16，普通凸钉 7，不写就是 7）。
+ * 12-03 用户：第 14、15、17、18、20、22、25、27、29 关有两个凸钉挨在一起（像一个错误的双头凸钉），合并成一个（留长的那个），每关 par 不变。
  * 11-29 用户：炸弹没有特别寓意，全部换回普通凸钉（len 16 / rad 7 默认），外观和其他关的红报警器一致。
  * 之前炸弹是 len 8 / rad 16 的大圆块；现在这个 16/7 的钉完全落在原来那颗球的范围里，所以任何一关的
  * 旧解都仍然有效（只可能少挡，不会多挡）。
@@ -201,7 +202,7 @@
         { id: 'h1', x: -156, y: -72, r: 42, color: '#bd2db3', angle: 0 },
         { id: 'a', x: -156, y: -176, r: 42, color: '#ff49f3', gap: { at: 0, w: 91 }, angle: 195 },
         { id: 'f', x: -52, y: -176, r: 42, color: '#ff83f7', gap: { at: 0, w: 90 }, angle: 267 },
-        { id: 'k', x: -52, y: 32, r: 42, color: '#ff83f7', gap: { at: 0, w: 91 }, angle: 267, knobs: [{ at: 153, len: 20 }, { at: 136, len: 16 }] },
+        { id: 'k', x: -52, y: 32, r: 42, color: '#ff83f7', gap: { at: 0, w: 91 }, angle: 267, knobs: [{ at: 153, len: 20 }] },
         { id: 'd', x: -156, y: 32, r: 42, color: '#ff49f3', gap: { at: 0, w: 90 }, angle: 165 },
         { id: 'e', x: 52, y: 32, r: 42, color: '#ffb24d', gap: { at: 0, w: 90 }, angle: 105 },
         { id: 'g', x: 52, y: -72, r: 42, color: '#ff83f7', gap: { at: 0, w: 92 }, angle: 92 },
@@ -225,7 +226,7 @@
         { id: 'h2', x: -201, y: 96, r: 50, color: '#795bbd', angle: 0 },
         { id: 'e', x: -134, y: -252, r: 50, color: '#ffcb86', gap: { at: 0, w: 80 }, angle: 129, knobs: [{ at: 87, len: 22 }] },
         { id: 'k', x: 0, y: 212, r: 50, color: '#ffcb86', gap: { at: 0, w: 79 }, angle: 172 },
-        { id: 'f', x: -201, y: -136, r: 50, color: '#c5abff', gap: { at: 0, w: 78 }, angle: 336, knobs: [{ at: 288, len: 19 }, { at: 292, len: 16 }] },
+        { id: 'f', x: -201, y: -136, r: 50, color: '#c5abff', gap: { at: 0, w: 78 }, angle: 336, knobs: [{ at: 288, len: 19 }] },
         { id: 'n', x: 201, y: -136, r: 50, color: '#bd8031', gap: { at: 0, w: 78 }, angle: 112 },
         { id: 'm', x: 134, y: -252, r: 50, color: '#bd8031', gap: { at: 0, w: 78 }, angle: 36 },
         { id: 'z1', type: 'bar', x: -246.96, y: -90.09, dir: 225, len: 91, color: '#795bbd' },
@@ -260,7 +261,7 @@
         { id: 'e', x: -63, y: -83, r: 46, color: '#75f0ff', gap: { at: 0, w: 89 }, angle: 342 },
         { id: 'b', x: 63, y: -83, r: 46, color: '#baff55', gap: { at: 0, w: 88 }, angle: 357 },
         { id: 'd', x: -189, y: -209, r: 46, color: '#75f0ff', gap: { at: 0, w: 91 }, angle: 253 },
-        { id: 'g', x: -189, y: -83, r: 46, color: '#1eabbd', gap: { at: 0, w: 91 }, angle: 303, knobs: [{ at: 285, len: 20 }, { at: 288, len: 16 }] },
+        { id: 'g', x: -189, y: -83, r: 46, color: '#1eabbd', gap: { at: 0, w: 91 }, angle: 303, knobs: [{ at: 285, len: 20 }] },
         { id: 'f', x: 63, y: 43, r: 46, color: '#d0ff8b', gap: { at: 0, w: 92 }, angle: 197 },
         { id: 'c', x: 189, y: -209, r: 46, color: '#35e8ff', gap: { at: 0, w: 88 }, angle: 109 },
         { id: 'n', x: -189, y: 43, r: 46, color: '#75f0ff', gap: { at: 0, w: 89 }, angle: 288, knobs: [{ at: 240, len: 20 }] },
@@ -275,7 +276,7 @@
       rings: [
         { id: 'm', x: 0, y: -132, r: 46, color: '#83ffcc', gap: { at: 0, w: 88 }, angle: 255 },
         { id: 'f', x: 97, y: -76, r: 46, color: '#83ffcc', gap: { at: 0, w: 91 }, angle: 197 },
-        { id: 'p', x: 194, y: -132, r: 46, color: '#2dbd82', gap: { at: 0, w: 92 }, angle: 163, knobs: [{ at: 96, len: 20 }, { at: 92, len: 16 }] },
+        { id: 'p', x: 194, y: -132, r: 46, color: '#2dbd82', gap: { at: 0, w: 92 }, angle: 163, knobs: [{ at: 96, len: 20 }] },
         { id: 'n', x: 97, y: -188, r: 46, color: '#2dbd82', gap: { at: 0, w: 92 }, angle: 343 },
         { id: 'h1', x: 0, y: -20, r: 46, color: '#2dbd82', angle: 0 },
         { id: 'd', x: 97, y: 36, r: 46, color: '#49ffb5', gap: { at: 0, w: 92 }, angle: 121 },
@@ -326,7 +327,7 @@
         { id: 'n', x: -61, y: 102, r: 46, color: '#ff8da2', gap: { at: 0, w: 80 }, angle: 113 },
         { id: 'e', x: 61, y: -20, r: 46, color: '#35e8ff', gap: { at: 0, w: 80 }, angle: 337 },
         { id: 'q', x: 61, y: 102, r: 46, color: '#75f0ff', gap: { at: 0, w: 79 }, angle: 169 },
-        { id: 'd', x: -61, y: 224, r: 46, color: '#ff5876', gap: { at: 0, w: 78 }, angle: 230, knobs: [{ at: 72, len: 23 }, { at: 80, len: 16 }] },
+        { id: 'd', x: -61, y: 224, r: 46, color: '#ff5876', gap: { at: 0, w: 78 }, angle: 230, knobs: [{ at: 72, len: 23 }] },
         { id: 'h2', x: -183, y: 224, r: 46, color: '#bd3951', angle: 0 },
         { id: 'z1', type: 'bar', x: 104.13, y: 145.13, dir: 135, len: 89, color: '#1eabbd' },
         { id: 'z2', type: 'bar', x: -30.5, y: 276.83, dir: 150, len: 73, color: '#ff8da2' },
@@ -359,7 +360,7 @@
         { id: 'b', x: 189, y: -209, r: 50, color: '#ff5876', gap: { at: 0, w: 92 }, angle: 289 },
         { id: 'k', x: -63, y: -83, r: 50, color: '#ff8da2', gap: { at: 0, w: 89 }, angle: 181 },
         { id: 'a', x: -63, y: -209, r: 50, color: '#ff5876', gap: { at: 0, w: 90 }, angle: 302 },
-        { id: 'g', x: -189, y: -83, r: 50, color: '#ff83f7', gap: { at: 0, w: 88 }, angle: 343, knobs: [{ at: 252, len: 19 }, { at: 256, len: 16 }] },
+        { id: 'g', x: -189, y: -83, r: 50, color: '#ff83f7', gap: { at: 0, w: 88 }, angle: 343, knobs: [{ at: 252, len: 19 }] },
         { id: 'd', x: -189, y: 43, r: 50, color: '#ff49f3', gap: { at: 0, w: 91 }, angle: 342, knobs: [{ at: 243, len: 24 }] },
         { id: 'n', x: -63, y: 43, r: 50, color: '#ff83f7', gap: { at: 0, w: 88 }, angle: 1 },
         { id: 'p', x: 63, y: 43, r: 50, color: '#ff8da2', gap: { at: 0, w: 89 }, angle: 327 },
@@ -431,7 +432,7 @@
         { id: 'f', x: 90, y: 6, r: 42, color: '#a983ff', gap: { at: 0, w: 78 }, angle: 155 },
         { id: 'q', x: 180, y: -46, r: 42, color: '#c5abff', gap: { at: 0, w: 78 }, angle: 85 },
         { id: 'h2', x: 90, y: 110, r: 42, color: '#795bbd', angle: 0 },
-        { id: 'g', x: -180, y: 58, r: 42, color: '#83ffcc', gap: { at: 0, w: 80 }, angle: 336, knobs: [{ at: 174, len: 23 }, { at: 156, len: 16 }] },
+        { id: 'g', x: -180, y: 58, r: 42, color: '#83ffcc', gap: { at: 0, w: 80 }, angle: 336, knobs: [{ at: 174, len: 23 }] },
         { id: 's', x: -180, y: 162, r: 42, color: '#795bbd', gap: { at: 0, w: 78 }, angle: 35 },
         { id: 'r', x: 180, y: 58, r: 42, color: '#c5abff', gap: { at: 0, w: 79 }, angle: 309 },
         { id: 'e', x: 0, y: 162, r: 42, color: '#a983ff', gap: { at: 0, w: 80 }, angle: 52 },
@@ -473,7 +474,7 @@
         { id: 'a', x: -63, y: -238, r: 50, color: '#49ffb5', gap: { at: 0, w: 88 }, angle: 287 },
         { id: 'p', x: -126, y: 89, r: 50, color: '#2dbd82', gap: { at: 0, w: 90 }, angle: 210 },
         { id: 'd', x: -126, y: -129, r: 50, color: '#49ffb5', gap: { at: 0, w: 90 }, angle: 314 },
-        { id: 'g', x: -189, y: -20, r: 50, color: '#83ffcc', gap: { at: 0, w: 88 }, angle: 29, knobs: [{ at: 78, len: 22 }, { at: 68, len: 16 }] },
+        { id: 'g', x: -189, y: -20, r: 50, color: '#83ffcc', gap: { at: 0, w: 88 }, angle: 29, knobs: [{ at: 78, len: 22 }] },
         { id: 'h2', x: -189, y: -238, r: 50, color: '#2dbd82', angle: 0 },
         { id: 'r', x: -63, y: 198, r: 50, color: '#83ffcc', gap: { at: 0, w: 90 }, angle: 132 },
         { id: 'z1', type: 'bar', x: -221.5, y: -76.29, dir: 330, len: 92, color: '#2dbd82' },
@@ -506,7 +507,7 @@
       rings: [
         { id: 'b', x: -106, y: -111, r: 46, color: '#baff55', gap: { at: 0, w: 92 }, angle: 207 },
         { id: 'c', x: 0, y: -172, r: 46, color: '#ff5876', gap: { at: 0, w: 92 }, angle: 147, knobs: [{ at: 108, len: 19 }] },
-        { id: 'a', x: -211, y: -172, r: 46, color: '#baff55', gap: { at: 0, w: 92 }, angle: 33, knobs: [{ at: 258, len: 22 }, { at: 264, len: 16 }] },
+        { id: 'a', x: -211, y: -172, r: 46, color: '#baff55', gap: { at: 0, w: 92 }, angle: 33, knobs: [{ at: 258, len: 22 }] },
         { id: 'h1', x: 0, y: -50, r: 46, color: '#bd3951', angle: 0 },
         { id: 'k', x: -106, y: 11, r: 46, color: '#d0ff8b', gap: { at: 0, w: 92 }, angle: 343 },
         { id: 'n', x: 106, y: -233, r: 46, color: '#ff8da2', gap: { at: 0, w: 89 }, angle: 238 },

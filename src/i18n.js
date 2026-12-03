@@ -171,8 +171,15 @@
     },
   };
   const ORDER = ['en', 'ja', 'ko', 'pt', 'zh', 'ru'];
-  let lang = localStorage.getItem(KEY);
-  if (!D[lang]) lang = 'en';
+  // 12-03 用户：默认跟手机语言走；手机语言不在这 6 种里就用英语。玩家在设置里选过的语言优先（存在 localStorage）
+  function deviceLang() {
+    const list = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+    for (const l of list) { const c = String(l).toLowerCase().split(/[-_]/)[0]; if (D[c]) return c; }
+    return 'en';
+  }
+  let lang = null;
+  try { lang = localStorage.getItem(KEY); } catch (e) { /* 隐私模式 */ }
+  if (!D[lang]) lang = deviceLang();
 
   function t(key, vars) {
     let v = D[lang][key];
