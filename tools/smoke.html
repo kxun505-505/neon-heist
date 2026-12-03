@@ -94,7 +94,7 @@
     $('btnCloseSettings').click(); await sleep(100);
     check('设置里没有 Home 按钮', !$('btnHome'));
     $('lvName').click(); await sleep(150);
-    check('点左上关卡条打开选关（' + d.querySelectorAll('#pkGrid .pkcell').length + ' 格）', $('picker').classList.contains('show') && d.querySelectorAll('#pkGrid .pkcell').length === 20);
+    check('点左上关卡条打开沙滩排球选关（' + d.querySelectorAll('#pkGrid .pkcell').length + ' 个数字）', $('picker').classList.contains('show') && d.querySelectorAll('#pkGrid .pkcell').length >= 1 && d.querySelector('#pkGrid .pkcell:last-child').classList.contains('latest') && d.querySelectorAll('#bvSlots .bvslot.sel').length === 1); // 12-03：只放这一章已解锁的关，最新一关是大号
     d.querySelectorAll('#pkGrid .pkcell')[0].click(); await sleep(250);
     check('选关后关闭面板、进入第 1 关', !$('picker').classList.contains('show') && st().levelIndex === 0);
     $('btnSettings').click(); await sleep(50); $('btnRestart').click(); await sleep(100);

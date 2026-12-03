@@ -3,9 +3,13 @@
 把下面的提示词直接贴给 GPT。提示词用英文，出图更稳。每次出图都带上「风格块」「角色块」「合规块」三段。
 人物设定见 `docs/ch3-character.md`。做法和第 2 章 Mika 一样（`docs/ch2-gpt-asset-pack.md`）。
 
+> **设定图已交付（2026-12-03，v2，用户确认）**：`refs/margaux_sheet.png`（= `assets-src/ch3/character-sheet.png`）。
+> 这是 Margaux 的唯一基准像。下面 9 张立绘都**以这张图为准**：出图时把它当参考图附上，脸、波波头、贝雷帽、祖母绿耳坠、绿色丝绒外套、香槟金开衩裙一处都不要改。「角色块」是对这张图的文字描述，图和字不一致时以图为准。
+> 现在要出的只有第 3 节的 9 张右下角立绘。
+
 ## 0. 先说清楚的三件事
-1. **顺序**：设定图 → 你确认 → idle → 你确认 → 其余 8 个表情。不出商店页图。
-2. **9 个表情必须是同一张身体**：先出 idle（附设定图当参考），再用 GPT 的"编辑图片"只框选脸（和手）重画，其他部分不动。
+1. **顺序**：idle → 你确认 → 其余 8 个表情。设定图已交付，不用再出。不出商店页图。
+2. **9 个表情必须是同一张身体，像素对齐**：先出 idle（附设定图当参考），再用 GPT 的"编辑图片"只框选脸（和手）重画，其他部分不动。**不要每张重新生成整张图**：第 2 章 Mika 的 blink 是整张重画的，轮廓整体偏了几个像素，游戏里每次眨眼人都跳一下，已经停用。blink 尤其只能改眼睛。
 3. **4K 需要放大**：GPT 出图最大约 1024×1536，母版要 2160×2880。放大后检查手指、画笔、贝雷帽和刘海边缘。
 
 另附参考图：`assets/ch1/girl/idle.png`（Kira）和 `assets-src/ch2/character-sheet.png`（Mika），只用来对齐画风和尺度，不要照她们的脸。
@@ -73,10 +77,11 @@ sheet without any text labels.
 头顶离画布上沿约 6%。身体朝向画面左侧（她坐在屏幕右下角，看向棋盘）。
 9 张图的构图、身体、外套褶皱完全一样，只有脸和手不同。文件名就是表情名：`idle.png` …
 
-**第一张 idle（基础图）**，附 `margaux_sheet.png` 当参考：
+**第一张 idle（基础图）**，附 `refs/margaux_sheet.png` 当参考：
 ```
 [STYLE] [CHARACTER] [RULES]
-Attach margaux_sheet.png as reference and keep her face, hair, beret and outfit identical.
+Attach margaux_sheet.png as reference and keep her face, sleek chin-length bob with blunt bangs,
+black beret, emerald teardrop earrings, emerald velvet blazer and black high-neck crop top identical.
 Waist-up portrait on a fully transparent background, three-quarter view turned toward the left of
 the frame, head tilted slightly, looking at the viewer from under her bangs with a lazy knowing
 half-smile. One hand on her hip; the other hand holding a thin paintbrush loosely near her shoulder.
@@ -99,10 +104,11 @@ The top of her beret is about 6% below the top edge; the bottom edge cuts at her
 **每张都要检查**
 - 贝雷帽、波波头和齐眉刘海、祖母绿耳坠、绿色丝绒外套、金色腰链、指尖颜料每张都在；头上没有画笔。
 - 脸和肤色每张一致。
-- 身体轮廓和 idle 完全重合（游戏用 idle 的轮廓算避让，身体一动就会压棋盘）。
+- 身体轮廓和 idle 完全重合（游戏用 idle 的轮廓算避让，身体一动就会压棋盘）。检查方法：把这张和 idle 叠在一起来回切换，除了脸和手，头发、外套、裙子一点都不能动。
+- 半身像下边缘切在腰上，看得到一点香槟金裙子的腰头和金色腰链。
 
 ## 4. 交付清单
 | 文件 | 尺寸 | 背景 | 放哪 |
 |---|---|---|---|
-| `margaux_sheet.png` | 3840×2160 | 奶白 | `assets-src/ch3/character-sheet.png` |
+| `margaux_sheet.png` | 3840×2160 | 奶白 | **已交付** `assets-src/ch3/character-sheet.png` |
 | `idle.png` `blink.png` `happy.png` `smirk.png` `surprised.png` `excited.png` `pout.png` `thinking.png` `wink.png` | 2160×2880 | 透明 | `assets-src/ch3/girl/`，再用 `tools/assets.sh ch3` 转成游戏用 WebP |

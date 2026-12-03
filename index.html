@@ -11,15 +11,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Neon Heist">
   <!-- 12-02：iPhone 按网址缓存主屏图标。换图就换文件名（icons/kira-*.png 是第一次出现的新网址），每种尺寸都给，iOS 不会退回旧图 -->
-  <link rel="apple-touch-icon" href="icons/kira-180.png?v=12030936">
-  <link rel="apple-touch-icon" sizes="120x120" href="icons/kira-120.png?v=12030936">
-  <link rel="apple-touch-icon" sizes="152x152" href="icons/kira-152.png?v=12030936">
-  <link rel="apple-touch-icon" sizes="167x167" href="icons/kira-167.png?v=12030936">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/kira-180.png?v=12030936">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=12030936">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/kira-192.png?v=12030936">
+  <link rel="apple-touch-icon" href="icons/kira-180.png?v=12031552">
+  <link rel="apple-touch-icon" sizes="120x120" href="icons/kira-120.png?v=12031552">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/kira-152.png?v=12031552">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/kira-167.png?v=12031552">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/kira-180.png?v=12031552">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=12031552">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/kira-192.png?v=12031552">
   <title>NEON HEIST · Ring Puzzle</title>
-  <link rel="stylesheet" href="style.css?v=12030936">
+  <link rel="stylesheet" href="style.css?v=12031552">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -91,12 +91,24 @@
 
   <!-- 主页：顶部相册（女生照片）+ 章节 + 左右滑动选关，一屏放下 -->
   <!-- 选关面板：从左上关卡条下面展开。上面一排章节，下面 4×5 关卡格 -->
-  <section id="picker" class="overlay picker">
-    <div class="panel pk">
-      <div class="pkhead"><b data-i18n="pickLevel">Choose level</b><button id="btnClosePicker" class="close" aria-label="Close">×</button></div>
-      <div id="pkChapters" class="pkchips"></div>
-      <div id="pkNote" class="pknote"></div>
-      <div id="pkGrid" class="pkgrid"></div>
+  <!-- 12-03 选关 v2：沙滩排球画面（每章的女主站在场上，选中的身后光慢慢闪）+ 底部一排左右滑动的关卡数字。
+       效果页 tools/mockup/beach-select.html。正式人物图没出之前，Nico / Vivian / Margaux 是剪影占位 -->
+  <section id="picker" class="overlay picker bv">
+    <div class="bvcourt" id="bvCourt">
+      <canvas id="bvBeach"></canvas>
+      <svg class="bvnet" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="0" y="4" width="400" height="7" fill="#fff4e0" stroke="#1a0b2e" stroke-width="2"/>
+        <g stroke="#1a0b2e" stroke-width="1" opacity=".55"><path d="M0 22H400M0 34H400M0 46H400"/>
+          <path d="M10 11V56M30 11V56M50 11V56M70 11V56M90 11V56M110 11V56M130 11V56M150 11V56M170 11V56M190 11V56M210 11V56M230 11V56M250 11V56M270 11V56M290 11V56M310 11V56M330 11V56M350 11V56M370 11V56M390 11V56"/></g>
+        <rect x="0" y="54" width="400" height="4" fill="#fff4e0" stroke="#1a0b2e" stroke-width="1.5"/>
+      </svg>
+      <div class="bvhead"><button id="btnClosePicker" class="close" aria-label="Close">×</button><b data-i18n="pickLevel">Choose level</b></div>
+      <div id="bvSlots"></div>
+      <div id="pkNote" class="bvtoast"></div>
+    </div>
+    <div class="bvpanel">
+      <div class="bvsh"><b id="bvChName"></b><span id="bvGirl"></span><button id="bvBg" class="bvbg" type="button"></button></div>
+      <div id="pkGrid" class="bvstrip"></div>
     </div>
   </section>
 
@@ -182,18 +194,18 @@
     <button id="btnCloseViewer" class="close" aria-label="Close">×</button>
   </section>
 
-  <script src="src/i18n.js?v=12030936"></script>
-  <script src="src/haptics.js?v=12030936"></script>
-  <script src="src/core.js?v=12030936"></script>
-  <script src="src/layout.js?v=12030936"></script>
-  <script src="src/levels.js?v=12030936"></script>
-  <script src="src/chapters.js?v=12030936"></script>
-  <script src="src/audio.js?v=12030936"></script>
-  <script src="src/heist-audio.js?v=12030936"></script>
-  <script src="src/bg.js?v=12030936"></script>
+  <script src="src/i18n.js?v=12031552"></script>
+  <script src="src/haptics.js?v=12031552"></script>
+  <script src="src/core.js?v=12031552"></script>
+  <script src="src/layout.js?v=12031552"></script>
+  <script src="src/levels.js?v=12031552"></script>
+  <script src="src/chapters.js?v=12031552"></script>
+  <script src="src/audio.js?v=12031552"></script>
+  <script src="src/heist-audio.js?v=12031552"></script>
+  <script src="src/bg.js?v=12031552"></script>
   <!-- 11-30 用户：第三个链接只保留第 1-40 关；12-03 放开到第 1-60 关（第 1-3 章），其余隐藏。去掉 data-max-level 就恢复 100 关 -->
   <script>(function () { var m = +document.documentElement.dataset.maxLevel || 0; if (!m) return;
     RRLevels.length = Math.min(RRLevels.length, m); RRChapters.list.length = Math.ceil(RRLevels.length / RRChapters.PER_CHAPTER); })();</script>
-  <script src="src/main.js?v=12030936"></script>
+  <script src="src/main.js?v=12031552"></script>
 </body>
 </html>

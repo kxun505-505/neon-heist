@@ -166,7 +166,8 @@
     $('lvNameText').textContent = chap.name + ' · ' + ((n % PER) + 1);
     fitLvName();
     $('lvNum').textContent = t('level') + ' ' + (n + 1);
-    bgIndex = qBg != null ? +qBg - 1 : DAY ? 4 : CINE ? (chap.bg >= 5 ? chap.bg : 0) : chap.bg; // 电影感用日落海岸（迈阿密黄金时刻）；第 2 章 Mika 用晴天富士山（12-03，之前是东京雨夜）
+    { const bc = (() => { try { const v = localStorage.getItem('neonheist-bgpick'); return v == null || v === '' ? null : CH.list[+v]; } catch (e) { return null; } })() || chap; // 12-03：选关里「设为背景」选过的章节优先
+      bgIndex = qBg != null ? +qBg - 1 : DAY ? 4 : CINE ? (bc.bg >= 5 ? bc.bg : 0) : bc.bg; } // 电影感用日落海岸；第 2 章东京湾黄昏（12-03）
     // E 测试页：章节角色还是占位图时，借第 1 章的 Kira 看效果（12-01 起第 2 章有 Mika，不再借）
     Girl.setChapter(ELOOK && TEST_LEVEL && chap.girl.name === 'Coming soon' ? (Girl.testChap = Girl.testChap || Object.assign({}, chap, { girl: CH.list[0].girl })) : chap);
     lastProgress = performance.now(); blockedTaps = []; firstFly = false; hintUsed = false; blockedTotal = 0;
@@ -978,47 +979,80 @@
     for (let fs = parseFloat(getComputedStyle(el).fontSize), k = 0; k < 8 && el.scrollWidth > el.clientWidth + 1 && fs > 13; k++) { fs -= 1; el.style.fontSize = fs + 'px'; }
   }
   window.addEventListener('resize', () => setTimeout(fitLvName, 50));
-  // ---------- 选关面板（12-02）：点左上的「SUNSET COAST · N」打开 ----------
-  // 章节按钮：锁住的章节点了抖一下、写明解锁条件；关卡格：当前关高亮，通关打 ✓，困难关标 HARD，没解锁的上锁
-  let pkCh = 0;
+  // ---------- 选关 v2（12-03）：沙滩排球画面 + 左右滑动的关卡数字（效果页 tools/mockup/beach-select.html）----------
+  // 上面：每章的女主站在场上，解锁一章才出现一位；选中的那位身后的光慢慢闪；点她就换到她那一章。
+  //       Nico 和网对面的 Vivian 第 1 关就在，点不了。没解锁的位置什么都不画。
+  // 下面：这一章已解锁的关，一排数字。最新一关大号橙色、靠在最右边；前面的灰色打勾；往左滑看更早的；点数字直接进关。
+  //       标题行右边「设为背景」：之后所有关卡都用这一章的场景，再点一次换回跟章节走。
+  let pkCh = 0, pkToastT = 0;
+  const BV_NAMES = ['Kira', 'Mika', 'Margaux', '???', '???'];
+  // 站位（球场区域的百分比）：网在 31%-44%，Vivian 在网对面
+  const BV_POS = [{ x: 24, b: 0, w: 50 }, { x: 78, b: 0, w: 48 }, { x: 15, b: 33, w: 30 }, { x: 85, b: 33, w: 30 }, { x: 34, b: 38, w: 26 }];
+  const BV_NICO = { x: 52, b: 9, w: 38 }, BV_VIV = { x: 68, b: 58, w: 22 };
+  const bvSil = (fill) => '<svg viewBox="0 0 120 160" aria-hidden="true"><path d="M60 10c12 0 21 10 21 23s-9 24-21 24-21-11-21-24 9-23 21-23zM50 56h20v8c18 4 30 30 32 96H18c2-66 14-92 32-96z" fill="' + fill + '" stroke="#1a0b2e" stroke-width="3"/></svg>';
+  function pkToast(text) { const el = $('pkNote'); el.textContent = text; el.classList.add('on'); clearTimeout(pkToastT); pkToastT = setTimeout(() => el.classList.remove('on'), 1700); }
   function openPicker() {
     if (won || $('picker').classList.contains('show')) return;
     pkCh = chapterIndex(levelIndex);
-    renderPicker();
     $('picker').classList.add('show');
+    const r = $('bvCourt').getBoundingClientRect();
+    RRBg.paint($('bvBeach'), r.width, r.height, Math.min(2, DPR), null, 4); // 白天海滩当球场
+    renderPicker();
   }
   function closePicker() { $('picker').classList.remove('show'); }
+  function bvSlot(cls, p, inner, tag) {
+    const d = document.createElement('div');
+    d.className = 'bvslot ' + cls + (p.b >= 30 && cls.indexOf('viv') < 0 ? ' back' : ''); // 后排名牌放头顶，免得被前排挡住
+    d.style.left = p.x + '%'; d.style.bottom = p.b + '%'; d.style.width = p.w + '%';
+    d.innerHTML = '<div class="glow"></div><div class="fig">' + inner + '</div><div class="tag">' + tag + '</div>';
+    return d;
+  }
   function renderPicker() {
-    const chips = $('pkChapters'); chips.innerHTML = ''; $('pkNote').textContent = '';
-    CH.list.forEach((chap, ci) => {
-      const open = chapterOpen(ci), b = document.createElement('button');
-      b.className = 'chip' + (ci === pkCh ? ' on' : '') + (open ? '' : ' locked');
-      b.innerHTML = (open ? '' : '🔒 ') + chap.name + '<small>' + (open ? chapterCount(ci) + '/' + PER : '') + '</small>';
-      b.addEventListener('click', () => {
-        SFX.button();
-        if (!open) {
-          b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); HAP.fire('blocked');
-          $('pkNote').textContent = chapterLevels(ci) ? t('bgLocked', { n: PER, c: CH.list[ci - 1].name }) : t('comingSoon');
-          return;
-        }
-        pkCh = ci; renderPicker();
-      });
-      chips.appendChild(b);
-    });
-    const grid = $('pkGrid'); grid.innerHTML = '';
-    for (let n = pkCh * PER; n < pkCh * PER + chapterLevels(pkCh); n++) {
-      const open = unlocked(n), c = document.createElement('button');
-      c.className = 'pkcell' + (open ? '' : ' locked') + (cleared(n) ? ' done' : '') + (n === levelIndex ? ' current' : '') + (CH.isHard(n) ? ' hard' : '');
-      c.innerHTML = '<span class="no">' + ((n % PER) + 1) + '</span>' + (open ? (cleared(n) ? '<i>✓</i>' : '') : '<i>🔒</i>') + (CH.isHard(n) ? '<b>' + t('hard') + '</b>' : '');
-      c.setAttribute('aria-label', t('level') + ' ' + (n + 1));
-      c.addEventListener('click', () => {
-        if (!open) { HAP.fire('blocked'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); $('pkNote').textContent = t('unlockAt', { n }); return; }
-        SFX.ensure(); SFX.button(); HAP.fire('tap'); closePicker();
-        if (n !== levelIndex) loadLevel(n);
-      });
-      grid.appendChild(c);
+    const box = $('bvSlots'); box.innerHTML = '';
+    const viv = bvSlot('viv', BV_VIV, bvSil('#f4eef2'), 'VIVIAN');
+    viv.addEventListener('click', () => { viv.classList.remove('shake'); void viv.offsetWidth; viv.classList.add('shake'); HAP.fire('blocked'); pkToast(t('vivNo')); });
+    box.appendChild(viv);
+    const order = BV_POS.map((p, ci) => ci).filter((ci) => ci < CH.list.length).sort((a, b) => BV_POS[b].b - BV_POS[a].b); // 后排先画，前排压在上面
+    for (const ci of order) {
+      if (!chapterOpen(ci)) continue; // 没解锁：只留位置
+      const chap = CH.list[ci], img = chap.girl && chap.girl.name !== 'Coming soon' && chap.girl.expr && chap.girl.expr.idle;
+      const d = bvSlot('pick' + (ci === pkCh ? ' sel' : ''), BV_POS[ci], img ? '<img src="' + img + '" alt="" draggable="false">' : bvSil(['#ff8a4c', '#ff4f9a', '#1f9e6e', '#4f9dff', '#a274ff'][ci]), BV_NAMES[ci].toUpperCase());
+      d.addEventListener('click', () => { if (ci === pkCh) return; SFX.button(); HAP.fire('tap'); pkCh = ci; renderPicker(); });
+      box.appendChild(d);
+      if (ci === 0) box.appendChild(bvSlot('nico', BV_NICO, bvSil('#4a3a3a'), 'NICO'));
     }
-    const on = chips.children[pkCh]; if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    // 底部：章节名 · 女主 · 设为背景
+    $('bvChName').textContent = CH.list[pkCh].name; $('bvGirl').textContent = BV_NAMES[pkCh];
+    const on = bgPick === pkCh, bb = $('bvBg');
+    bb.textContent = on ? '✓ ' + t('bgUsing') : t('bgUse'); bb.classList.toggle('on', on);
+    // 数字条：这一章已解锁的关
+    const strip = $('pkGrid'); strip.innerHTML = '';
+    let last = -1;
+    for (let n = pkCh * PER; n < pkCh * PER + chapterLevels(pkCh); n++) if (unlocked(n)) last = n;
+    for (let n = pkCh * PER; n <= last; n++) {
+      if (!unlocked(n)) continue;
+      const c = document.createElement('button');
+      c.className = 'pkcell' + (cleared(n) ? ' done' : '') + (n === last ? ' latest' : '') + (CH.isHard(n) ? ' hard' : '');
+      c.textContent = n + 1; if (CH.isHard(n)) c.dataset.hard = t('hard');
+      c.setAttribute('aria-label', t('level') + ' ' + (n + 1));
+      c.addEventListener('click', () => { SFX.ensure(); SFX.button(); HAP.fire('tap'); closePicker(); if (n !== levelIndex) loadLevel(n); });
+      strip.appendChild(c);
+    }
+    requestAnimationFrame(() => { strip.scrollLeft = strip.scrollWidth; });
+  }
+  // 设为背景：存成章节号，loadLevel 里用它代替当前章节的背景
+  let bgPick = (() => { try { const v = localStorage.getItem('neonheist-bgpick'); return v == null || v === '' ? null : +v; } catch (e) { return null; } })();
+  btn('bvBg', () => {
+    bgPick = bgPick === pkCh ? null : pkCh;
+    try { if (bgPick == null) localStorage.removeItem('neonheist-bgpick'); else localStorage.setItem('neonheist-bgpick', String(bgPick)); } catch (e) { /* 隐私模式 */ }
+    SFX.button(); HAP.fire('tap');
+    pkToast(bgPick == null ? t('bgFollow') : t('bgAll', { c: CH.list[bgPick].name }));
+    renderPicker(); applyBgPick();
+  });
+  function applyBgPick() {
+    const chap = bgPick != null && CH.list[bgPick] ? CH.list[bgPick] : chapterOf(levelIndex);
+    bgIndex = qBg != null ? +qBg - 1 : DAY ? 4 : CINE ? (chap.bg >= 5 ? chap.bg : 0) : chap.bg;
+    layout();
   }
   btn('lvName', openPicker);
   btn('btnClosePicker', closePicker);
