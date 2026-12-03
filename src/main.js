@@ -404,7 +404,7 @@
         }
       } else if (ev.type === 'open') {
         const L = G.links[ev.k];
-        fx.push({ type: 'slip', L, t0: ft, color: G.rings[L.owner].color });
+        // 12-02 用户：张开不要视觉效果，只留声音和震动
         if (HEIST) HA.gate(G.rings[L.held] ? G.rings[L.held].r : 36, panOf(L.cx)); else SFX.slip();
         HAP.fire('open');
       } else if (ev.type === 'close') {
@@ -1821,9 +1821,9 @@
     const glow = 1 + lf * 1.2 + (hint && hint.i === i ? 0.8 + 0.6 * Math.sin(now / 160) : 0);
     // 普通凸钉先画（会被圆环的管子压住一点，正好长在管子上）；炸弹最后画，否则半径 16 的球会被自己的管子吃掉一半
     for (const k of R.knobs) if (!k.bomb) drawKnob(R, cx, cy, ang, k, glow);
-    // 滑脱后留在主环上的杆和空夹套，跟着主环一起转
+    // 被扣环飞走后留在主环上的杆和空夹套，跟着主环一起转（张开但被扣环还在时，照常画在原位，见下面）
     for (const L of G.links) {
-      if (L.owner !== i || S.link[L.k]) continue;
+      if (L.owner !== i || S.link[L.k] || S.ring[L.held]) continue;
       const a = L.stubAt + ang, c = Math.cos(a), sn = Math.sin(a), sg = L.stubIn ? -1 : 1;
       const r0 = R.r + sg * (TUBE / 2 - 2), r1 = R.r + sg * (L.stubLen - 4), re = R.r + sg * L.stubLen;
       lineTube(cx + c * r0, cy + sn * r0, cx + c * r1, cy + sn * r1, R.color, STEM, glow);
@@ -1873,9 +1873,8 @@
 
   function drawClamp(L, now, alpha, sc) {
     let fl = flashLinks[L.k] != null ? Math.max(0, 1 - (now - flashLinks[L.k]) / 700) : 0;
-    const op = C.isOpen(G, S, L);
-    if (op) fl = Math.max(fl, 0.55 + 0.25 * Math.sin(now / 120));
-    drawClampAt(L.mode === 'bar' ? SILVER : G.rings[L.owner].color, L.cx, L.cy, L.clampAng + Math.PI, alpha, sc, fl, now, op ? 'open' : null, L.mode === 'bar');
+    // 12-02 用户：张开的锁扣和咬着的一样画，不闪、不弹锁梁
+    drawClampAt(L.mode === 'bar' ? SILVER : G.rings[L.owner].color, L.cx, L.cy, L.clampAng + Math.PI, alpha, sc, fl, now, null, L.mode === 'bar');
   }
 
   // 夹套：方向 dir 为杆的方向（从主环指向夹套）
@@ -1938,26 +1937,7 @@
       }
       return;
     }
-    // 锁梁：U 形钢条，在远离主环的一侧
-    const sw = w * 0.3, top = -h / 2 - 4.5, lift = st === 'open' ? 3 : st === 'stub' ? 3.5 : 0;
-    ctx.save();
-    ctx.translate(0, -lift);
-    if (st === 'stub') { ctx.translate(-sw, -h / 2); ctx.rotate(-0.55); ctx.translate(sw, h / 2); }
-    const U = () => { ctx.beginPath(); ctx.moveTo(-sw, -h / 2 + 3); ctx.lineTo(-sw, top); ctx.arc(0, top, sw, Math.PI, 0); ctx.lineTo(sw, -h / 2 + 3); };
-    ctx.lineCap = 'butt';
-    ctx.strokeStyle = 'rgba(8,2,20,0.95)'; ctx.lineWidth = 4.4; U(); ctx.stroke();
-    if (GLOOK) {
-      ctx.strokeStyle = INK; ctx.lineWidth = 4.6; U(); ctx.stroke();
-      ctx.strokeStyle = '#d9d6ee'; ctx.lineWidth = 2.4; U(); ctx.stroke();
-    } else if (ELOOK) {
-      // 锁梁的明暗按屏幕方向（主光左上）
-      const sr = rot + (st === 'stub' ? -0.55 : 0);
-      ctx.strokeStyle = litGrad(sr, h * 0.7, STEEL); ctx.lineWidth = 2.8; U(); ctx.stroke();
-    } else {
-      ctx.strokeStyle = '#b9b6cf'; ctx.lineWidth = 2.8; U(); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 0.9; ctx.save(); ctx.translate(-0.5, -0.5); U(); ctx.stroke(); ctx.restore();
-    }
-    ctx.restore();
+    // 12-02 用户：去掉锁扣上的圆形锁环（锁梁），只留锁身
     // 锁身
     ctx.fillStyle = 'rgba(10,2,25,0.95)'; roundRect(-w / 2 - 1.5, -h / 2 - 1.5, w + 3, h + 3, 5); ctx.fill();
     const pg = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
@@ -2423,12 +2403,13 @@
       if (slowmo && sm >= 0 && sm < 0.35) { const k = (1 - sm / 0.35) * 7; sx = (Math.random() - 0.5) * k; sy = (Math.random() - 0.5) * k; }
       ctx.setTransform(DPR * scale, 0, 0, DPR * scale, DPR * (ox + sx), DPR * (oy + sy));
       // 层次：杆 → 环（被拖动的最上面）→ 夹套
-      for (const L of G.links) if (S.link[L.k]) drawStem(L, now);
+      const attached = (L) => S.link[L.k] || (S.ring[L.owner] && S.ring[L.held]);
+      for (const L of G.links) if (attached(L)) drawStem(L, now);
       const order = [];
       for (let i = 0; i < G.rings.length; i++) if (S.ring[i] && !(drag && drag.i === i)) order.push(i);
       if (drag && S.ring[drag.i]) order.push(drag.i);
       for (const i of order) drawRing(i, now);
-      for (const L of G.links) if (S.link[L.k]) drawClamp(L, now, 1, 1);
+      for (const L of G.links) if (attached(L)) drawClamp(L, now, 1, 1);
       drawHint(now);
       drawFx(fxClock);
       if (HEIST) drawStamp(now);

@@ -99,19 +99,22 @@
 
   function ownsLive(G, s, i) { return G.links.some((L) => s.link[L.k] && L.owner === i); }
   function linkCount(G, s, i) { return G.links.reduce((n, L) => n + (s.link[L.k] && (L.owner === i || L.held === i) ? 1 : 0), 0); }
+  // 主人环身上还有夹套挂在一只活着的环上（咬着或张开都算）。
+  // 夹套的世界坐标是建关卡时算死的，主人环一转它就该跟着甩出去 —— 所以这种状态下主人环不许转。
+  const ownsAttached = (G, s, i) => G.links.some((L) => L.owner === i && L.mode !== 'bar' && s.ring[L.held]);
 
   // 不能转的原因：null 表示可以转
   function blockReason(G, s, i) {
     if (!s.ring[i]) return 'gone';
-    if (ownsLive(G, s, i)) return 'owner';
+    if (ownsLive(G, s, i) || ownsAttached(G, s, i)) return 'owner';
     const R = G.rings[i];
     if (R.kind !== 'bar' && !R.gap && !R.knobs.length && !G.links.some((L) => L.owner === i)) return 'closed';
     return null;
   }
 
   // 凸起的采样圆（世界坐标）：关卡自带的凸钉 + 滑脱后留下的空夹套杆
-  // 12-02 修：连接断开、但被扣的环还在（它身上还有别的夹套）时，空夹套原来不算碰撞，别的环会直接穿过去。
-  // 现在只要连接断了就算凸起；只对“原来被它扣住的那只环”不算（skip），那只环还要继续转去松别的夹套。
+  // 12-02 修：夹套张开（缺口正对着它）时，原来不算碰撞，别的环会直接穿过去。
+  // 现在只要连接不是咬着的状态，杆和夹套就算主人环的凸起；只对“它扣着的那只环”不算（skip），那只环要能从缺口里穿过、再转回来重新扣上。
   function knobCircles(G, s, i, ang) {
     const R = G.rings[i], out = [];
     for (const L of G.links) {
@@ -187,6 +190,14 @@
       if (R.kind !== 'bar' && hitsTube(R, ang, q)) return q;
     }
     return null;
+  }
+
+  // 这条连接现在是否咬着（纯几何，无记忆）：
+  // 缺口在夹套上 = 张开；缺口离开夹套 = 重新扣上。主人或被扣环飞走 = 这条连接没了。
+  // 对照原作 Threading 约束：每帧按几何重新成立，所以支持“反复进出”。
+  function linkLive(G, s, L) {
+    if (!s.ring[L.owner] || !s.ring[L.held]) return false;
+    return !isOpen(G, s, L);
   }
 
   // 这条连接现在是否松开（夹套落在缺口里 / 套筒已经离开直杆）
@@ -298,12 +309,14 @@
 
   /*
    * 把环 i 往 delta 方向转，逐步检测碰撞和滑脱（会原地修改 s）。
-   * events 记录过程中发生的事：{type:'open', k} / {type:'fly', i} / {type:'hit', p}
+   * events 记录过程中发生的事：{type:'open'|'close', k} / {type:'fly', i} / {type:'hit', p}
    *
-   * 滑脱：缺口扫到夹套上，这一根管子就被掏空了 —— 连接当场断开，不用等这只环身上的
-   * 所有夹套都松。11-29 之前是「整只环的夹套全对上才断」，但一只环常常被 2 个夹套扣着
-   * （100 关里有 69 只），两个夹套角度差的活口只有几度甚至 0.4°，手指根本对不出来，
-   * 主人环就被永久锁死（第 8、19 关用户报的就是这个）。现在一根一根松。
+   * 滑脱：缺口扫到夹套上，这一根管子就被掏空 —— 这条连接当场张开，不用等这只环身上的
+   * 所有夹套都张开。一只环常常被 2 个夹套扣着（100 关里有 69 只），两个夹套角度差可能
+   * 到 180°，不可能同时落进缺口，所以只能一根一根松。
+   *
+   * 12-02 改回原作：张开不是永久的。缺口继续转、离开夹套，连接就重新扣上（支持反复进出）。
+   * 夹套真正消失只有两种途径：主人环飞走（夹套跟着走），或被扣环飞走（夹套留在主人环上变成废件）。
    */
   function sweep(G, s, i, delta, events) {
     const dir = Math.sign(delta), bar = G.rings[i].kind === 'bar';
@@ -319,18 +332,20 @@
       s.angles[i] = next;
       moved += dir * st;
       left -= st;
-      let released = false;
+      // 连接状态按几何实时刷新（对照原作）：缺口扫到夹套就张开，缺口再离开就重新扣上。
+      // 所以“转出去、再转回来”是合法走法，夹套不会一次性报废。
+      let changed = false;
       for (const L of mineL) {
-        if (!s.link[L.k] || !isOpen(G, s, L)) continue;
-        // 夹套整个落进缺口：管子没了，套筒就是空的了，这根连接不会再扣回来
-        s.link[L.k] = false;
-        released = true;
-        if (events) events.push({ type: 'open', k: L.k });
+        const live = linkLive(G, s, L);
+        if (s.link[L.k] === live) continue;
+        s.link[L.k] = live;
+        changed = true;
+        if (events) events.push({ type: live ? 'close' : 'open', k: L.k });
       }
-      if (released) {
+      if (changed) {
         cascade(G, s, events);   // 松开的连接可能让这只环（或别的环）整只飞走
         if (!s.ring[i]) break;
-        ctx = sweepCtx(G, s, i); // 主人环身上多了一根空夹套，障碍物要重算
+        ctx = sweepCtx(G, s, i); // 夹套一开一合都会改变障碍物，重算
       }
     }
     return moved;
@@ -490,6 +505,6 @@
 
   root.RRCore = {
     TAU, DEG, TUBE, STEM, CLAMP_LEN, KNOB, BAR, barCircles, norm, angDiff, build, initState, cloneState,
-    ownsLive, linkCount, blockReason, isOpen, cascade, knobCircles, collision, releases, flyers, sweep, candidateMoves, solve, solveFast, hintMove, hintBudget, validate,
+    ownsLive, linkCount, blockReason, isOpen, linkLive, cascade, knobCircles, collision, releases, flyers, sweep, candidateMoves, solve, solveFast, hintMove, hintBudget, validate,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
