@@ -62,14 +62,17 @@
   .sh span { font-weight: 700; opacity: .65; font-size: 13px; }
   .sh .bg { margin-left: auto; border: 2.5px solid var(--ink); border-radius: 10px; padding: 6px 10px; background: #fff; color: var(--ink); font-weight: 900; font-size: 12px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
   .sh .bg.on { background: var(--ink); color: var(--cream); }
-  .strip { position: relative; flex: 1; display: flex; align-items: center; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none;
-    padding: 0 calc(50% - 34px); overscroll-behavior-x: contain; }
+  /* 12-03 用户给的样子：最新一关是大号橙色方块，靠在最右边；前面的关是小一号的灰色方块，右上角打勾。往左滑看更早的 */
+  .strip { position: relative; flex: 1; display: flex; align-items: center; gap: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    padding: 0 18px; overscroll-behavior-x: contain; }
+  .strip::before { content: ''; margin-left: auto; } /* 不够一屏时整排靠右 */
   .strip::-webkit-scrollbar { display: none; }
-  .num { flex: none; scroll-snap-align: center; width: 68px; height: 68px; border: 3px solid var(--ink); border-radius: 14px; display: flex; align-items: center; justify-content: center;
-    font: 400 30px/1 Anton, Impact, sans-serif; background: #fff; box-shadow: 0 4px 0 var(--ink); transform: scale(.78); opacity: .55; transition: transform .15s, opacity .15s; cursor: pointer; position: relative; }
-  .num.c { transform: scale(1.08); opacity: 1; background: linear-gradient(180deg, var(--sun1), var(--sun2)); }
+  .num { flex: none; width: 56px; height: 56px; border: 3px solid #7a6e86; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font: 400 24px/1 Anton, Impact, sans-serif; color: #6e6478; background: #f2efee; box-shadow: 0 4px 0 #6e6478; cursor: pointer; position: relative; }
+  .num.c { width: 76px; height: 76px; border: 4px solid var(--ink); border-radius: 14px; font-size: 34px; color: var(--ink); background: linear-gradient(180deg, var(--sun1), var(--sun2)); box-shadow: 0 6px 0 var(--ink); }
   .num.done::after { content: '✓'; position: absolute; right: 5px; top: 3px; font: 900 11px/1 sans-serif; }
-  .num.hard::before { content: '困难'; position: absolute; bottom: 4px; font: 800 9px/1 sans-serif; color: #b0123a; }
+  .num.c.done::after { content: none; }
+  .num.hard::before { content: '困难'; position: absolute; bottom: 3px; font: 800 8px/1 sans-serif; color: #b0123a; }
   .go { margin: 0 auto; border: 3px solid var(--ink); border-radius: 14px; padding: 9px 26px; font: 400 18px/1 Anton, Impact, sans-serif; letter-spacing: 1px;
     background: linear-gradient(180deg, var(--sun1), var(--sun2)); color: var(--ink); box-shadow: 0 4px 0 var(--ink); cursor: pointer; }
 
@@ -105,7 +108,7 @@
     <div>看不同进度：<a href="?lv=1">第 1 关</a><a href="?lv=21">第 21 关</a><a href="?lv=41">第 41 关</a><a href="?lv=61">第 61 关</a><a href="?lv=81">第 81 关</a></div>
     <table>
       <tr><td>打开方式</td><td>点左上角关卡条打开，替换现在的选关面板。开游戏照旧直接进当前关。</td></tr>
-      <tr><td>下面的关卡</td><td>一条左右滑动的数字，只放这一章已经解锁的关，不放插画。默认停在最新一关（最右边、数字最大），往左滑看前面的。中间那个数字最大。点任何一个数字就直接进那一关，没有 PLAY 按钮。</td></tr>
+      <tr><td>下面的关卡</td><td>一条左右滑动的数字，只放这一章已经解锁的关，不放插画。默认停在最新一关（最右边、数字最大），往左滑看前面的。最新一关是大号橙色方块，靠在最右边；前面的关是小一号的灰色方块，打勾。点任何一个数字就直接进那一关，没有 PLAY 按钮。</td></tr>
       <tr><td>点女生</td><td>光移到她身上，数字条换成她那一章（已打完的章停在第 20 关）。</td></tr>
       <tr><td>选中的女生</td><td>只有她身后有缓慢渐变闪烁的光。别的女生没有光。</td></tr>
       <tr><td>没解锁的章节</td><td>上面她的位置空着，什么都不画；下面那一段的关卡是灰的锁。</td></tr>
@@ -180,15 +183,9 @@
       b.addEventListener('click', () => { center = +b.dataset.n; play(); }); // 点数字就进关（12-03 用户：不要 PLAY 按钮）
       st.appendChild(b);
     }
-    requestAnimationFrame(() => { st.scrollLeft = st.scrollWidth; mark(); });
+    const lastEl = st.lastElementChild; if (lastEl) lastEl.classList.add('c'); // 这一章最新的一关：大号橙色
+    requestAnimationFrame(() => { st.scrollLeft = st.scrollWidth; });
   }
-  function mark() {
-    const st = $('strip'), mid = st.scrollLeft + st.clientWidth / 2; let best = null, bd = 1e9;
-    st.querySelectorAll('.num').forEach((b) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = b; } });
-    st.querySelectorAll('.num.c').forEach((b) => b.classList.remove('c'));
-    if (best) { best.classList.add('c'); center = +best.dataset.n; }
-  }
-  $('strip').addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
   function play() { toast('进入 ' + CH[sel].name + ' · ' + ((center % PER) + 1)); }
   $('bgBtn').addEventListener('click', () => { bgPick = bgPick === sel ? null : sel; drawStrip(); toast(bgPick == null ? '背景跟章节走' : '所有关卡用 ' + CH[sel].name + ' 的场景'); });
 
