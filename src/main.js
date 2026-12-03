@@ -429,7 +429,7 @@
       bumpScore();
       const R = G.rings[events.find((e) => e.type === 'fly').i];
       const wx = R.kind === 'bar' ? R.x : R.x, wy = R.kind === 'bar' ? R.y - 30 : R.y - R.r - 20;
-      if (ELOOK) { if (combo.n >= 2) comboTag(combo.n); } // E：棋盘上不弹字，连击放在金额旁边
+      if (ELOOK) { /* 12-03 用户：每关金额固定，连击不加钱，金额旁边不再弹 ×N（连击仍有台词和表情） */ }
       else if (combo.n >= 2 || flew >= 2) {
         const words = HEIST ? ['', '', 'Cracked!', 'Jackpot!', 'Big Score!', 'Untouchable!'] : ['', '', 'Great!', 'Excellent!', 'Amazing!', 'Unreal!'];
         fx.push({ type: 'word', text: words[Math.min(combo.n, 5)], x: wx, y: wy, t0: ft });
