@@ -29,14 +29,17 @@ Margaux Delorme, an original adult woman, 29 years old, a glamorous Parisian art
 exact same Miami neon crime-comic style as Kira and Mika. Heart-shaped face with high cheekbones and a
 small pointed chin, very large wide-set deep green eyes that are her most memorable feature, thin
 straight brows, matte russet-brown lips (not bright red), a small beauty mark just above the right
-corner of her mouth, a lazy knowing half-smile. Skin: warm honey medium tan, darker than a light tan
-and lighter than a deep bronze tan. Hair: dark brown, shoulder-length layered shag cut, slightly
-tousled, with soft wispy bangs that fall over the brows. A small black beret worn tilted to one side,
-a thin paintbrush tucked behind her left ear. Tall slim hourglass figure, about 175 cm.
+corner of her mouth, a lazy knowing half-smile. Clear skin with no freckles. Skin: warm honey medium
+tan, darker than a light tan and lighter than a deep bronze tan. Hair: a sleek glossy dark brown
+chin-length bob, straight, with blunt bangs cut at the brows and the ends curving slightly inward,
+neat and smooth so it sits perfectly under the beret. A small black beret worn tilted to one side.
+Small emerald teardrop earrings (no hoop earrings). Nothing tucked in the hair or behind the ears.
+Tall slim hourglass figure, about 175 cm.
 Outfit: a cropped emerald velvet blazer worn open over a fitted black high-neck knit crop top that
-shows a little of the waist, high-waisted black leather trousers, a thin gold chain belt, black
-pointed ankle boots, a thin gold bracelet on the left wrist, a smudge of paint on the fingertips of
-her right hand. No tattoos.
+shows a little of the waist, a high-waisted champagne-gold satin pencil midi skirt with one side slit
+to mid-thigh, a thin gold chain belt, black pointed ankle boots, a thin gold bracelet on the left
+wrist, a smudge of paint on the fingertips of her right hand. She holds a thin paintbrush only in her
+hand when a pose asks for it. No trousers, no cargo pants. No tattoos.
 ```
 
 **合规块 RULES**
@@ -49,14 +52,21 @@ existing video game, anime or film character. No striped shirt, no baguette, no 
 
 ## 2. 角色设定图（先出这张，你确认后再出立绘）
 - 文件：`margaux_sheet.png`，3840×2160，奶白底。
+- 附上第 1 版 `assets-src/ch3/margaux_sheet_v1.png`：**脸、眼睛、肤色、绿色丝绒外套、黑色高领上衣照它**；发型、耳环、下装、头上的画笔按下面的文字改。
 ```
 [STYLE] [CHARACTER] [RULES]
+Attach margaux_sheet_v1.png. Keep the same face, eyes, skin tone, emerald velvet blazer and black
+high-neck top as that sheet. Change: the hair to the sleek chin-length bob with blunt bangs, remove the
+paintbrush from her hair, replace the gold hoop earrings with small emerald teardrops, remove the
+freckles, and replace the black leather trousers with the champagne-gold satin pencil midi skirt.
 Character design sheet on a plain cream background: one full-body front view standing relaxed with one
 hand on her hip, one full-body three-quarter view turned to the left holding a paintbrush, and a row
 of four small head studies (neutral, sly smile, laughing, wink). Same outfit in every view. Leave the
 sheet without any text labels.
 ```
-**看图时检查**：大眼睛和心形脸要一眼认出来；刘海盖到眉毛；肤色比 Kira 浅、比 Mika 深；贝雷帽、画笔、绿色丝绒外套、金色链子腰带都在；不像任何真人。
+**看图时检查**：大眼睛和心形脸要一眼认出来；下巴长度的光亮波波头、齐眉刘海，和贝雷帽搭得上；肤色比 Kira 浅、比 Mika 深；没有雀斑、没有大圈耳环；头上和耳后没有画笔；下装是香槟金缎面开衩中裙，不是裤子；绿色丝绒外套、金色链子腰带都在；不像任何真人。
+
+> 12-03 第 1 版（用户交付的设定图）被退回：头上别着画笔；黑色宽皮裤和 Mika 的裤子太像；蓬松层次发不配贝雷帽。另外它画了金色大圈耳环和雀斑，和 Kira 撞了，这次一起去掉。
 
 ## 3. 角落立绘：9 个表情
 **统一规格**：2160×2880（3:4），**透明背景 PNG**。半身像，从头顶到腰，腰部被画面下边缘切掉。
@@ -87,7 +97,7 @@ The top of her beret is about 6% below the top edge; the bottom edge cuts at her
 | `wink.png` | `Change her expression to a wink with her right eye and a small smile, and change her brush hand to two fingertips touching the brim of her beret. Keep everything else identical.` |
 
 **每张都要检查**
-- 贝雷帽、刘海、画笔（或手里拿着）、绿色丝绒外套、金色腰链、指尖颜料每张都在。
+- 贝雷帽、波波头和齐眉刘海、祖母绿耳坠、绿色丝绒外套、金色腰链、指尖颜料每张都在；头上没有画笔。
 - 脸和肤色每张一致。
 - 身体轮廓和 idle 完全重合（游戏用 idle 的轮廓算避让，身体一动就会压棋盘）。
 

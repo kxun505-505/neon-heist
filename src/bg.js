@@ -806,6 +806,71 @@
     for (let i = 0; i < 18; i++) { const x = rand() * W, y = rand() * H * 0.9; ctx.beginPath(); ctx.ellipse(x, y, 3.4, 2, rand() * 3, 0, Math.PI * 2); ctx.fillStyle = '#ff9cc6'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke(); }
   } });
 
+  // ---------- 东京湾黄昏（第 2 章，12-03 用户选的 C）----------
+  // 延续第 1 章"海边日落"：靛蓝 → 紫 → 珊瑚 → 琥珀的晚霞，低垂的太阳，对岸的高楼天际线，一座普通的红白格子铁塔剪影
+  // （不照东京塔画），一座双塔悬索桥剪影，湖面一样平的海湾倒影。和第 1 章一样只当布景：G 画风会虚化、降饱和
+  SCENES.push({ name: '东京湾黄昏', dim: 0.5, draw(ctx, W, H, rand, m) {
+    const horizon = Math.round(H * 0.64);
+    ctx.fillStyle = grad(ctx, 0, horizon, [[0, '#163a7a'], [0.38, '#3f63b0'], [0.64, '#b878a8'], [0.84, '#ff9a7a'], [1, '#ffcf8a']]);
+    ctx.fillRect(0, 0, W, horizon);
+    stars(ctx, W, horizon * 0.28, rand, 50);
+    // 太阳：低垂在右侧，压在天际线后面
+    const sr = m * 0.16, sx = W * 0.7, sy = horizon - sr * 0.35;
+    glowDot(ctx, sx, sy, sr * 3.2, 'rgba(255,190,130,0.6)', 1);
+    ctx.fillStyle = grad(ctx, sy - sr, sy + sr, [[0, '#fff0b0'], [1, '#ff9a5a']]);
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    // 细长的晚霞云
+    for (let i = 0; i < 8; i++) {
+      const y = horizon * (0.3 + rand() * 0.6), w = W * (0.18 + rand() * 0.3), x = rand() * W;
+      ctx.globalAlpha = 0.18 + rand() * 0.18; ctx.fillStyle = i % 2 ? '#8a3a8e' : '#ff8a8a';
+      ctx.beginPath(); ctx.ellipse(x, y, w / 2, 2 + rand() * 4, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // 远处的高楼：一层淡（远）、一层深（近），窗户亮点
+    const city = (base, hMin, hMax, color, lit) => {
+      let x = -10;
+      while (x < W + 10) {
+        const bw = 10 + rand() * 26, bh = hMin + rand() * (hMax - hMin);
+        ctx.fillStyle = color; ctx.fillRect(x, base - bh, bw, bh);
+        for (let wy = base - bh + 4; wy < base - 3; wy += 5) for (let wx = x + 2; wx < x + bw - 2; wx += 4)
+          if (rand() < lit) { ctx.globalAlpha = 0.3 + rand() * 0.4; ctx.fillStyle = rand() < 0.7 ? '#ffd890' : '#ff9ad0'; ctx.fillRect(wx, wy, 1.6, 1.6); ctx.globalAlpha = 1; ctx.fillStyle = color; }
+        x += bw + rand() * 3;
+      }
+    };
+    city(horizon, H * 0.03, H * 0.11, '#4a4a86', 0.08);
+    // 红白格子铁塔（普通的电视塔造型，不照任何真实地标）
+    const tx = W * 0.3, tb = horizon, th = H * 0.3, tw = th * 0.16;
+    ctx.save();
+    const tower = new Path2D(); tower.moveTo(tx - tw, tb); tower.lineTo(tx - tw * 0.18, tb - th * 0.72); tower.lineTo(tx - tw * 0.06, tb - th); tower.lineTo(tx + tw * 0.06, tb - th); tower.lineTo(tx + tw * 0.18, tb - th * 0.72); tower.lineTo(tx + tw, tb); tower.closePath();
+    ctx.fillStyle = '#c8403a'; ctx.fill(tower);
+    ctx.clip(tower); ctx.fillStyle = 'rgba(255,240,230,0.85)';
+    for (const f of [0.18, 0.42, 0.66, 0.86]) ctx.fillRect(tx - tw, tb - th * f - th * 0.035, tw * 2, th * 0.035);
+    ctx.strokeStyle = 'rgba(60,10,30,0.45)'; ctx.lineWidth = 1;
+    for (let k = 0; k < 14; k++) { const y = tb - th * k / 14; ctx.beginPath(); ctx.moveTo(tx - tw, y); ctx.lineTo(tx + tw, y - th / 14); ctx.moveTo(tx + tw, y); ctx.lineTo(tx - tw, y - th / 14); ctx.stroke(); }
+    ctx.restore();
+    ctx.fillStyle = '#c8403a'; ctx.fillRect(tx - tw * 0.5, tb - th * 0.6, tw, th * 0.04); // 观景台
+    glowDot(ctx, tx, tb - th - 4, 10, 'rgba(255,80,80,0.9)', 0.8);
+    city(horizon + 2, H * 0.02, H * 0.06, '#2a2a5a', 0.12);
+    // 双塔悬索桥剪影（左侧伸进画面）
+    const by = horizon - H * 0.012, b1 = W * 0.04, b2 = W * 0.46, bh = H * 0.1;
+    ctx.strokeStyle = '#2a1a44'; ctx.fillStyle = '#2a1a44'; ctx.lineWidth = 2.2;
+    ctx.fillRect(-10, by, W * 0.62, 3);
+    for (const x of [b1, b2]) { ctx.fillRect(x - 3, by - bh, 6, bh); ctx.fillRect(x - 6, by - bh * 0.7, 12, 2); }
+    ctx.beginPath(); ctx.moveTo(-10, by - bh * 0.35); ctx.quadraticCurveTo(b1 * 0.5, by - bh * 0.5, b1, by - bh);
+    ctx.quadraticCurveTo((b1 + b2) / 2, by - 2, b2, by - bh); ctx.quadraticCurveTo(b2 + W * 0.08, by - bh * 0.4, W * 0.62, by); ctx.stroke();
+    ctx.lineWidth = 0.8; ctx.globalAlpha = 0.6;
+    for (let x = b1 + 8; x < b2 - 4; x += 8) { const t = (x - b1) / (b2 - b1), y = by - bh + (bh - 2) * 4 * t * (1 - t) * 1; ctx.beginPath(); ctx.moveTo(x, Math.min(by, by - bh + 4 * (bh - 2) * t * (1 - t))); ctx.lineTo(x, by); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    for (let x = 0; x < W * 0.62; x += 7) { ctx.fillStyle = rand() < 0.5 ? 'rgba(255,220,150,0.8)' : 'rgba(255,120,170,0.7)'; ctx.fillRect(x, by - 1.5, 1.6, 1.6); }
+    // 海湾：晚霞倒影 + 太阳的长条倒影 + 城市灯光倒影
+    ctx.fillStyle = grad(ctx, horizon, H, [[0, '#a86a8e'], [0.35, '#34407e'], [1, '#0e1a40']]); ctx.fillRect(0, horizon, W, H - horizon);
+    for (let i = 0; i < 26; i++) { const t = i / 26, y = horizon + 3 + t * (H - horizon) * 0.8, w = sr * (1.4 - t * 0.8) * (0.5 + rand() * 0.7);
+      ctx.globalAlpha = 0.55 * (1 - t); ctx.fillStyle = i % 3 ? '#ff8a8a' : '#ffd08a'; ctx.fillRect(sx - w / 2 + (rand() - 0.5) * 18, y, w, 1.5 + t * 2); }
+    for (let i = 0; i < 60; i++) { ctx.globalAlpha = 0.08 + rand() * 0.18; ctx.fillStyle = rand() < 0.6 ? '#ffd890' : '#ff9ad0'; ctx.fillRect(rand() * W, horizon + 2 + rand() * 14, 1.5, 6 + rand() * 30); }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(255,200,150,0.7)'; ctx.fillRect(0, horizon, W, 1);
+  } });
+
   root.RRBg = { paint, tone: '', crisp: (v) => !!(SCENES[v] && SCENES[v].crisp), soft: (v) => (SCENES[v] && SCENES[v].soft) || 2.5, scenes: () => SCENES.map((s) => s.name) };
 
 })(window);

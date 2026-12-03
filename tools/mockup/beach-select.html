@@ -22,7 +22,7 @@
   .phone { position: relative; width: 390px; height: 844px; border-radius: 34px; overflow: hidden; background: #000; box-shadow: 0 0 0 6px #241536, 0 20px 60px rgba(0,0,0,.6); flex: none; }
   @media (max-width: 430px) { .wrap { padding: 0; } .phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; } .side { display: none; } }
 
-  .court { position: absolute; left: 0; right: 0; top: 0; height: 75%; overflow: hidden; }
+  .court { position: absolute; left: 0; right: 0; top: 0; height: 81%; overflow: hidden; }
   .court canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .net { position: absolute; left: -2%; right: -2%; top: 31%; height: 13%; pointer-events: none; }
   .head { position: absolute; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; z-index: 5; }
@@ -45,6 +45,9 @@
   .slot.vivian, .slot.nico { cursor: default; }
   .slot.vivian .tag { background: #fff; color: #b0123a; }
   .slot.nico .tag { background: var(--ink); color: var(--cream); border-color: var(--cream); }
+  .ball { position: absolute; left: 58%; top: 24%; width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid var(--ink); pointer-events: none;
+    background: conic-gradient(#fff4e0 0 33%, #ffc93c 0 66%, #4f9dff 0); box-shadow: 0 3px 0 rgba(26,11,46,.5); animation: ball 3s ease-in-out infinite; }
+  @keyframes ball { 50% { transform: translate(-30px, -14px) rotate(160deg); } }
   .shake { animation: shake .4s; }
   @keyframes shake { 20%, 60% { transform: translateX(calc(-50% - 6px)); } 40%, 80% { transform: translateX(calc(-50% + 6px)); } }
   .toast { position: absolute; left: 50%; top: 20%; transform: translateX(-50%); z-index: 9; padding: 8px 12px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--cream); color: var(--ink); font-weight: 800;
@@ -52,7 +55,7 @@
   .toast.on { opacity: 1; }
 
   /* 12-03 v3：下面只有一条左右滑动的数字。只显示这一章已经解锁的关，默认停在最新一关（最右边、数字最大），往左滑看前面的 */
-  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; padding: 10px 0 max(12px, env(safe-area-inset-bottom)); background: var(--cream); color: var(--ink);
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 20%; padding: 10px 0 max(12px, env(safe-area-inset-bottom)); background: var(--cream); color: var(--ink);
     border-top: 3px solid var(--ink); border-radius: 18px 18px 0 0; display: flex; flex-direction: column; gap: 6px; }
   .sh { display: flex; align-items: center; gap: 8px; padding: 0 12px; }
   .sh b { font: 400 18px/1 Anton, Impact, sans-serif; letter-spacing: 1px; }
@@ -94,19 +97,19 @@
       <div id="slots"></div>
       <div class="toast" id="toast"></div>
     </div>
-    <div class="panel"><div class="sh"><b id="chName"></b><span id="chGirl"></span><button class="bg" id="bgBtn">设为背景</button></div><div class="strip" id="strip"></div><button class="go" id="go">PLAY</button></div>
+    <div class="panel"><div class="sh"><b id="chName"></b><span id="chGirl"></span><button class="bg" id="bgBtn">设为背景</button></div><div class="strip" id="strip"></div></div>
   </div>
 
   <div class="side">
-    <h2>沙滩排球选关 · 效果页 v3</h2>
+    <h2>沙滩排球选关 · 效果页 v4</h2>
     <div>看不同进度：<a href="?lv=1">第 1 关</a><a href="?lv=21">第 21 关</a><a href="?lv=41">第 41 关</a><a href="?lv=61">第 61 关</a><a href="?lv=81">第 81 关</a></div>
     <table>
       <tr><td>打开方式</td><td>点左上角关卡条打开，替换现在的选关面板。开游戏照旧直接进当前关。</td></tr>
-      <tr><td>下面的关卡</td><td>一条左右滑动的数字，只放这一章已经解锁的关，不放插画。默认停在最新一关（最右边、数字最大），往左滑看前面的。中间那个数字最大，点 PLAY 或直接点数字进关。</td></tr>
+      <tr><td>下面的关卡</td><td>一条左右滑动的数字，只放这一章已经解锁的关，不放插画。默认停在最新一关（最右边、数字最大），往左滑看前面的。中间那个数字最大。点任何一个数字就直接进那一关，没有 PLAY 按钮。</td></tr>
       <tr><td>点女生</td><td>光移到她身上，数字条换成她那一章（已打完的章停在第 20 关）。</td></tr>
       <tr><td>选中的女生</td><td>只有她身后有缓慢渐变闪烁的光。别的女生没有光。</td></tr>
       <tr><td>没解锁的章节</td><td>上面她的位置空着，什么都不画；下面那一段的关卡是灰的锁。</td></tr>
-      <tr><td>Vivian</td><td>网对面拿着球，第 1 关就在，点不了（抖一下，说一句）。</td></tr>
+      <tr><td>Vivian</td><td>和 Nico 站一边（后排），第 1 关就在，点不了（抖一下，说一句）。网对面不放人，只有一只飞过网的球。</td></tr>
       <tr><td>Nico</td><td>站中间，只是画面的一部分，不能点。</td></tr>
       <tr><td>背景</td><td>"设为背景"后所有关卡都用这一章的场景，再点一次换回跟章节走。</td></tr>
     </table>
@@ -120,20 +123,21 @@
   const PER = 20;
   const CH = [
     { name: 'SUNSET COAST', girl: 'Kira', img: '../../assets/ch1/girl/idle.webp', bg: 0 },
-    { name: 'TOKYO RAIN', girl: 'Mika', img: '../../assets/ch2/girl/idle.webp', bg: 7 },
+    { name: 'TOKYO RAIN', girl: 'Mika', img: '../../assets/ch2/girl/idle.webp', bg: 9 },
     { name: 'PARIS GOLD', girl: 'Margaux', img: null, bg: 2, color: '#1f9e6e' },
     { name: 'CHAPTER 4', girl: '女主 4', img: null, bg: 3, color: '#4f9dff' },
     { name: 'CHAPTER 5', girl: '女主 5', img: null, bg: 1, color: '#a274ff' },
   ];
   // 画面空间加大后的站位（court 的百分比）：网在 31%-44%，Vivian 在网对面
+  // 12-03 用户：Vivian 和男主站一边，网对面不放人（只有一只飞过网的球）
   const POS = [
-    { ch: 0, x: 24, bottom: 0, w: 50 },   // Kira 前排左
-    { ch: 1, x: 78, bottom: 0, w: 48 },   // Mika 前排右
-    { ch: 2, x: 15, bottom: 33, w: 30 },  // Margaux 后排左
-    { ch: 3, x: 85, bottom: 33, w: 30 },  // 第 61 关
-    { ch: 4, x: 34, bottom: 38, w: 26 },  // 第 81 关
+    { ch: 0, x: 22, bottom: 4, w: 48 },   // Kira 前排左
+    { ch: 1, x: 80, bottom: 4, w: 46 },   // Mika 前排右
+    { ch: 2, x: 13, bottom: 30, w: 26 },  // Margaux 后排左
+    { ch: 3, x: 87, bottom: 30, w: 26 },  // 第 61 关
+    { ch: 4, x: 36, bottom: 33, w: 24 },  // 第 81 关
   ];
-  const NICO = { x: 52, bottom: 9, w: 38 }, VIV = { x: 68, bottom: 58, w: 22 };
+  const NICO = { x: 51, bottom: 7, w: 36 }, VIV = { x: 63, bottom: 30, w: 26 };
 
   const lv = Math.max(1, Math.min(100, +((location.search.match(/[?&]lv=(\d+)/) || [])[1] || 1)));
   const cleared = lv - 1;
@@ -151,9 +155,10 @@
   }
   function drawSlots() {
     const box = $('slots'); box.innerHTML = '';
-    const v = slotEl('vivian', VIV, sil('#f4eef2', '待出图'), 'VIVIAN');
-    v.addEventListener('click', () => { v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake'); toast('Vivian 不跟你一队。'); });
+    const v = slotEl('vivian back', VIV, sil('#f4eef2', '待出图'), 'VIVIAN');
+    v.addEventListener('click', () => { v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake'); toast('Vivian 不听任何人指挥。'); });
     box.appendChild(v);
+    const ball = document.createElement('div'); ball.className = 'ball'; box.appendChild(ball);
     [...POS].sort((a, b) => b.bottom - a.bottom).forEach((p) => {
       if (!unlocked(p.ch)) return; // 没解锁：位置留着，什么都不画
       const c = CH[p.ch];
@@ -173,7 +178,7 @@
     for (let n = base; n <= last; n++) {
       const b = document.createElement('div');
       b.className = 'num' + (n < cleared ? ' done' : '') + ((n % 5) === 4 ? ' hard' : ''); b.textContent = n + 1; b.dataset.n = n;
-      b.addEventListener('click', () => { if (+b.dataset.n === center) play(); else st.scrollTo({ left: b.offsetLeft - st.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); });
+      b.addEventListener('click', () => { center = +b.dataset.n; play(); }); // 点数字就进关（12-03 用户：不要 PLAY 按钮）
       st.appendChild(b);
     }
     requestAnimationFrame(() => { st.scrollLeft = st.scrollWidth; mark(); });
@@ -182,11 +187,10 @@
     const st = $('strip'), mid = st.scrollLeft + st.clientWidth / 2; let best = null, bd = 1e9;
     st.querySelectorAll('.num').forEach((b) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = b; } });
     st.querySelectorAll('.num.c').forEach((b) => b.classList.remove('c'));
-    if (best) { best.classList.add('c'); center = +best.dataset.n; $('go').textContent = 'PLAY  ' + (center + 1); }
+    if (best) { best.classList.add('c'); center = +best.dataset.n; }
   }
   $('strip').addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
   function play() { toast('进入 ' + CH[sel].name + ' · ' + ((center % PER) + 1)); }
-  $('go').addEventListener('click', play);
   $('bgBtn').addEventListener('click', () => { bgPick = bgPick === sel ? null : sel; drawStrip(); toast(bgPick == null ? '背景跟章节走' : '所有关卡用 ' + CH[sel].name + ' 的场景'); });
 
   let tt = 0;
