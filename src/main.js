@@ -108,7 +108,7 @@
   let drag = null, hint = null, combo = { n: 0, t: 0 };
   let fx = [];            // 各种一次性动画
   let stampAt = 0;        // 劫案皮肤：过关时盖“VAULT OPEN”章的时刻（真实时间）
-  let shakes = {}, lift = {}, flashLinks = {};
+  let shakes = {}, lift = {}, flashLinks = {}, tapGuideT = 0;
   // 特效时钟：结尾慢镜头时只让特效变慢（输入和界面照常）
   let timeScale = 1, fxClock = 0, fxReal = performance.now(), slowmo = null, probeHold = null;
   const fxTime = () => fxClock + (performance.now() - fxReal) * timeScale;
@@ -166,11 +166,19 @@
     $('lvNameText').textContent = chap.name + ' · ' + ((n % PER) + 1);
     fitLvName();
     $('lvNum').textContent = t('level') + ' ' + (n + 1);
-    bgIndex = qBg != null ? +qBg - 1 : DAY ? 4 : CINE ? (chap.bg === 5 ? 5 : 0) : chap.bg; // 电影感用日落海岸（迈阿密黄金时刻）；第 2 章 Mika 用东京雨夜（11-30）
+    bgIndex = qBg != null ? +qBg - 1 : DAY ? 4 : CINE ? (chap.bg >= 5 ? chap.bg : 0) : chap.bg; // 电影感用日落海岸（迈阿密黄金时刻）；第 2 章 Mika 用晴天富士山（12-03，之前是东京雨夜）
     // E 测试页：章节角色还是占位图时，借第 1 章的 Kira 看效果（12-01 起第 2 章有 Mika，不再借）
     Girl.setChapter(ELOOK && TEST_LEVEL && chap.girl.name === 'Coming soon' ? (Girl.testChap = Girl.testChap || Object.assign({}, chap, { girl: CH.list[0].girl })) : chap);
     lastProgress = performance.now(); blockedTaps = []; firstFly = false; hintUsed = false; blockedTotal = 0;
     try { Reel.badge(); Reel.tip(); } catch (e) { /* 开机时 Reel 还没建好 */ }
+    // 有没看过的剧情：这一关开始后第 10 秒，手指在角色身上点 3 下引导去点她，然后淡出。每关一次
+    clearTimeout(tapGuideT); $('girlTap').classList.remove('on');
+    tapGuideT = setTimeout(() => {
+      if (won || levelIndex !== n || document.querySelector('.overlay.show')) return;
+      try { if (!Reel.countNew()) return; } catch (e) { return; }
+      const el = $('girlTap'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+      setTimeout(() => el.classList.remove('on'), 2600);
+    }, 10000);
     if (n % PER === 0 && progress[n] == null) setTimeout(() => Girl.react('greet'), 600);
     else if (ELOOK && TEST_LEVEL && !Girl.testGreeted) { Girl.testGreeted = true; setTimeout(() => Girl.react('greet'), 600); }
     $('score').textContent = money(0);
@@ -212,6 +220,7 @@
     Girl.syncHit();
     scale = f.scale; ox = f.ox; oy = f.oy;
     const cx = ox + bounds.cx * scale, cy = oy + bounds.cy * scale;
+    RRBg.tone = (location.search.match(/[?&]tone=([ab])/) || [])[1] || ''; // 12-03 日落海岸调亮的候选，只是预览
     RRBg.paint(bg, W, H, DPR, GLOOK ? null : { x: cx, y: cy, r: Math.max(bounds.w, bounds.h) * scale * 0.62 }, bgIndex); // G：海报要亮，棋盘后面不压暗
     if (REAL) bakeGrade();
   }
@@ -1016,10 +1025,11 @@
     const has = (n) => !!storyOf(n);
     const unseen = (n) => has(n) && storyUnlocked(n) && !storySeen[n];
     function countNew() { let k = 0; for (let n = 0; n < LEVELS.length; n++) if (unseen(n)) k++; return k; }
+    // 12-03 用户：NEW 角标不再显示，改成每关第 10 秒的手指点击引导（tapGuide）
     function badge() {
-      const k = countNew(), b = $('girlBadge');
-      b.textContent = k ? t('newN', { n: k }) : '';
-      b.classList.toggle('on', k > 0);
+      const b = $('girlBadge');
+      b.textContent = ''; b.classList.remove('on');
+      if (!countNew()) $('girlTap').classList.remove('on');
     }
     function thumbOf(n) {
       const ch = chapterOf(n), th = ch.thumbs && ch.thumbs[n], st = storyOf(n);

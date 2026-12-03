@@ -94,8 +94,7 @@
     };
   }
 
-  // cut：夹套已经和被扣环彻底分开（缺口对着夹套时主环转走了），不会再扣回去。
-  // 0 = 没分开；1 = 正在从缺口里退出来（这段不和被扣环算碰撞）；2 = 已经完全退出来，照常碰撞
+  // cut：夹套被主环带走了（缺口对着夹套时主环转走了）。主环转回原来的角度、缺口还对着那里，就重新挂上（cut 变回 0）。
   const initState = (G) => ({ angles: G.angles0.slice(), ring: G.ringAlive0.slice(), link: G.linkAlive0.slice(), cut: G.links.map(() => 0) });
   const cloneState = (s) => ({ angles: s.angles.slice(), ring: s.ring.slice(), link: s.link.slice(), cut: s.cut ? s.cut.slice() : s.link.map(() => 0) });
   // 夹套还挂在被扣环上（咬着或张开都算），没被主环带走
@@ -125,11 +124,17 @@
     const R = G.rings[i], out = [];
     for (const L of G.links) {
       if (L.owner !== i || s.link[L.k]) continue;
-      const skip = attachedL(s, L) || (s.cut && s.cut[L.k] === 1 && s.ring[L.held]) ? L.held : -1;
       const a = L.stubAt + ang, c = Math.cos(a), sn = Math.sin(a), sg = L.stubIn ? -1 : 1;
-      for (let t = TUBE / 2 + STEM / 2; t < L.stubLen - 6; t += 4) out.push({ x: R.x + c * (R.r + sg * t), y: R.y + sn * (R.r + sg * t), rad: STEM / 2, skip });
+      // 带走的夹套：只有在原位附近、被扣环的缺口又正对着原位时，才能从缺口里进出，不和被扣环算碰撞
+      // cutSkip：这个豁免只在主环自己转的时候用；被扣环转动时，夹套照常挡它
+      let skip = attachedL(s, L) ? L.held : -1, cutSkip = false;
+      if (skip < 0 && s.cut && s.cut[L.k] && s.ring[L.held] && isOpen(G, s, L)) {
+        const e0 = R.r + sg * L.stubLen;
+        if (Math.hypot(R.x + c * e0 - L.cx, R.y + sn * e0 - L.cy) < TUBE + CLAMP_LEN * 1.5) { skip = L.held; cutSkip = true; }
+      }
+      for (let t = TUBE / 2 + STEM / 2; t < L.stubLen - 6; t += 4) out.push({ x: R.x + c * (R.r + sg * t), y: R.y + sn * (R.r + sg * t), rad: STEM / 2, skip, cutSkip });
       const e = R.r + sg * L.stubLen; // 空夹套中心，原来套在被扣环的管子上
-      out.push({ x: R.x + c * e, y: R.y + sn * e, rad: CLAMP_LEN / 2, skip });
+      out.push({ x: R.x + c * e, y: R.y + sn * e, rad: CLAMP_LEN / 2, skip, cutSkip });
     }
     for (const k of R.knobs) {
       // rad：凸钉末端半径，默认 KNOB。炸弹用它（16），碰撞和校验都按真实大小算
@@ -181,7 +186,7 @@
       if (j === i || !s.ring[j]) continue;
       const Q = G.rings[j];
       for (const p of mine) if (p.skip !== j && hitsPiece(Q, s.angles[j], p)) return p;
-      if (Q.kind !== 'bar') for (const q of knobCircles(G, s, j, s.angles[j])) { if (q.skip !== i) obstacles.push(q); }
+      if (Q.kind !== 'bar') for (const q of knobCircles(G, s, j, s.angles[j])) { if (q.skip !== i || q.cutSkip) obstacles.push(q); }
       else if (R.kind !== 'bar') for (const q of barCircles(Q, s.angles[j])) obstacles.push(q);
     }
     for (const L of G.links) {
@@ -271,7 +276,7 @@
       if (j === i || !s.ring[j]) continue;
       const Q = G.rings[j];
       pieces.push(j);
-      if (Q.kind !== 'bar') for (const q of knobCircles(G, s, j, s.angles[j])) { if (q.skip !== i) obstacles.push(q); }
+      if (Q.kind !== 'bar') for (const q of knobCircles(G, s, j, s.angles[j])) { if (q.skip !== i || q.cutSkip) obstacles.push(q); }
       else if (R.kind !== 'bar') for (const q of barCircles(Q, s.angles[j])) obstacles.push(q);
     }
     for (const L of G.links) {
@@ -328,17 +333,12 @@
     const dir = Math.sign(delta), bar = G.rings[i].kind === 'bar';
     let left = Math.abs(delta), moved = 0;
     const mineL = G.links.filter((L) => L.held === i);
-    // 主环转动时把张开的夹套带走：从此它只是主环身上的凸起，不再扣回被扣环
+    // 主环转动时把张开的夹套带走：离开原位后它只是主环身上的凸起，会挡别的环，也会挡原来的被扣环
     const take = bar ? [] : G.links.filter((L) => L.owner === i && L.mode !== 'bar' && !s.link[L.k] && attachedL(s, L));
     if (!s.cut) s.cut = s.link.map(() => 0);
     for (const L of take) s.cut[L.k] = 1;
-    // 退出中的夹套：每一步看它是不是已经离开被扣环的管子，离开了就开始照常碰撞
-    const exiting = bar ? [] : G.links.filter((L) => L.owner === i && s.cut[L.k] === 1);
-    const clearOf = (L) => {
-      const O = G.rings[i], a = L.stubAt + s.angles[i], e = O.r + (L.stubIn ? -1 : 1) * L.stubLen;
-      const H = G.rings[L.held], d = Math.hypot(O.x + Math.cos(a) * e - H.x, O.y + Math.sin(a) * e - H.y);
-      return Math.abs(d - H.r) >= TUBE / 2 + CLAMP_LEN / 2; // 离开管子所在的那一圈（缺口里也算没离开）
-    };
+    // 带走的夹套：主环转回原角度（夹套回到原位）、缺口还对着那里，就重新挂上
+    const away = bar ? [] : G.links.filter((L) => L.owner === i && L.mode !== 'bar' && s.cut[L.k] && !take.includes(L));
     let ctx = sweepCtx(G, s, i);
     while (left > 1e-9) {
       if (!s.ring[i]) break;
@@ -349,9 +349,16 @@
       s.angles[i] = next;
       moved += dir * st;
       left -= st;
-      let cleared = false;
-      for (const L of exiting) if (s.cut[L.k] === 1 && (!s.ring[L.held] || clearOf(L))) { s.cut[L.k] = 2; cleared = true; }
-      if (cleared) ctx = sweepCtx(G, s, i);
+      // 这一步跨过了原角度（或正好停在上面）：吸到原角度再判断
+      const h0 = away.length ? angDiff(next - dir * st, G.angles0[i]) : 0, h1 = away.length ? angDiff(next, G.angles0[i]) : 0;
+      if (away.length && (Math.abs(h1) < 1e-6 || (Math.sign(h0) !== Math.sign(h1) && Math.abs(h0) < st * 2))) {
+        const back = away.filter((L) => s.cut[L.k] && s.ring[L.held] && isOpen(G, s, L));
+        if (back.length) {
+          moved -= h1; s.angles[i] = G.angles0[i];
+          for (const L of back) { s.cut[L.k] = 0; if (events) events.push({ type: 'reattach', k: L.k }); }
+          left = 0; ctx = sweepCtx(G, s, i); // 挂上就停在原位
+        }
+      }
       // 连接状态按几何实时刷新（对照原作）：缺口扫到夹套就张开，缺口再离开就重新扣上。
       // 所以“转出去、再转回来”是合法走法，夹套不会一次性报废。
       let changed = false;
@@ -387,12 +394,16 @@
       const mine = G.links.filter((L) => s.link[L.k] && L.held === i);
       const aim = (target) => { const d = angDiff(target, R.gap.at + s.angles[i]); out.push(d, d > 0 ? d - TAU : d + TAU); };
       for (const L of mine) aim(L.clampAng);
+      // 被主环带走的夹套：缺口对回它的原位，主环才能转回来重新挂上
+      if (s.cut) for (const L of G.links) if (L.held === i && s.cut[L.k] && s.ring[L.owner]) aim(L.clampAng);
       for (let a = 0; a < mine.length; a++) for (let b = a + 1; b < mine.length; b++) {
         const dd = angDiff(mine[b].clampAng, mine[a].clampAng);
         if (Math.abs(dd) < 2 * R.releaseHalf) aim(mine[a].clampAng + dd / 2);
       }
     }
     if (R.knobs.length || G.links.some((L) => L.owner === i)) out.push(TAU - 1e-6, -TAU + 1e-6); // 转到底，用来挪开凸起
+    // 带走过夹套的主环：转回原角度，让夹套重新挂上
+    if (s.cut && G.links.some((L) => L.owner === i && s.cut[L.k] && s.ring[L.held])) { const d = angDiff(G.angles0[i], s.angles[i]); if (Math.abs(d) > 1e-6) out.push(d, d > 0 ? d - TAU : d + TAU); }
     return out;
   }
 

@@ -104,13 +104,18 @@
 
   SCENES.push({ name: '日落海岸', draw(ctx, W, H, rand, m, dpr) {
     const horizon = Math.round(H * 0.7);
+    // 12-03 调亮候选：a = 黄金时刻（天更亮，紫变玫红）；b = 粉橙晚霞（再亮一档，上面是薰衣草紫）
+    const TONE = { '': ['#0d0426', '#2e0b55', '#7a1f73', '#e0406f', '#ff9a5a', '#3a0f5e', '#0a0320', '#1b0733', '#0a0216'],
+      a: ['#2a1464', '#5a2a8e', '#b0428f', '#ff6a7e', '#ffbe72', '#6a2a7e', '#2a1040', '#3a1650', '#1c0830'],
+      b: ['#5a4aa8', '#8a5ab8', '#d873a8', '#ff9a8e', '#ffd49a', '#8a4a8e', '#4a2a5e', '#5a2e6e', '#2e1440'] }[root.RRBg.tone || ''] || null;
+    const P = TONE || ['#0d0426', '#2e0b55', '#7a1f73', '#e0406f', '#ff9a5a', '#3a0f5e', '#0a0320', '#1b0733', '#0a0216'];
     // 天空
     const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-    sky.addColorStop(0, '#0d0426');
-    sky.addColorStop(0.35, '#2e0b55');
-    sky.addColorStop(0.62, '#7a1f73');
-    sky.addColorStop(0.82, '#e0406f');
-    sky.addColorStop(1, '#ff9a5a');
+    sky.addColorStop(0, P[0]);
+    sky.addColorStop(0.35, P[1]);
+    sky.addColorStop(0.62, P[2]);
+    sky.addColorStop(0.82, P[3]);
+    sky.addColorStop(1, P[4]);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, horizon);
 
@@ -171,7 +176,7 @@
       const bw = 14 + rand() * 34;
       const nearCenter = Math.abs(x - W / 2) < sunR * 0.9;
       const bh = (nearCenter ? 0.25 : 1) * (12 + rand() * (H * 0.09));
-      ctx.fillStyle = '#1b0733';
+      ctx.fillStyle = P[7];
       ctx.fillRect(x, horizon - bh, bw, bh);
       for (let wy = horizon - bh + 4; wy < horizon - 3; wy += 6) {
         for (let wx = x + 3; wx < x + bw - 3; wx += 5) {
@@ -188,8 +193,8 @@
 
     // 海面
     const sea = ctx.createLinearGradient(0, horizon, 0, H);
-    sea.addColorStop(0, '#3a0f5e');
-    sea.addColorStop(1, '#0a0320');
+    sea.addColorStop(0, P[5]);
+    sea.addColorStop(1, P[6]);
     ctx.fillStyle = sea;
     ctx.fillRect(0, horizon, W, H - horizon);
     // 太阳倒影
@@ -206,7 +211,7 @@
     ctx.fillRect(0, horizon, W, 1);
 
     // 棕榈剪影
-    ctx.fillStyle = '#0a0216';
+    ctx.fillStyle = P[8];
     const s = Math.max(0.6, Math.min(1.4, m / 700));
     palm(ctx, W * 0.04, H + 10, H * 0.62, 0.22, s, false);
     palm(ctx, W * 0.14, H + 10, H * 0.42, 0.05, s * 0.8, false);
@@ -530,6 +535,86 @@
     ctx.fillStyle = 'rgba(200,220,255,0.25)';
     for (let i = 0; i < 40; i++) ctx.fillRect(rand() * W, ground + rand() * (H - ground), 3, 1);
   } });
-  root.RRBg = { paint, scenes: () => SCENES.map((s) => s.name) };
+  // ---------- 晴天富士山（第 2 章，12-03 用户：换成晴天的富士山下）----------
+  // 蓝天白云、雪顶富士、山脚湖面倒影、两侧樱花枝和一座五重塔剪影。平涂分层，G 画风会再虚化、降饱和
+  SCENES.push({ name: '晴天富士', dim: 0.24, dimColor: '18,30,60', vig: 'rgba(10,24,50,0.3)', draw(ctx, W, H, rand, m) {
+    const lake = Math.round(H * 0.6);
+    ctx.fillStyle = grad(ctx, 0, lake, [[0, '#2a6fd6'], [0.5, '#6db7f2'], [1, '#d8f0ff']]);
+    ctx.fillRect(0, 0, W, lake);
+    // 太阳（左上）
+    const sx = W * 0.2, sy = H * 0.1, sr = m * 0.06;
+    glowDot(ctx, sx, sy, sr * 6, 'rgba(255,250,225,0.8)', 1);
+    ctx.fillStyle = '#fffbea'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    // 云
+    const cloud = (cx, cy, k, a) => {
+      const x = W * cx, y = H * cy, r = m * 0.06 * k;
+      ctx.fillStyle = 'rgba(255,255,255,' + a + ')';
+      ctx.beginPath(); ctx.ellipse(x, y, r * 2.4, r * 0.65, 0, 0, Math.PI * 2); ctx.ellipse(x - r, y - r * 0.3, r, r * 0.7, 0, 0, Math.PI * 2); ctx.ellipse(x + r * 0.8, y - r * 0.45, r * 1.15, r * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+    };
+    cloud(0.72, 0.12, 1, 0.9); cloud(0.4, 0.22, 0.7, 0.8); cloud(0.9, 0.3, 0.6, 0.75);
+    // 富士山：山体、雪顶（锯齿雪线）、右侧阴影面
+    const px = W * 0.56, pk = H * 0.2, half = W * 0.62, base = lake;
+    const ridge = (t) => pk + (base - pk) * Math.pow(t, 0.72); // t: 0 山顶 → 1 山脚
+    ctx.fillStyle = grad(ctx, pk, base, [[0, '#5d77b8'], [1, '#3d5a9a']]);
+    ctx.beginPath(); ctx.moveTo(px - half, base);
+    for (let t = 1; t >= 0; t -= 0.05) ctx.lineTo(px - half * t - W * 0.025 * (1 - t), ridge(t));
+    ctx.lineTo(px + W * 0.03, pk);
+    for (let t = 0; t <= 1; t += 0.05) ctx.lineTo(px + W * 0.03 + half * t, ridge(t));
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(30,45,95,0.35)'; // 背光面
+    ctx.beginPath(); ctx.moveTo(px + W * 0.02, pk);
+    for (let t = 0; t <= 1; t += 0.05) ctx.lineTo(px + W * 0.03 + half * t, ridge(t));
+    ctx.lineTo(px + W * 0.1, base); ctx.closePath(); ctx.fill();
+    const snow = 0.34;
+    ctx.fillStyle = '#f7fbff';
+    ctx.beginPath(); ctx.moveTo(px - W * 0.025, pk); ctx.lineTo(px + W * 0.03, pk);
+    for (let t = 0; t <= snow; t += 0.02) ctx.lineTo(px + W * 0.03 + half * t, ridge(t));
+    for (let k = 0; k <= 10; k++) { const t = snow * (1 - (k % 2) * 0.35 - rand() * 0.15); const u = 1 - k / 10; ctx.lineTo(px - half * snow + (2 * half * snow + W * 0.03) * u, ridge(t)); }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(170,190,225,0.55)'; // 雪的阴影面
+    ctx.beginPath(); ctx.moveTo(px + W * 0.03, pk); for (let t = 0; t <= snow; t += 0.02) ctx.lineTo(px + W * 0.03 + half * t, ridge(t)); ctx.lineTo(px + W * 0.05, ridge(snow * 0.8)); ctx.closePath(); ctx.fill();
+    // 山脚的远山和树林
+    ctx.fillStyle = '#2f6b62';
+    ctx.beginPath(); ctx.moveTo(0, lake);
+    for (let x = 0; x <= W; x += 10) ctx.lineTo(x, lake - H * 0.035 - Math.sin(x / 47) * H * 0.012 - rand() * 3);
+    ctx.lineTo(W, lake); ctx.closePath(); ctx.fill();
+    // 五重塔剪影（左）
+    const tx = W * 0.2, tb = lake - H * 0.02, tw = Math.max(16, m * 0.05);
+    ctx.fillStyle = '#1d3b45';
+    for (let k = 0; k < 5; k++) {
+      const y = tb - k * tw * 0.62, w = tw * (1.5 - k * 0.12);
+      ctx.fillRect(tx - tw * 0.32, y - tw * 0.62, tw * 0.64, tw * 0.62);
+      ctx.beginPath(); ctx.moveTo(tx - w / 2, y - tw * 0.5); ctx.lineTo(tx + w / 2, y - tw * 0.5); ctx.lineTo(tx + w * 0.32, y - tw * 0.72); ctx.lineTo(tx - w * 0.32, y - tw * 0.72); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillRect(tx - 1, tb - tw * 3.9, 2, tw * 0.8);
+    // 湖面和倒影
+    ctx.fillStyle = grad(ctx, lake, H, [[0, '#4f8fd0'], [1, '#1d4f8a']]);
+    ctx.fillRect(0, lake, W, H - lake);
+    ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#e8f3ff';
+    ctx.beginPath(); ctx.moveTo(px - half * 0.5, lake); ctx.lineTo(px, lake + (lake - pk) * 0.55); ctx.lineTo(px + half * 0.5, lake); ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 0; i < 60; i++) { const y = lake + 3 + Math.pow(rand(), 1.4) * (H - lake) * 0.7; ctx.fillRect(rand() * W, y, 4 + rand() * 16, 1.2); }
+    // 樱花枝（两侧上角伸进来）
+    const branch = (x0, y0, dir) => {
+      ctx.strokeStyle = '#4a2a35'; ctx.lineCap = 'round';
+      const pts = [];
+      ctx.lineWidth = Math.max(4, m * 0.012);
+      ctx.beginPath(); ctx.moveTo(x0, y0);
+      let x = x0, y = y0;
+      for (let k = 0; k < 6; k++) { x += dir * W * 0.06; y += H * (0.012 + rand() * 0.02); ctx.lineTo(x, y); pts.push([x, y]); }
+      ctx.stroke();
+      ctx.lineWidth = Math.max(2, m * 0.005);
+      for (const [bx, by] of pts) { ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + dir * W * 0.03, by + H * (rand() * 0.05 - 0.01)); ctx.stroke(); }
+      for (const [bx, by] of pts) for (let q = 0; q < 9; q++) {
+        const fx = bx + (rand() - 0.5) * W * 0.09, fy = by + (rand() - 0.35) * H * 0.05, r = m * (0.008 + rand() * 0.01);
+        ctx.fillStyle = rand() < 0.6 ? '#ffb7d0' : '#ff8fb8'; ctx.beginPath(); ctx.arc(fx, fy, r, 0, Math.PI * 2); ctx.fill();
+      }
+    };
+    branch(-W * 0.02, H * 0.02, 1);
+    branch(W * 1.02, H * 0.44, -1);
+    // 飘落的花瓣
+    for (let i = 0; i < 26; i++) { ctx.fillStyle = 'rgba(255,190,215,0.85)'; ctx.beginPath(); ctx.ellipse(rand() * W, rand() * H, 2.6, 1.5, rand() * 3, 0, Math.PI * 2); ctx.fill(); }
+  } });
+  root.RRBg = { paint, tone: '', scenes: () => SCENES.map((s) => s.name) };
 
 })(window);

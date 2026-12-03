@@ -404,7 +404,7 @@
       {
         id: 'ch2',
         name: 'TOKYO RAIN',
-        bg: 5, // 东京雨夜（11-30，原来用霓虹夜城）
+        bg: 6, // 晴天富士山（12-03 用户；11-30 起是东京雨夜 5，再早是霓虹夜城）
         // 第 2 章陪玩 Mika（设定见 docs/ch2-character.md，11-30 接入 9 张表情）
         girl: {
           name: 'Mika Tanaka',
