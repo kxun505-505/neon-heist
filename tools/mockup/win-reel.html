@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>过关弹窗 + 剧情视频列表 · 效果页</title>
+<!--
+  12-03 用户（只出 UI，不开发）：
+  过关弹窗：自动播放开关不管开没开，都显示插画缩略图。开着：先播插画或视频，再直接进下一关；关着：直接进下一关。
+  右下角女生打开的剧情列表：只放视频（插画已经合成进视频了），样式和选关数字一样左右滑动，数字换成视频缩略图。
+-->
+<style>
+  @font-face { font-family: 'Anton'; src: url(../../assets/fonts/anton.woff2) format('woff2'); }
+  :root { --ink: #1a0b2e; --cream: #fff4e0; --pink: #ff4f9a; --sun1: #ffc93c; --sun2: #ff8a4c; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #0d0620; color: var(--cream); font: 14px/1.4 -apple-system, "PingFang SC", sans-serif; }
+  .wrap { display: flex; gap: 22px; justify-content: center; align-items: flex-start; padding: 16px; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .cap { font: 400 18px/1 Anton, Impact, sans-serif; letter-spacing: 1px; color: var(--sun1); }
+  .note { width: 390px; font-size: 13px; color: #d8ccef; }
+  .phone { position: relative; width: 390px; height: 844px; border-radius: 34px; overflow: hidden; box-shadow: 0 0 0 6px #241536, 0 20px 60px rgba(0,0,0,.6); flex: none; }
+  .phone canvas.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dim { position: absolute; inset: 0; background: rgba(10,3,30,.55); }
+  .girl { position: absolute; right: -8px; bottom: 0; width: 62%; }
+  .girl img { width: 100%; display: block; }
+
+  /* 过关弹窗（和游戏现在的同一套：奶白卡片、墨色粗边、硬投影） */
+  .win { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); width: 330px; padding: 18px 18px 16px; background: var(--cream); color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 6px 0 var(--ink); text-align: center; }
+  .wt { margin: 0 0 4px; font: 400 26px/1.05 Anton, Impact, sans-serif; letter-spacing: 1px; text-shadow: 2px 2px 0 var(--pink); }
+  .rule { height: 4px; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); margin: 6px 40px 12px; }
+  .thumb { position: relative; display: block; width: 100%; height: 170px; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); cursor: pointer; padding: 0; background: #2a0f4a; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .tag { position: absolute; left: 8px; top: 8px; padding: 2px 7px 3px; font: 400 12px/1 Anton, Impact, sans-serif; letter-spacing: 1px; background: var(--pink); color: var(--cream); border: 2px solid var(--ink); border-radius: 4px; }
+  .thumb .how { position: absolute; right: 8px; bottom: 8px; padding: 3px 8px; font-weight: 800; font-size: 12px; background: rgba(26,11,46,.78); color: var(--cream); border-radius: 8px; }
+  .thumb .play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: rgba(255,244,224,.92); border: 3px solid var(--ink); }
+  .thumb .play::after { content: ''; position: absolute; left: 20px; top: 14px; border-left: 18px solid var(--ink); border-top: 11px solid transparent; border-bottom: 11px solid transparent; }
+  .thumb.stack::before { content: ''; position: absolute; inset: 0; }
+  .tog { display: flex; align-items: center; gap: 10px; margin: 14px auto 12px; border: 0; background: none; font-weight: 800; color: var(--ink); cursor: pointer; font-size: 14px; }
+  .sw { position: relative; width: 46px; height: 26px; border-radius: 13px; border: 2.5px solid var(--ink); background: #cfc6da; transition: background .15s; }
+  .sw i { position: absolute; top: 2px; left: 2px; width: 17px; height: 17px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); transition: left .15s; }
+  .tog.on .sw { background: #2fbf71; } .tog.on .sw i { left: 21px; }
+  .next { width: 100%; padding: 13px 0; border: 3px solid var(--ink); border-radius: 14px; font: 400 22px/1 Anton, Impact, sans-serif; letter-spacing: 1px; color: var(--ink);
+    background: linear-gradient(180deg, var(--sun1), var(--sun2)); box-shadow: 0 5px 0 var(--ink); cursor: pointer; }
+  .flow { margin-top: 10px; font-size: 12px; font-weight: 700; color: #6a5a80; min-height: 17px; }
+
+  /* 剧情视频列表：从底部升起，样式和选关数字条一样左右滑动，数字换成视频封面 */
+  .reel { position: absolute; left: 0; right: 0; bottom: 0; height: 44%; background: var(--cream); color: var(--ink); border-top: 3px solid var(--ink); border-radius: 18px 18px 0 0;
+    display: flex; flex-direction: column; padding-top: 12px; }
+  .rh { display: flex; align-items: center; gap: 10px; padding: 0 14px; }
+  .face { width: 46px; height: 46px; border-radius: 50%; overflow: hidden; border: 3px solid var(--ink); background: var(--pink); flex: none; }
+  .face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 6%; transform: scale(2.3); transform-origin: 50% 8%; }
+  .rh b { font: 400 18px/1 Anton, Impact, sans-serif; letter-spacing: 1px; display: block; }
+  .rh span { font-size: 12px; font-weight: 700; opacity: .7; }
+  .rh .x { margin-left: auto; width: 36px; height: 36px; border-radius: 10px; border: 2.5px solid var(--ink); background: #fff; font: 900 18px/1 sans-serif; box-shadow: 0 3px 0 var(--ink); }
+  .vstrip { flex: 1; display: flex; align-items: center; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 calc(50% - 62px); overscroll-behavior-x: contain; }
+  .vstrip::-webkit-scrollbar { display: none; }
+  .vc { flex: none; scroll-snap-align: center; width: 124px; display: flex; flex-direction: column; align-items: center; gap: 6px; transform: scale(.78); opacity: .55; transition: transform .15s, opacity .15s; cursor: pointer; }
+  .vc.c { transform: scale(1.06); opacity: 1; }
+  .vc .pv { position: relative; width: 124px; height: 200px; border: 3px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 0 4px 0 var(--ink); background: #2a0f4a; }
+  .vc .pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vc .pv .play { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: rgba(255,244,224,.9); border: 2.5px solid var(--ink); }
+  .vc .pv .play::after { content: ''; position: absolute; left: 14px; top: 10px; border-left: 14px solid var(--ink); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+  .vc .nw { position: absolute; left: 6px; top: 6px; padding: 1px 6px 2px; font: 400 11px/1 Anton, Impact, sans-serif; background: var(--pink); color: var(--cream); border: 2px solid var(--ink); border-radius: 4px; }
+  .vc .lb { font: 400 15px/1 Anton, Impact, sans-serif; letter-spacing: 1px; }
+  .vc .sub { font-size: 11px; font-weight: 700; opacity: .65; margin-top: -3px; white-space: nowrap; }
+  .vc.c .lb { color: #b0123a; }
+  .rf { text-align: center; font-size: 12px; font-weight: 700; color: #6a5a80; padding: 4px 0 max(14px, env(safe-area-inset-bottom)); }
+  .toast { position: absolute; left: 50%; top: 14%; transform: translateX(-50%); padding: 8px 12px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--cream); color: var(--ink);
+    font-weight: 800; box-shadow: 0 4px 0 var(--ink); opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; z-index: 9; }
+  .toast.on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .vc, .sw, .sw i { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="col">
+    <div class="cap">① 过关 · 自动播放开着</div>
+    <div class="phone" data-bg="0"><canvas class="bg"></canvas><div class="dim"></div>
+      <div class="win">
+        <h2 class="wt">SUNSET COAST · 12 CLEAR</h2><div class="rule"></div>
+        <button class="thumb" data-kind="img"><img src="../../assets/ch1/story/ch1-12-p1.webp" style="object-position:50% 18%" alt=""><span class="tag">新剧情</span><span class="how">点击翻看 · 2 页</span></button>
+        <button class="tog on"><span class="sw"><i></i></span>过关后自动播放剧情</button>
+        <button class="next">下一关 ›</button>
+        <div class="flow"></div>
+      </div>
+      <div class="toast"></div>
+    </div>
+    <div class="note">开关开着：缩略图照样显示。点"下一关"→ 先播这一关的剧情（插画或视频）→ 播完直接进第 13 关。点缩略图也是播剧情，播完同样直接进下一关。</div>
+  </div>
+
+  <div class="col">
+    <div class="cap">② 过关 · 自动播放关着</div>
+    <div class="phone" data-bg="0"><canvas class="bg"></canvas><div class="dim"></div>
+      <div class="win">
+        <h2 class="wt">SUNSET COAST · 15 CLEAR</h2><div class="rule"></div>
+        <button class="thumb" data-kind="video"><img src="../../assets/ch1/story/v03-poster.jpg" style="object-position:50% 30%" alt=""><i class="play"></i><span class="tag">新剧情视频</span><span class="how">▶ 点击播放</span></button>
+        <button class="tog"><span class="sw"><i></i></span>过关后自动播放剧情</button>
+        <button class="next">下一关 ›</button>
+        <div class="flow"></div>
+      </div>
+      <div class="toast"></div>
+    </div>
+    <div class="note">开关关着：缩略图也显示（原来关着时会藏起来，现在不藏）。点"下一关"→ 直接进第 16 关。想看剧情就点缩略图。困难关的缩略图是视频封面，中间有播放键。</div>
+  </div>
+
+  <div class="col">
+    <div class="cap">③ 点右下女生 · 只放剧情视频</div>
+    <div class="phone" data-bg="9"><canvas class="bg"></canvas>
+      <div class="girl"><img src="../../assets/ch2/girl/idle.webp" alt=""></div>
+      <div class="reel">
+        <div class="rh"><span class="face"><img src="../../assets/ch2/girl/idle.webp" alt=""></span><div><b>STORY REELS</b><span>Mika：想重看哪一段？</span></div><button class="x">×</button></div>
+        <div class="vstrip" id="vstrip"></div>
+        <div class="rf">往左滑看更早的 · 点封面直接播放</div>
+      </div>
+      <div class="toast"></div>
+    </div>
+    <div class="note">只放每环第 5 关的视频（插画已经合成在里面）。样式和选关数字条一样：只放已解锁的，默认停在最新一段（最右边），往左滑看更早的；中间那张最大，点任何一张直接播放。没看过的贴 NEW。</div>
+  </div>
+</div>
+
+<script src="../../src/bg.js"></script>
+<script>
+(function () {
+  'use strict';
+  document.querySelectorAll('.phone').forEach((ph) => { const c = ph.querySelector('canvas.bg'); RRBg.paint(c, 390, 844, 2, null, +ph.dataset.bg); });
+  const toast = (ph, s) => { const t = ph.querySelector('.toast'); t.textContent = s; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 1800); };
+
+  // 过关弹窗：开关 + 下一关的流程
+  document.querySelectorAll('.win').forEach((w) => {
+    const ph = w.closest('.phone'), tog = w.querySelector('.tog'), flow = w.querySelector('.flow'), vid = w.querySelector('.thumb').dataset.kind === 'video';
+    const say = () => { flow.textContent = tog.classList.contains('on') ? '下一关：先播剧情' + (vid ? '视频' : '插画') + '，播完直接进游戏' : '下一关：直接进游戏'; };
+    tog.addEventListener('click', () => { tog.classList.toggle('on'); say(); });
+    w.querySelector('.next').addEventListener('click', () => toast(ph, tog.classList.contains('on') ? '▶ 播放剧情 → 进入下一关' : '进入下一关'));
+    w.querySelector('.thumb').addEventListener('click', () => toast(ph, '▶ 播放剧情 → 进入下一关'));
+    say();
+  });
+
+  // 剧情视频条：已解锁的视频，默认停在最新一段
+  const V = [
+    ['v01-poster.jpg', 'ch1', 'LV 5', '书房惊魂', 1], ['v02-poster.jpg', 'ch1', 'LV 10', '联手承诺', 1], ['v03-poster.jpg', 'ch1', 'LV 15', '红色高跟鞋', 1], ['v04-poster.jpg', 'ch1', 'LV 20', '新的开始', 1],
+    ['ch2-v01-poster.jpg', 'ch2', 'LV 25', '东京潜入', 1], ['ch2-v02-poster.jpg', 'ch2', 'LV 30', '地下拍卖会', 0],
+  ];
+  const st = document.getElementById('vstrip'), ph3 = st.closest('.phone');
+  V.forEach(([f, ch, lv, t, seen]) => {
+    const d = document.createElement('div'); d.className = 'vc';
+    d.innerHTML = '<div class="pv"><img src="../../assets/' + ch + '/story/' + f + '" alt=""><i class="play"></i>' + (seen ? '' : '<span class="nw">NEW</span>') + '</div><div class="lb">' + lv + '</div><div class="sub">' + t + '</div>';
+    d.addEventListener('click', () => toast(ph3, '▶ 播放 ' + lv + ' · ' + t));
+    st.appendChild(d);
+  });
+  const mark = () => { const mid = st.scrollLeft + st.clientWidth / 2; let best = null, bd = 1e9;
+    st.querySelectorAll('.vc').forEach((b) => { const dd = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (dd < bd) { bd = dd; best = b; } });
+    st.querySelectorAll('.vc.c').forEach((b) => b.classList.remove('c')); if (best) best.classList.add('c'); };
+  st.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+  requestAnimationFrame(() => { st.scrollLeft = st.scrollWidth; mark(); });
+})();
+</script>
+</body>
+</html>
