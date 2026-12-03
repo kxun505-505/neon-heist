@@ -125,6 +125,30 @@
     urls.forEach((u) => { if (!u || preloaded[u]) return; const im = new Image(); im.decoding = 'async'; im.src = u; preloaded[u] = im; });
     // 视频只先拿开头一小段，进剧情时能马上开始播
     if (st.video && !preloaded[st.video]) { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.src = st.video; preloaded[st.video] = v; }
+    // 离线缓存（sw.js）：视频要整段存进手机，断网才能播；图片在上面下载时 sw.js 就顺手存了
+    if (st.video) cacheMedia([st.video, st.poster]);
+  }
+  const pendingCache = [];
+  function cacheMedia(urls) {
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+    if (sw) sw.postMessage({ type: 'cache', urls }); else pendingCache.push(...urls);
+  }
+  // 已解锁的剧情（相册、点女生回看都能看到的）全部存进手机：开机 4 秒后在后台存，sw.js 里已经有的会跳过
+  function cacheUnlocked() {
+    const urls = [];
+    for (let n = 0; n < LEVELS.length; n++) {
+      const st = storyOf(n), ch = chapterOf(n);
+      if (!st || !storyUnlocked(n)) continue;
+      if (st.pages) st.pages.forEach((pg) => urls.push(pg.img)); else urls.push(st.video, st.poster);
+      if (ch.thumbs && ch.thumbs[n]) urls.push(ch.thumbs[n][0]);
+    }
+    if (urls.length) cacheMedia(urls);
+  }
+  setTimeout(cacheUnlocked, 4000);
+  // 12-02 用户：断网也能看。注册 sw.js；第一次打开时 sw 还没接管，等它接管后把排队的视频补存
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* 不支持就当普通网页 */ });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (pendingCache.length) cacheMedia(pendingCache.splice(0)); else cacheUnlocked(); });
   }
   function loadLevel(n) {
     preloadStory(n); preloadStory(n + 1);
