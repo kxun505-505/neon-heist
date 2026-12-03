@@ -220,7 +220,7 @@
     Girl.syncHit();
     scale = f.scale; ox = f.ox; oy = f.oy;
     const cx = ox + bounds.cx * scale, cy = oy + bounds.cy * scale;
-    RRBg.tone = (location.search.match(/[?&]tone=([ab])/) || [])[1] || ''; // 12-03 日落海岸调亮的候选，只是预览
+    RRBg.tone = (location.search.match(/[?&]tone=(a|b|old)\b/) || [])[1] || 'b'; // 12-03 日落海岸默认粉橙晚霞（b），?tone=a / old 预览别的
     RRBg.paint(bg, W, H, DPR, GLOOK ? null : { x: cx, y: cy, r: Math.max(bounds.w, bounds.h) * scale * 0.62 }, bgIndex); // G：海报要亮，棋盘后面不压暗
     if (REAL) bakeGrade();
   }

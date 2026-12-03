@@ -104,10 +104,11 @@
 
   SCENES.push({ name: '日落海岸', draw(ctx, W, H, rand, m, dpr) {
     const horizon = Math.round(H * 0.7);
-    // 12-03 调亮候选：a = 黄金时刻（天更亮，紫变玫红）；b = 粉橙晚霞（再亮一档，上面是薰衣草紫）
-    const TONE = { '': ['#0d0426', '#2e0b55', '#7a1f73', '#e0406f', '#ff9a5a', '#3a0f5e', '#0a0320', '#1b0733', '#0a0216'],
+    // 12-03 调亮候选：a = 黄金时刻（天更亮，紫变玫红）；b = 粉橙晚霞（再亮一档，上面是薰衣草紫）。
+    // 12-03 用户选了 b，默认用它；old 是原来的深紫版（?tone=old 还能看）
+    const TONE = { old: ['#0d0426', '#2e0b55', '#7a1f73', '#e0406f', '#ff9a5a', '#3a0f5e', '#0a0320', '#1b0733', '#0a0216'],
       a: ['#2a1464', '#5a2a8e', '#b0428f', '#ff6a7e', '#ffbe72', '#6a2a7e', '#2a1040', '#3a1650', '#1c0830'],
-      b: ['#5a4aa8', '#8a5ab8', '#d873a8', '#ff9a8e', '#ffd49a', '#8a4a8e', '#4a2a5e', '#5a2e6e', '#2e1440'] }[root.RRBg.tone || ''] || null;
+      b: ['#5a4aa8', '#8a5ab8', '#d873a8', '#ff9a8e', '#ffd49a', '#8a4a8e', '#4a2a5e', '#5a2e6e', '#2e1440'] }[root.RRBg.tone || 'b'] || null;
     const P = TONE || ['#0d0426', '#2e0b55', '#7a1f73', '#e0406f', '#ff9a5a', '#3a0f5e', '#0a0320', '#1b0733', '#0a0216'];
     // 天空
     const sky = ctx.createLinearGradient(0, 0, 0, horizon);
