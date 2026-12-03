@@ -232,8 +232,13 @@
       // G：海报漫画的背景是亮的。轻微虚化（远景），稍降一点饱和度让圆环最突出，再整体提亮、加暖
       // 12-03：漫画画法的背景（墨线、网点）不虚化，否则线条糊掉就没有漫画感了
       if (!RRBg.crisp(bgIndex)) {
-        const tmp = document.createElement('canvas'); tmp.width = Math.round(w / 2.5); tmp.height = Math.round(h / 2.5);
-        tmp.getContext('2d').drawImage(bg, 0, 0, tmp.width, tmp.height); x.imageSmoothingQuality = 'high'; x.clearRect(0, 0, w, h); x.drawImage(tmp, 0, 0, w, h);
+        // 虚化强的场景分两次缩放（一次缩太狠，Safari 放大回来会出像素块）
+        const k = RRBg.soft(bgIndex);
+        for (const f of k > 2.5 ? [k, k / 2] : [k]) {
+          const tmp = document.createElement('canvas'); tmp.width = Math.round(w / f); tmp.height = Math.round(h / f);
+          const tc = tmp.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(bg, 0, 0, tmp.width, tmp.height);
+          x.imageSmoothingQuality = 'high'; x.clearRect(0, 0, w, h); x.drawImage(tmp, 0, 0, w, h);
+        }
       }
       x.globalCompositeOperation = 'saturation'; x.fillStyle = 'rgba(128,128,128,0.18)'; x.fillRect(0, 0, w, h);
       x.globalCompositeOperation = 'screen'; x.fillStyle = DAY ? 'rgba(255,240,220,0.12)' : 'rgba(255,170,140,0.22)'; x.fillRect(0, 0, w, h);

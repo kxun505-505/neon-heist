@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>沙滩排球选关 · 效果页</title>
+<!--
+  12-03 用户需求的效果页（不接进游戏）：
+  - 一张沙滩排球画面：男主 + 女主们 + Vivian，另留第 61、81 关两个位置
+  - 第 1 关就有 Nico、Kira、Vivian；第 21 关 Mika 出现；第 41 关 Margaux；第 61、81 关两位待定
+  - 选中的女生身后有缓慢渐变闪烁的光；底部是她那一章的 20 关；旁边可以把她的场景设成背景
+  - Vivian 一直在，但点不了
+  立绘：Kira、Mika 用现成的半身立绘示意；其余是剪影占位，正式图按 docs/beach-select-gpt.md 出
+-->
+<style>
+  @font-face { font-family: 'Anton'; src: url(../../assets/fonts/anton.woff2) format('woff2'); }
+  :root { --ink: #1a0b2e; --cream: #fff4e0; --pink: #ff4f9a; --sun1: #ffc93c; --sun2: #ff8a4c; --night: #2a0f4a; --cash: #2fbf71; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0d0620; color: var(--cream); font: 14px/1.4 -apple-system, "PingFang SC", sans-serif; }
+  .wrap { display: flex; gap: 24px; justify-content: center; align-items: flex-start; padding: 16px; flex-wrap: wrap; }
+  .phone { position: relative; width: 390px; height: 844px; border-radius: 34px; overflow: hidden; background: #000; box-shadow: 0 0 0 6px #241536, 0 20px 60px rgba(0,0,0,.6); flex: none; }
+  @media (max-width: 430px) { .wrap { padding: 0; } .phone { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; } .side { display: none; } }
+
+  /* 上半：沙滩排球 */
+  .court { position: absolute; left: 0; right: 0; top: 0; height: 58%; overflow: hidden; }
+  .court canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .net { position: absolute; left: -2%; right: -2%; top: 30%; height: 15%; pointer-events: none; }
+  .head { position: absolute; left: 12px; right: 12px; top: max(12px, env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px; z-index: 5; }
+  .x { width: 40px; height: 40px; border-radius: 12px; border: 2.5px solid var(--ink); background: var(--cream); color: var(--ink); font: 900 20px/1 sans-serif; box-shadow: 0 4px 0 var(--ink); }
+  .ttl { font: 400 22px/1 Anton, Impact, sans-serif; letter-spacing: 1px; color: var(--cream); text-shadow: 2px 3px 0 var(--ink); }
+
+  .slot { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+  .slot .fig { position: relative; width: 100%; aspect-ratio: 3 / 4; }
+  .slot .fig img, .slot .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; filter: drop-shadow(0 3px 0 rgba(26,11,46,.7)); }
+  /* 身后的光：选中时缓慢渐变闪烁；已解锁未选中只有一圈很淡的光，告诉玩家能点 */
+  .slot .glow { position: absolute; left: 50%; top: 42%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, rgba(255,201,60,.85) 0%, rgba(255,79,154,.55) 38%, rgba(255,79,154,0) 68%); }
+  .slot.open .glow { opacity: .18; }
+  .slot.sel .glow { animation: pulse 2.8s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: .35; transform: translate(-50%, -50%) scale(.92); filter: hue-rotate(0deg); } 50% { opacity: .9; transform: translate(-50%, -50%) scale(1.05); filter: hue-rotate(-25deg); } }
+  .slot .tag { margin-top: -10px; position: relative; z-index: 2; padding: 3px 8px 4px; font: 400 12px/1 Anton, Impact, sans-serif; letter-spacing: 1px; border: 2px solid var(--ink); border-radius: 4px;
+    background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 var(--ink); white-space: nowrap; }
+  .slot.sel .tag { background: linear-gradient(180deg, var(--sun1), var(--sun2)); }
+  .slot.locked { cursor: default; }
+  .slot.locked .fig svg { filter: none; }
+  .slot.locked .tag { background: #3a2a52; color: #c8b8e8; }
+  .slot.vivian { cursor: not-allowed; }
+  .slot.vivian .tag { background: #fff; color: #b0123a; }
+  .slot.vivian .fig { filter: saturate(.75) brightness(.92); }
+  .slot.nico { cursor: default; }
+  .slot.nico .tag { background: #1a0b2e; color: var(--cream); border-color: var(--cream); }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%, 60% { transform: translateX(calc(-50% - 6px)); } 40%, 80% { transform: translateX(calc(-50% + 6px)); } }
+  .pop { animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { 0% { transform: translateX(-50%) scale(.3); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+  .toast { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 9; padding: 8px 12px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--cream); color: var(--ink); font-weight: 800;
+    box-shadow: 0 4px 0 var(--ink); opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+
+  /* 下半：关卡和背景 */
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; padding: 12px 12px max(12px, env(safe-area-inset-bottom)); background: var(--cream); color: var(--ink);
+    border-top: 3px solid var(--ink); border-radius: 18px 18px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .ph { display: flex; align-items: baseline; gap: 8px; }
+  .ph b { font: 400 20px/1 Anton, Impact, sans-serif; letter-spacing: 1px; }
+  .ph span { font-weight: 700; opacity: .7; }
+  .ph em { margin-left: auto; font-style: normal; font-weight: 800; font-size: 12px; padding: 2px 6px; border-radius: 6px; background: var(--ink); color: var(--cream); }
+  .row { display: flex; gap: 10px; flex: 1; min-height: 0; }
+  .grid { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; align-content: start; }
+  .lv { position: relative; aspect-ratio: 1; border: 2.5px solid var(--ink); border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 400 17px/1 Anton, Impact, sans-serif;
+    background: #fff; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+  .lv.done { background: #7be3a6; }
+  .lv.done::after { content: '✓'; position: absolute; right: 3px; top: 1px; font: 900 10px/1 sans-serif; }
+  .lv.cur { background: linear-gradient(180deg, var(--sun1), var(--sun2)); animation: cur 1.6s ease-in-out infinite; }
+  @keyframes cur { 50% { transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); } }
+  .lv.lock { background: #e6dcef; color: #9a8db0; box-shadow: 0 2px 0 #9a8db0; border-color: #9a8db0; cursor: default; }
+  .lv.hard::before { content: '困难'; position: absolute; bottom: 2px; font: 800 8px/1 sans-serif; color: #b0123a; }
+  .lv.lock.hard::before { color: #9a8db0; }
+  .bgc { width: 96px; flex: none; display: flex; flex-direction: column; gap: 6px; }
+  .bgc .lab { font-weight: 800; font-size: 12px; }
+  .bgc canvas { width: 96px; height: 150px; border: 2.5px solid var(--ink); border-radius: 10px; box-shadow: 0 3px 0 var(--ink); display: block; }
+  .bgc button { border: 2.5px solid var(--ink); border-radius: 10px; padding: 7px 4px; font-weight: 900; background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+  .bgc button.on { background: var(--ink); color: var(--cream); }
+
+  /* 右侧说明（只在电脑上显示） */
+  .side { width: 360px; color: #e8dcff; }
+  .side h2 { font: 400 22px/1.2 Anton, Impact, sans-serif; letter-spacing: 1px; color: var(--sun1); margin: 4px 0 10px; }
+  .side .sim { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .side .sim button { border: 2px solid #ffc93c; background: transparent; color: #ffc93c; border-radius: 8px; padding: 6px 8px; font-weight: 800; cursor: pointer; }
+  .side .sim button.on { background: #ffc93c; color: #1a0b2e; }
+  .side table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  .side td { border-top: 1px solid #3a2a52; padding: 6px 4px; vertical-align: top; }
+  .side td:first-child { color: #ffc93c; white-space: nowrap; font-weight: 700; }
+  .mob { display: none; gap: 4px; align-items: center; font-size: 11px; font-weight: 800; color: #7a6a90; }
+  .mob button { border: 2px solid var(--ink); background: var(--cream); color: var(--ink); border-radius: 8px; padding: 4px 6px; font-weight: 800; font-size: 11px; box-shadow: 0 2px 0 var(--ink); }
+  .mob button.on { background: var(--sun1); }
+  @media (max-width: 430px) { .mob { display: flex; } }
+  @media (prefers-reduced-motion: reduce) { .slot.sel .glow { animation: none; opacity: .7; } .lv.cur { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="phone">
+    <div class="court" id="court">
+      <canvas id="beach"></canvas>
+      <svg class="net" viewBox="0 0 400 60" preserveAspectRatio="none">
+        <rect x="0" y="4" width="400" height="7" fill="#fff4e0" stroke="#1a0b2e" stroke-width="2"/>
+        <g stroke="#1a0b2e" stroke-width="1" opacity=".55">
+          <path d="M0 22H400M0 34H400M0 46H400"/>
+          <path d="M10 11V56M30 11V56M50 11V56M70 11V56M90 11V56M110 11V56M130 11V56M150 11V56M170 11V56M190 11V56M210 11V56M230 11V56M250 11V56M270 11V56M290 11V56M310 11V56M330 11V56M350 11V56M370 11V56M390 11V56"/>
+        </g>
+        <rect x="0" y="54" width="400" height="4" fill="#fff4e0" stroke="#1a0b2e" stroke-width="1.5"/>
+      </svg>
+      <div class="head"><button class="x" aria-label="关闭">×</button><div class="ttl">SUNSET VOLLEY</div></div>
+      <div id="slots"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><b id="chName">SUNSET COAST</b><span id="chGirl">Kira</span><em id="chProg">0/20</em></div>
+      <div class="row">
+        <div class="grid" id="grid"></div>
+        <div class="bgc">
+          <div class="lab">她的场景</div>
+          <canvas id="thumb" width="192" height="300"></canvas>
+          <button id="useBg">设为背景</button>
+        </div>
+      </div>
+      <div class="mob">演示进度：<span id="mob" style="display:flex;gap:4px"></span></div>
+    </div>
+  </div>
+
+  <div class="side">
+    <h2>沙滩排球选关 · 效果页</h2>
+    <div>模拟玩家打到第几关：</div>
+    <div class="sim" id="sim"></div>
+    <table>
+      <tr><td>打开方式</td><td>点左上角关卡条打开（替换现在的选关面板）。开游戏照旧直接进当前关。</td></tr>
+      <tr><td>默认选中</td><td>当前关卡所在章节的女主，她身后的光缓慢闪。</td></tr>
+      <tr><td>点已解锁的女生</td><td>光移到她身上，底部换成她那一章的 20 关，右边换成她的场景。</td></tr>
+      <tr><td>没解锁的位置</td><td>剪影 + "LV 21" 之类的牌子，点了会抖一下，提示通关前一章。</td></tr>
+      <tr><td>刚解锁的一刻</td><td>剪影翻成真人、弹一下，只弹一次。</td></tr>
+      <tr><td>Vivian</td><td>站在网对面拿着球，一直都在，点不了：她抖一下，冒一句"她不跟你一队"。</td></tr>
+      <tr><td>Nico</td><td>男主站中间，只是画面的一部分，不能点。</td></tr>
+      <tr><td>背景</td><td>"设为背景"后，所有关卡都用这个场景；再点一次换回"跟章节走"。</td></tr>
+      <tr><td>立绘</td><td>Kira、Mika 先用现成的半身立绘示意。正式图要出全身比基尼排球图，见 docs/beach-select-gpt.md。</td></tr>
+    </table>
+  </div>
+</div>
+
+<script src="../../src/bg.js"></script>
+<script>
+(function () {
+  'use strict';
+  const PER = 20;
+  // 章节：女主、场景（bg.js 场景号）、解锁关卡
+  const CH = [
+    { name: 'SUNSET COAST', girl: 'Kira', img: '../../assets/ch1/girl/idle.webp', bg: 0, color: '#ff8a4c' },
+    { name: 'TOKYO RAIN', girl: 'Mika', img: '../../assets/ch2/girl/idle.webp', bg: 7, color: '#ff4f9a' },
+    { name: 'PARIS GOLD', girl: 'Margaux', img: null, bg: 2, color: '#2fbf71', note: '场景待做，先用金色海滩占位' },
+    { name: 'CHAPTER 4', girl: '???', img: null, bg: 3, color: '#4f9dff' },
+    { name: 'CHAPTER 5', girl: '???', img: null, bg: 1, color: '#a274ff' },
+  ];
+  // 画面里的位置（court 区域的百分比）。网在 30%-45% 高度，Vivian 在网对面、画得小
+  const POS = [
+    { ch: 0, x: 27, bottom: 0, w: 46 },     // Kira 前排左
+    { ch: 1, x: 80, bottom: 0, w: 44 },     // Mika 前排右
+    { ch: 2, x: 14, bottom: 30, w: 30 },    // Margaux 后排左
+    { ch: 3, x: 86, bottom: 30, w: 30 },    // 第 61 关
+    { ch: 4, x: 36, bottom: 33, w: 26 },    // 第 81 关
+  ];
+  const NICO = { x: 54, bottom: 8, w: 34 }, VIV = { x: 70, bottom: 54, w: 24 };
+
+  let cleared = 0, sel = 0, bgPick = null;
+  const $ = (id) => document.getElementById(id);
+  const unlocked = (c) => c === 0 || cleared >= c * PER;
+  const curChap = () => Math.min(4, Math.floor(Math.min(cleared, 99) / PER));
+
+  // 剪影（没解锁 / 还没出图的人）
+  const sil = (fill, label) => '<svg viewBox="0 0 120 160"><path d="M60 10c12 0 21 10 21 23s-9 24-21 24-21-11-21-24 9-23 21-23zM50 56h20v8c18 4 30 30 32 96H18c2-66 14-92 32-96z" fill="' + fill + '" stroke="#1a0b2e" stroke-width="3"/>' +
+    (label ? '<text x="60" y="120" text-anchor="middle" font-family="Anton,Impact" font-size="20" fill="#fff4e0" opacity=".85">' + label + '</text>' : '') + '</svg>';
+
+  function slotEl(cls, p, inner, tag) {
+    const d = document.createElement('div');
+    d.className = 'slot ' + cls;
+    d.style.left = p.x + '%'; d.style.bottom = p.bottom + '%'; d.style.width = p.w + '%';
+    d.innerHTML = '<div class="glow"></div><div class="fig">' + inner + '</div><div class="tag">' + tag + '</div>';
+    return d;
+  }
+
+  let shownOpen = {};
+  function drawSlots() {
+    const box = $('slots'); box.innerHTML = '';
+    // Vivian：网对面，第 1 关就在，点不了
+    const v = slotEl('vivian', VIV, sil('#f4f0f4', '') + '<svg viewBox="0 0 120 160" style="position:absolute;inset:0"><circle cx="92" cy="70" r="12" fill="#fff4e0" stroke="#1a0b2e" stroke-width="3"/><path d="M84 66q8 4 16 0M84 74q8-4 16 0" stroke="#1a0b2e" stroke-width="1.5" fill="none"/><path d="M48 156l-6 4h14z M72 156l-6 4h14z" fill="#e0102e" stroke="#1a0b2e" stroke-width="2"/></svg>', 'VIVIAN');
+    v.addEventListener('click', () => { v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake'); toast('Vivian 不跟你一队。'); });
+    box.appendChild(v);
+    // 后排先画，前排压在上面
+    [...POS].sort((a, b) => b.bottom - a.bottom).forEach((p) => {
+      const c = CH[p.ch], open = unlocked(p.ch);
+      const inner = open ? (c.img ? '<img src="' + c.img + '" alt="' + c.girl + '">' : sil(c.color, c.girl === '???' ? '?' : 'ART')) : sil('#2a1a42', '');
+      const d = slotEl((open ? 'open' : 'locked') + (sel === p.ch ? ' sel' : ''), p, inner, open ? c.girl.toUpperCase() : '🔒 LV ' + (p.ch * PER + 1));
+      if (open && shownOpen[p.ch] === false) d.classList.add('pop'); // 刚解锁：弹一下
+      shownOpen[p.ch] = open;
+      d.addEventListener('click', () => {
+        if (!open) { d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); toast('通关第 ' + (p.ch * PER) + ' 关解锁'); return; }
+        sel = p.ch; render();
+      });
+      box.appendChild(d);
+      if (p.ch === 0) { // Nico 跟 Kira 同时出现，站在中间
+        const n = slotEl('nico', NICO, sil('#3b2a2a', 'NICO'), 'NICO');
+        box.appendChild(n);
+      }
+    });
+  }
+
+  function drawGrid() {
+    const g = $('grid'), c = CH[sel], base = sel * PER; g.innerHTML = '';
+    let done = 0;
+    for (let i = 0; i < PER; i++) {
+      const n = base + i, b = document.createElement('div');
+      const st = n < cleared ? 'done' : n === cleared ? 'cur' : 'lock';
+      if (st === 'done') done++;
+      b.className = 'lv ' + st + ((i % 5) === 4 ? ' hard' : '');
+      b.textContent = st === 'lock' ? '🔒' : (i + 1);
+      b.title = 'LEVEL ' + (n + 1);
+      b.addEventListener('click', () => { if (st !== 'lock') toast('进入 ' + c.name + ' · ' + (i + 1)); });
+      g.appendChild(b);
+    }
+    $('chName').textContent = c.name; $('chGirl').textContent = c.girl; $('chProg').textContent = done + '/' + PER;
+    RRBg.paint($('thumb'), 96, 150, 2, null, c.bg);
+    const on = bgPick === sel;
+    $('useBg').textContent = on ? '✓ 使用中' : '设为背景'; $('useBg').classList.toggle('on', on);
+  }
+  $('useBg').addEventListener('click', () => { bgPick = bgPick === sel ? null : sel; drawGrid(); toast(bgPick == null ? '背景跟章节走' : '所有关卡用 ' + CH[sel].name + ' 的场景'); });
+
+  let tt = 0;
+  function toast(s) { const t = $('toast'); t.textContent = s; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1600); }
+
+  function drawBeach() {
+    const cv = $('beach'), r = $('court').getBoundingClientRect();
+    RRBg.paint(cv, r.width, r.height, Math.min(2, devicePixelRatio || 1), null, 4); // 白天海滩当球场
+  }
+
+  function render() { drawSlots(); drawGrid(); }
+
+  // 模拟进度
+  const STEPS = [[0, '第 1 关'], [20, '第 21 关'], [40, '第 41 关'], [60, '第 61 关'], [80, '第 81 关']];
+  function sim(box) {
+    box.innerHTML = '';
+    STEPS.forEach(([c, l]) => { const b = document.createElement('button'); b.textContent = l; b.classList.toggle('on', c === cleared);
+      b.addEventListener('click', () => { cleared = c; sel = curChap(); render(); sim($('sim')); sim($('mob')); }); box.appendChild(b); });
+  }
+  sim($('sim')); sim($('mob'));
+  drawBeach(); render();
+  addEventListener('resize', drawBeach);
+  window.__beach = { set: (c) => { cleared = c; sel = curChap(); render(); sim($('sim')); sim($('mob')); }, state: () => ({ cleared, sel, bgPick }) };
+})();
+</script>
+</body>
+</html>
