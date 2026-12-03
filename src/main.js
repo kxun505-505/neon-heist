@@ -230,8 +230,11 @@
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0);
     if (GLOOK) {
       // G：海报漫画的背景是亮的。轻微虚化（远景），稍降一点饱和度让圆环最突出，再整体提亮、加暖
-      const tmp = document.createElement('canvas'); tmp.width = Math.round(w / 2.5); tmp.height = Math.round(h / 2.5);
-      tmp.getContext('2d').drawImage(bg, 0, 0, tmp.width, tmp.height); x.imageSmoothingQuality = 'high'; x.clearRect(0, 0, w, h); x.drawImage(tmp, 0, 0, w, h);
+      // 12-03：漫画画法的背景（墨线、网点）不虚化，否则线条糊掉就没有漫画感了
+      if (!RRBg.crisp(bgIndex)) {
+        const tmp = document.createElement('canvas'); tmp.width = Math.round(w / 2.5); tmp.height = Math.round(h / 2.5);
+        tmp.getContext('2d').drawImage(bg, 0, 0, tmp.width, tmp.height); x.imageSmoothingQuality = 'high'; x.clearRect(0, 0, w, h); x.drawImage(tmp, 0, 0, w, h);
+      }
       x.globalCompositeOperation = 'saturation'; x.fillStyle = 'rgba(128,128,128,0.18)'; x.fillRect(0, 0, w, h);
       x.globalCompositeOperation = 'screen'; x.fillStyle = DAY ? 'rgba(255,240,220,0.12)' : 'rgba(255,170,140,0.22)'; x.fillRect(0, 0, w, h);
       x.restore();
