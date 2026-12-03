@@ -918,3 +918,17 @@ body:has(.overlay.show) .girlhit i { pointer-events: none; }
 img { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 button img, .wstory img, .rlhero img, .rlcell img, .ph img, #storyImg, #viewImg { pointer-events: none; }
 button, .wstory, .rlhero, .rlcell { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* 12-02：过关缩略图下载好之前不显示（不闪上一关的旧图），用墨色网点底等着；断网时用陪玩的脸 + 提示 */
+.wstory.wait .wframe img { opacity: 0; }
+.wstory .wframe img { transition: opacity .18s; }
+.wstory.wait .wframe { background: radial-gradient(rgba(255,244,224,0.14) 1px, transparent 1.4px) 0 0 / 6px 6px, #2a1a44; }
+.wstory .wnet { display: none; position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 2; padding: 5px 8px; text-align: center;
+  font: 800 12px/1.3 -apple-system, system-ui, sans-serif; color: var(--cream, #fff4e0); background: rgba(26,11,46,0.85); border-radius: 6px; }
+.wstory.offline .wnet { display: block; }
+.wstory.offline .wframe img { filter: saturate(0.4) brightness(0.65); }
+.wstory.offline .wplay, .wstory.offline .whow { display: none; }
+.story .snet { display: none; position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 2; max-width: 80%; padding: 12px 16px;
+  text-align: center; font: 800 15px/1.4 -apple-system, system-ui, sans-serif; color: #fff4e0; background: rgba(26,11,46,0.88); border: 3px solid #fff4e0; border-radius: 10px; }
+.story.offline .snet { display: block; }
+.story.offline #storyImg { visibility: hidden; }
+.story.offline .sstage { background: radial-gradient(rgba(255,244,224,0.12) 1px, transparent 1.4px) 0 0 / 7px 7px, #1a0b2e; }

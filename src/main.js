@@ -116,7 +116,18 @@
   // 零件占地（含转动时扫过的凸钉和空夹套杆），排版和特效方向都用它
   let footprint = null;
 
+  // 12-02 用户：开始一关时就把这一关（过关后要看的）和下一关的剧情图先下载好，过关时不用等
+  const preloaded = {};
+  function preloadStory(n) {
+    const ch = chapterOf(n), st = storyOf(n);
+    if (!ch || !st) return;
+    const urls = (st.pages ? st.pages.map((p) => p.img) : [st.poster]).concat(ch.thumbs && ch.thumbs[n] ? [ch.thumbs[n][0]] : []);
+    urls.forEach((u) => { if (!u || preloaded[u]) return; const im = new Image(); im.decoding = 'async'; im.src = u; preloaded[u] = im; });
+    // 视频只先拿开头一小段，进剧情时能马上开始播
+    if (st.video && !preloaded[st.video]) { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.src = st.video; preloaded[st.video] = v; }
+  }
   function loadLevel(n) {
+    preloadStory(n); preloadStory(n + 1);
     levelIndex = n;
     const lv = LEVELS[n];
     G = C.build(lv);
@@ -522,8 +533,19 @@
     winWatched = false;
     wp.className = 'wstory show ' + state + (isVid ? ' isvideo' : st ? ' ispages' : '');
     const th = (chap.thumbs && chap.thumbs[levelIndex]) || (st ? [rsrc, 38] : [chap.girl && chap.girl.expr.happy, 18]);
-    $('winPhotoImg').src = th[0] || '';
-    $('winPhotoImg').style.objectPosition = '50% ' + th[1] + '%';
+    // 先把上一关的图撤掉，新图下载好再显示，不会先闪旧图；下载失败（断网）就用陪玩的脸占位，写明要联网
+    const wi = $('winPhotoImg'), face = chap.girl && (chap.girl.expr.wink || chap.girl.expr.happy);
+    wp.classList.add('wait'); wp.classList.remove('offline');
+    wi.removeAttribute('src');
+    wi.onload = () => wp.classList.remove('wait');
+    wi.onerror = () => {
+      const u = wi.getAttribute('src') || '';
+      if (/\.webp$/.test(u)) { wi.src = u.replace(/\.webp$/, '.jpg'); return; }
+      if (face && u !== face) { wp.classList.add('offline'); wi.style.objectPosition = '50% 18%'; wi.src = face; return; }
+      wp.classList.remove('wait');
+    };
+    wi.style.objectPosition = '50% ' + th[1] + '%';
+    wi.src = th[0] || '';
     $('winTag').textContent = state === 'new' ? (isVid ? t('tagNewVideo') : t('tagNew')) : state === 'replay' ? t('replayStory') : t('comingSoon');
     // 剧情格：点一下就在这里播，播完回到结算画面，按钮变回“下一关”
     wp.onclick = () => {
@@ -750,7 +772,13 @@
     }
     box.addEventListener('click', (e) => { if (!e.target.closest('#btnStorySkip') && box.classList.contains('show')) tap(); });
     // 有的 iPhone 不加载 WebP（锁定模式）：换成同名 .jpg
-    img.addEventListener('error', () => { const u = img.getAttribute('src') || ''; if (/\.webp$/.test(u)) img.src = u.replace(/\.webp$/, '.jpg'); else if (img.onload) img.onload(); });
+    img.addEventListener('error', () => {
+      const u = img.getAttribute('src') || '';
+      if (/\.webp$/.test(u)) { img.src = u.replace(/\.webp$/, '.jpg'); return; }
+      box.classList.add('offline'); // 断网：画面中间写「联网后可以看这段剧情」，对白照常出，点一下继续
+      if (img.onload) img.onload();
+    });
+    img.addEventListener('load', () => { if (img.naturalWidth) box.classList.remove('offline'); });
     return { play, finish };
   })();
   // 相册里的剧情：每 5 关一集，一集点一下就从头连播（插画 + 视频）；「继续看剧情」从第一段没看过的开始
