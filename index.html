@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- data-skin + data-look = 正式外观：撬锁劫案皮肤 + G 漫画画法（和第三个链接同一套 UI/圆环美术） -->
-<html lang="en" data-skin="heist" data-look="g" data-max-level="40">
+<!-- 12-02：外观的 class 直接写在这里（原来等 main.js 跑完才加），刷新时第一帧就是新版样式，不会先闪旧版 -->
+<html lang="en" data-skin="heist" data-look="g" data-max-level="40" class="skin-heist look-e look-cine look-real">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -10,15 +11,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Neon Heist">
   <!-- 12-02：iPhone 按网址缓存主屏图标。换图就换文件名（icons/kira-*.png 是第一次出现的新网址），每种尺寸都给，iOS 不会退回旧图 -->
-  <link rel="apple-touch-icon" href="icons/kira-180.png?v=12022152">
-  <link rel="apple-touch-icon" sizes="120x120" href="icons/kira-120.png?v=12022152">
-  <link rel="apple-touch-icon" sizes="152x152" href="icons/kira-152.png?v=12022152">
-  <link rel="apple-touch-icon" sizes="167x167" href="icons/kira-167.png?v=12022152">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/kira-180.png?v=12022152">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=12022152">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/kira-192.png?v=12022152">
+  <link rel="apple-touch-icon" href="icons/kira-180.png?v=12030029">
+  <link rel="apple-touch-icon" sizes="120x120" href="icons/kira-120.png?v=12030029">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/kira-152.png?v=12030029">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/kira-167.png?v=12030029">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/kira-180.png?v=12030029">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=12030029">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/kira-192.png?v=12030029">
   <title>NEON HEIST · Ring Puzzle</title>
-  <link rel="stylesheet" href="style.css?v=12022152">
+  <link rel="stylesheet" href="style.css?v=12030029">
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -31,7 +32,7 @@
     <div class="title">
       <!-- 12-02：点左上的关卡条打开选关面板（章节 + 关卡） -->
       <button id="lvName" type="button" aria-haspopup="dialog"><span id="lvNameText"></span><i class="chev" aria-hidden="true"></i></button>
-      <div id="lvNum">LEVEL 1</div>
+      <div id="lvNum"></div>
     </div>
     <div id="scoreBox"><span id="score">0</span></div>
   </header>
@@ -40,8 +41,9 @@
   <div id="tip"></div>
 
   <footer id="tools">
-    <button id="btnReset"><b>⟲</b><span data-i18n="restart">Restart</span></button>
-    <button id="btnHint"><b>✦</b><span data-i18n="hint">Hint</span></button>
+    <!-- 图标直接写进 HTML（原来先显示旧版「⟲ Restart / ✦ Hint」文字，脚本跑完才换成图标） -->
+    <button id="btnReset" aria-label="Restart"><i class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path fill="currentColor" d="M3.2 3.6v6h6z"/></svg></i></button>
+    <button id="btnHint" aria-label="Hint"><i class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 21h6v-1.6H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg></i></button>
   </footer>
 
   <!-- 陪玩角色（右下角） -->
@@ -178,18 +180,18 @@
     <button id="btnCloseViewer" class="close" aria-label="Close">×</button>
   </section>
 
-  <script src="src/i18n.js?v=12022152"></script>
-  <script src="src/haptics.js?v=12022152"></script>
-  <script src="src/core.js?v=12022152"></script>
-  <script src="src/layout.js?v=12022152"></script>
-  <script src="src/levels.js?v=12022152"></script>
-  <script src="src/chapters.js?v=12022152"></script>
-  <script src="src/audio.js?v=12022152"></script>
-  <script src="src/heist-audio.js?v=12022152"></script>
-  <script src="src/bg.js?v=12022152"></script>
+  <script src="src/i18n.js?v=12030029"></script>
+  <script src="src/haptics.js?v=12030029"></script>
+  <script src="src/core.js?v=12030029"></script>
+  <script src="src/layout.js?v=12030029"></script>
+  <script src="src/levels.js?v=12030029"></script>
+  <script src="src/chapters.js?v=12030029"></script>
+  <script src="src/audio.js?v=12030029"></script>
+  <script src="src/heist-audio.js?v=12030029"></script>
+  <script src="src/bg.js?v=12030029"></script>
   <!-- 11-30 用户：第三个链接只保留第 1-40 关（第 1-2 章），其余关卡和章节隐藏。去掉 data-max-level 就恢复 100 关 -->
   <script>(function () { var m = +document.documentElement.dataset.maxLevel || 0; if (!m) return;
     RRLevels.length = Math.min(RRLevels.length, m); RRChapters.list.length = Math.ceil(RRLevels.length / RRChapters.PER_CHAPTER); })();</script>
-  <script src="src/main.js?v=12022152"></script>
+  <script src="src/main.js?v=12030029"></script>
 </body>
 </html>

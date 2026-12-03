@@ -2490,6 +2490,8 @@
   requestAnimationFrame(frame);
   // 12-02 用户：打开就直接进当前关卡，不先进主页、不先播剧情（主页的代码保留，测试页还会用）
   setTimeout(() => { Reel.badge(); fitLvName(); }, 0); // 等 ?lang 生效后再写角标文字
+  // 第一帧画好之后再露出顶栏、底部按钮和陪玩（style.css 里 html:not(.ready) 先藏着），刷新时不会看到空的关卡条和没图的角色框
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')));
   if (/[?&]open=settings/.test(location.search)) openSettings();
   if (/[?&]notrans/.test(location.search)) document.body.classList.add('notrans');
   const qReact = (location.search.match(/[?&]react=(\w+)/) || [])[1];

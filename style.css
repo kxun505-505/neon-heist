@@ -932,3 +932,11 @@ button, .wstory, .rlhero, .rlcell { -webkit-touch-callout: none; -webkit-user-se
 .story.offline .snet { display: block; }
 .story.offline #storyImg { visibility: hidden; }
 .story.offline .sstage { background: radial-gradient(rgba(255,244,224,0.12) 1px, transparent 1.4px) 0 0 / 7px 7px, #1a0b2e; }
+
+/* 12-02：刷新时先闪旧版画面的根治
+   1) 外观 class 已经写在 <html> 上，第一帧就是新版样式；
+   2) 游戏画好第一帧前（main.js 加 .ready 之前），顶栏、底部按钮、陪玩、提示条先不显示，免得看到空的关卡条和没图的角色框；
+   3) 旧的主页（章节 / 转盘 / 相册）正式流程已经不再打开，不显示时直接不渲染。 */
+html:not(.ready) #hud, html:not(.ready) #tools, html:not(.ready) #girl, html:not(.ready) #tip, html:not(.ready) #girlHit { visibility: hidden; }
+#menu:not(.show) { display: none; }
+.girl img:not([src]), .girl img[src=""] { visibility: hidden; }
