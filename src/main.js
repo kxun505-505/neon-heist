@@ -313,8 +313,16 @@
       if (blockedTaps.length >= 3) { blockedTaps = []; stuckReact(); }
       if (why === 'owner') {
         // 把它扣住的环闪一下，告诉玩家要先处理谁
+        // 12-03 第 20 关：夹套张开（缺口对着它）但被扣环还在，主环照样转不动（core.ownsAttached）。
+        // 原来只闪"咬着"的连接，这种情况一个都不闪、提示写"扣着 0 个"。现在张开的也算，
+        // 再把同一只被扣环身上别的主环的夹套一起闪，告诉玩家真正卡住它的是谁。
         let held = 0;
-        G.links.forEach((L) => { if (S.link[L.k] && L.owner === i) { flashLinks[L.k] = performance.now(); held++; } });
+        const nowF = performance.now();
+        G.links.forEach((L) => {
+          if (L.owner !== i || !S.ring[L.held] || (L.mode === 'bar' && !S.link[L.k])) return;
+          flashLinks[L.k] = nowF; held++;
+          G.links.forEach((M) => { if (M.held === L.held && M.owner !== i && S.link[M.k]) flashLinks[M.k] = nowF; });
+        });
         showTip(t('tipOwner', { n: held }), 2600);
       } else showTip(t('tipClosed'), 2600);
       return;
