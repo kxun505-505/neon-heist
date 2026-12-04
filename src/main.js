@@ -1311,6 +1311,12 @@
   const Girl = (() => {
     const el = $('girl'), A = $('girlA'), B = $('girlB'), BL = $('girlBlink'), bubble = $('bubble');
     let chap = null, front = A, cur = 'idle', backTimer = 0, bubbleTimer = 0, blinkTimer = 0, lastLine = {}, swapToken = 0, fadeTimer = 0;
+    // 眨眼图解码好了才眨（眨眼时会把正面那张瞬间藏起来，没解码好会闪空）；lastSwap：上次换表情的时间，交叉淡入没走完不眨
+    let blinkReady = false, lastSwap = 0;
+    BL.addEventListener('load', () => {
+      const u = BL.src;
+      (BL.decode ? BL.decode() : Promise.resolve()).then(() => { if (BL.src === u) blinkReady = true; }).catch(() => {});
+    });
     // 有的 iPhone 不加载 WebP（比如开了锁定模式）：只要有一张 WebP 加载失败，就整体换成同名 PNG（540 像素高）
     let noWebp = false;
     const fix = (u) => (noWebp && u ? u.replace(/\.webp$/, '.png') : u);
@@ -1336,7 +1342,7 @@
         if (token !== swapToken) return;
         back.onload = null;
         back.style.zIndex = 2; old.style.zIndex = 1;
-        back.classList.add('on'); front = back;
+        back.classList.add('on'); front = back; lastSwap = performance.now();
         fadeTimer = setTimeout(() => { if (token === swapToken) old.classList.remove('on'); }, 170);
       };
       back.onload = swap;
@@ -1396,7 +1402,14 @@
     function blinkLoop() {
       clearTimeout(blinkTimer);
       blinkTimer = setTimeout(() => {
-        if (chap && chap.girl.expr.blink && cur === 'idle') { BL.classList.add('on'); setTimeout(() => BL.classList.remove('on'), 130); }
+        if (chap && chap.girl.expr.blink && cur === 'idle' && blinkReady && performance.now() - lastSwap > 400) {
+          // 12-03：原来眨眼图直接叠在 idle 上面。发丝边缘那圈半透明像素叠成两层，变实了，
+          // 外层投影也跟着变深，身后的光就跳一下（用户：「背景光还是跳了一下」）。
+          // 现在眨眼的 130ms 里把正面那张瞬间藏起来，屏幕上始终只有一张立绘。
+          const f = front;
+          f.style.transition = 'none'; f.style.opacity = '0'; BL.classList.add('on');
+          setTimeout(() => { BL.classList.remove('on'); f.style.opacity = ''; void f.offsetWidth; f.style.transition = ''; }, 130);
+        }
         blinkLoop();
       }, 3000 + Math.random() * 3000);
     }
@@ -1408,7 +1421,8 @@
       Object.values(c.girl.expr).forEach((u) => { const im = new Image(); im.decoding = 'async'; im.src = fix(u); });
       swapToken++; clearTimeout(fadeTimer); cur = 'idle'; A.onload = B.onload = null;
       A.src = src('idle'); A.style.zIndex = 2; B.style.zIndex = 1; A.classList.add('on'); hideNow(B); front = A;
-      BL.src = fix(c.girl.expr.blink || '');
+      const nb = fix(c.girl.expr.blink || '');
+      if (BL.getAttribute('src') !== nb) { blinkReady = false; BL.src = nb; } // 同一张图再设一次不会再触发 load
       blinkLoop();
     }
     // 立绘在屏幕上的实际轮廓（没有角色或被隐藏时为空）
