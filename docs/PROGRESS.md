@@ -54,7 +54,7 @@ grep -o "/Users/zhanghanchao/.codex/generated_images/[^ ]*\.png" log.txt   # 出
 | 关卡 | 第 1-100 关已生成；第三个链接放开到第 60 关。锁扣规则 12-03 定稿 | DEVLOG 12-03「锁扣与环的规则定稿」，`docs/level-rules-v2.md` |
 | 第 1 章 SUNSET COAST（1-20） | Kira，9 个表情 + 眨眼，完成 | `docs/ch1-character.md` |
 | 第 2 章 TOKYO RAIN（21-40） | Mika，9 个表情 + 眨眼（12-03 重出眨眼、修了背景光跳），东京湾黄昏背景，21-40 集剧情接进游戏 | `docs/ch2-character.md` |
-| 第 3 章 PARIS GOLD（41-60） | 名字已改，背景还是 2 号金色海滩，右下还是占位女生。Margaux 设定图 **v6 定稿**（金色哑光棉 T 恤 + 浅蓝高腰直筒牛仔裤，短外翻卷发贴脖子）。9 张立绘出了"去掉手、肩膀对调"的草稿，**用户叫停**，没给用户看、没接进游戏 | `docs/ch3-character.md`、`docs/ch3-gpt-asset-pack.md` 开头 |
+| 第 3 章 PARIS GOLD（41-60） | 名字已改，背景还是 2 号金色海滩，右下还是占位女生。Margaux 设定图 **v6 定稿**（金色哑光棉 T 恤 + 浅蓝高腰直筒牛仔裤，短外翻卷发贴脖子）。**12-03 晚按用户要求重出了 9 张立绘**（取景和 Kira、Mika 一致、表情幅度小，在 `assets-src/ch3/girl-v2/final/` 和 `webp/`，等用户看过再接进游戏；旧草稿 `assets-src/ch3/girl/` 作废） | `docs/ch3-character.md`、`docs/ch3-gpt-asset-pack.md` 开头 |
 | 第 4、5 章 BAYOU DUSK / MIDNIGHT RUN | 占位 | — |
 | 选关（点左上关卡条） | **v3 沙滩排球图已接进游戏**（12-03）：低机位、右下斜看，6 个人按远近叠放，第 4 章女主留了空位 | `docs/beach-select-gpt.md` |
 | 剧情 | **第 3 章 41-60 集分镜已写好**（`docs/ch3-storyboard-41-60.md`，40 页 + 4 段视频，等用户确认后做 GPT 交付包）；第 1 章 1-20 集、第 2 章 21-40 集在游戏里；点右下角色打开剧情回放；断网缓存 | `docs/ch1-storyboard-06-60.md`、`docs/ch2-gpt-delivery-21-40.md`、`docs/story-reel-gpt.md` |
@@ -62,7 +62,7 @@ grep -o "/Users/zhanghanchao/.codex/generated_images/[^ ]*\.png" log.txt   # 出
 
 ## 6. 停着 / 待办（用户没开口前不要做）
 
-- Margaux 9 张立绘：用户 12-03 叫停。要继续时先问从哪一步接（草稿在 `assets-src/ch3/girl/`）。
+- Margaux 9 张立绘已重出，等用户看过；通过后转进 `assets/ch3/girl/`，`src/chapters.js` 照 Mika 写 `expr`。
 - 41-60 集 GPT 交付包（照 `docs/ch2-gpt-delivery-21-40.md` 格式，把分镜里的 token 展开）：用户确认分镜后再做。
 - 第 3 章接 Margaux（`src/chapters.js` 照 Mika 那样写 `expr`，台词在 `docs/ch3-character.md`）。
 - 选关：第 5 章女主还没位置；旧效果页 `tools/mockup/beach-select.html` 还是 v2。
