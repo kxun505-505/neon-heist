@@ -3,11 +3,12 @@
 把下面的提示词直接贴给 GPT。提示词用英文，出图更稳。每次出图都带上「风格块」「角色块」「合规块」三段。
 人物设定见 `docs/ch3-character.md`。做法和第 2 章 Mika 一样（`docs/ch2-gpt-asset-pack.md`）。
 
-> **设定图 v5（2026-12-03，本机 Codex 已出，等用户确认）**：`refs/margaux_sheet_v5.png`（= `assets-src/ch3/margaux_sheet_v5.png`）。v5 = v4 只把头发收短约 20%（用户：「Margaux头发太长了，收短15-20%」），发梢在下巴高度外翻，碰不到肩膀；其他和 v4 一样。
+> **设定图 v6（2026-12-03，本机 Codex 已出，等用户确认）**：`refs/margaux_sheet_v6.png`（= `assets-src/ch3/margaux_sheet_v6.png`）。v6 = v5 只改发型（用户：「向两侧卷得太多。让卷发更贴近脖颈」）：保留卷发的质感和向外的卷，发梢卷成小卷贴着脖子，最宽处约是脸宽的 1.5 倍。
+> v5：`refs/margaux_sheet_v5.png`，比 v4 收短约 20%，但两侧翻得太开。
 > v4：`refs/margaux_sheet_v4.png`（= `assets-src/ch3/margaux_sheet_v4.png`），参考图是 `refs/margaux_sheet_v3.png`。
 > v3 再改（用户 12-03）：「去掉皮夹克，就是普通金色tshirt，棉质，不要反光。裙子可能不太配，你给一个建议。所有设定手上不要拿笔。」
 > 所以 v4：不穿外套；普通金色圆领短袖 T 恤，哑光棉，不反光，塞进裤腰；下装用户选了方案 B：浅蓝色高腰直筒牛仔裤；所有图手上不拿画笔或任何笔。脸、眼睛、肤色、外翻卷发、祖母绿耳坠、金色腰链、黑色短靴照 v3。
-> v5 确认后，下面 9 张立绘都以 v5 为准。「角色块」是对 v5 的文字描述，图和字不一致时以图为准。
+> v6 确认后，下面 9 张立绘都以 v6 为准。「角色块」是对 v6 的文字描述，图和字不一致时以图为准。
 
 ## 0. 先说清楚的三件事
 1. **顺序**：设定图 v3 你确认 → idle → 你确认 → 其余 8 个表情。不出商店页图。
@@ -37,9 +38,10 @@ small pointed chin, very large wide-set deep green eyes that are her most memora
 straight brows, matte russet-brown lips (not bright red), a small beauty mark just above the right
 corner of her mouth, a lazy knowing half-smile. Clear skin with no freckles. Skin: warm honey medium
 tan, darker than a light tan and lighter than a deep bronze tan. Hair: glossy dark brown
-chin-length hair with blunt bangs cut at the brows, full and bouncy at the crown, the ends curled
-OUTWARD in a retro flip level with the bottom of the chin (never curling under toward the jaw like a
-bob), clearly above the shoulders with bare neck showing between the hair ends and the shoulders.
+chin-length soft wavy curly hair with blunt bangs cut at the brows, bouncy volume at the crown, visible
+curl strands (not a sleek straight bob). The ends curl OUTWARD (never under) as small curls level with
+the bottom of the chin that sit close against the sides of the neck, no wide wings; at its widest the
+hair is about 1.5 times the face width. Clearly above the shoulders with bare neck showing.
 No hat, no beret, nothing on her head. Small emerald teardrop earrings (no hoop earrings). Nothing tucked in the hair or behind the ears.
 Tall slim hourglass figure, about 175 cm.
 Outfit: a plain gold-yellow crew-neck T-shirt with short sleeves, soft matte cotton jersey with no
@@ -81,16 +83,17 @@ in every view. No text labels.
 > 12-03 第 2 版被退回（用户）：「去掉贝雷帽，卷发不要向内卷，而是向外卷。喜欢穿金色t-shirt。」
 > 12-03 第 3 版被退回（用户）：「去掉皮夹克，就是普通金色tshirt，棉质，不要反光。裙子可能不太配，你给一个建议。所有设定手上不要拿笔。」
 > 12-03 第 4 版被退回（用户）：「Margaux头发太长了，收短15-20%。」v5 提示词：附 v4，只改头发：发梢最低点和下巴底部齐平，比参考图短 18%（Codex 第一次只短了约 11%，第二次约 20%，用了第二次）。
+> 12-03 第 5 版被退回（用户）：「向两侧卷得太多。让卷发更贴近脖颈」。v6 提示词：附 v5，只改发型：保留卷发质感，发梢向外的小卷贴着脖子，两侧外翻收掉一半。Codex 第一次改成了直发波波头，卷没了，没用；第二次保留了卷，用了第二次。
 
 ## 3. 角落立绘：9 个表情
 **统一规格**：2160×2880（3:4），**透明背景 PNG**。半身像，从头顶到腰，腰部被画面下边缘切掉。
 头顶离画布上沿约 6%。身体朝向画面左侧（她坐在屏幕右下角，看向棋盘）。
 9 张图的构图、身体、T 恤褶皱完全一样，只有脸和手不同。文件名就是表情名：`idle.png` …
 
-**第一张 idle（基础图）**，附 `refs/margaux_sheet_v5.png` 当参考：
+**第一张 idle（基础图）**，附 `refs/margaux_sheet_v6.png` 当参考：
 ```
 [STYLE] [CHARACTER] [RULES]
-Attach margaux_sheet_v5.png as reference and keep her face, outward-flipped chin-length hair with
+Attach margaux_sheet_v6.png as reference and keep her face, chin-length curly hair with small outward curls, the
 blunt bangs, emerald teardrop earrings and plain matte gold cotton T-shirt identical. No hat, no jacket.
 Waist-up portrait on a fully transparent background, three-quarter view turned toward the left of
 the frame, head tilted slightly, looking at the viewer from under her bangs with a lazy knowing
@@ -122,5 +125,5 @@ blink 最稳的做法（Mika 用过）：只把 idle 的脸部裁下来让 GPT �
 ## 4. 交付清单
 | 文件 | 尺寸 | 背景 | 放哪 |
 |---|---|---|---|
-| `margaux_sheet_v5.png` | 16:9 | 奶白 | **已出，等你确认** `assets-src/ch3/margaux_sheet_v5.png`（v4 头发更长；v3 留作脸的参考） |
+| `margaux_sheet_v6.png` | 16:9 | 奶白 | **已出，等你确认** `assets-src/ch3/margaux_sheet_v6.png`（v5、v4 是之前的发型；v3 留作脸的参考） |
 | `idle.png` `blink.png` `happy.png` `smirk.png` `surprised.png` `excited.png` `pout.png` `thinking.png` `wink.png` | 2160×2880 | 透明 | `assets-src/ch3/girl/`，再用 `tools/assets.sh ch3` 转成游戏用 WebP |
