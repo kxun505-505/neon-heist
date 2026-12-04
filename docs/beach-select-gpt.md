@@ -23,7 +23,7 @@ GTA loading screen comic style, heavy 3 to 4 px black ink outlines, flat cel sha
 light print grain, saturated Miami palette, key light from top left, warm orange rim light on the right edge of every figure,
 full body, transparent background, PNG, 1600x2400, no text, no logo, no watermark
 ```
-每个人都附上她自己的设定图当参考（Kira、Mika 的立绘；Margaux 用 `margaux_sheet_v3.png`），脸、发型、配饰要一样。
+每个人都附上她自己的设定图当参考（Kira、Mika 的立绘；Margaux 用 `margaux_sheet_v5.png`），脸、发型、配饰要一样。
 
 ## 3. 要出的图
 
@@ -34,7 +34,7 @@ full body, transparent background, PNG, 1600x2400, no text, no logo, no watermar
 | `kira.png` | Kira：铜红长卷发扎高马尾、雀斑、金色大圈耳环，珊瑚粉运动比基尼 + 浅蓝牛仔短裤，跳起来垫球，身体朝右 |
 | `vivian.png` | Vivian：酒红直发往后梳，白色连体泳衣 + 透纱罩衫，一手提着红色细跟凉鞋，一手托球，在网对面正面冷笑 |
 | `mika.png` | Mika：黑发挑染紫青、左侧剃短、玫紫浅墨镜，品红三点式比基尼 + 露指手套 + 发光腕带，压低身子接球，身体朝左 |
-| `margaux.png` | Margaux：深棕光亮及肩发、齐眉刘海、发尾向外翻卷、不戴帽子、祖母绿水滴耳坠、深绿大眼睛、蜂蜜色小麦肤色，祖母绿三点式比基尼 + 香槟金细腰链，单手抛球准备发球，身体朝右 |
+| `margaux.png` | Margaux：深棕光亮的下巴长度短发、齐眉刘海、发尾向外翻卷、不戴帽子、祖母绿水滴耳坠、深绿大眼睛、蜂蜜色小麦肤色，祖母绿三点式比基尼 + 香槟金细腰链，单手抛球准备发球，身体朝右 |
 | 第 4、5 章女主 | 人设定了再出，同样是三点式 |
 
 ## 4. 站位（出图时就按这个朝向和大小，拼起来不别扭）
