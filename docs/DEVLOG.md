@@ -785,3 +785,5 @@
 - Mika 眨眼图：GPT 改图会把整张重画，人会偏。这次只把 idle 的脸部（768×768，左上角 666,436）交给 Codex 闭眼，再只把两只眼睛那两块羽化后贴回 idle 原图（脚本 `tools/blink-patch.js`：两个斜 16° 的椭圆，先找平移，再按通道对齐肤色）。眼睛以外的像素和透明通道与 idle 完全一样，所以避让轮廓不用重算。母版 `assets-src/ch2/girl/blink.png`（wt-story 和 wt-pub 各一份），旧的改名 `blink.old-1203.png`。`src/chapters.js` 里重新启用 Mika 的 blink。
 - Margaux v3：去掉贝雷帽；及肩发 + 齐眉刘海，发尾向外翻卷；上衣换成贴身金色圆领 T 恤；裙子从香槟金改成黑色缎面开衩中裙（不然金色 T 恤和金裙子连成一片，是我定的）。脸、眼睛、肤色、绿色丝绒外套、腰链、靴子照 v2。图 `assets-src/ch3/margaux_sheet_v3.png`（1672×941），本机 Codex 出。v2 退回。`docs/ch3-character.md`、`docs/ch3-gpt-asset-pack.md`、`docs/beach-select-gpt.md`、交付包 `handoff/gpt-ch3/` 同步，等用户确认 v3 后再出 9 张立绘。
 - 第 3 章名字 GOLDEN BEACH → PARIS GOLD（`src/chapters.js`）。背景还是 2 号金色海滩，用户只让改名。
+- 12-03 补充（Margaux v3 退回）：用户「去掉皮夹克，就是普通金色tshirt，棉质，不要反光。裙子可能不太配，你给一个建议。所有设定手上不要拿笔。」需求改成 v4：不穿外套；普通金色圆领 T 恤，哑光棉，塞进裙腰；裙子建议祖母绿高腰 A 字中长裙（哑光棉斜纹布，前面一排小金扣），等用户定；所有设定图和立绘手上不拿笔，表情里原来拿画笔的动作都换成空手。v4 还没出图。
+- 用户问「你为什么有我gpt和codex权限？」：Kiro Crew 用用户自己的 macOS 账号跑命令，Codex 已经登录在这台电脑上，所以能直接调用。没有读登录文件。以后用 Codex 出图前先问用户。
