@@ -410,8 +410,9 @@
           name: 'Mika Tanaka',
           side: 'right',
           mask: [[0.302, 0.659], [0.206, 0.735], [0.127, 0.742], [0.093, 0.741], [0.012, 0.904], [0.01, 0.942], [0.016, 0.986], [0.046, 1.0], [0.084, 0.972], [0.1, 0.836]], // tools/assets.sh ch2 算出
-          // 12-03：blink.webp 和 idle 没对齐（整个轮廓偏了，Kira 的两张只差眼睛），每次眨眼整个人跳一下，先不用；等用编辑功能只改眼睛重出
-          expr: ['idle', 'happy', 'surprised', 'wink', 'pout', 'thinking', 'smirk', 'excited'].reduce((o, e) => { o[e] = 'assets/ch2/girl/' + e + '.webp'; return o; }, {}),
+          // 12-03：旧 blink 和 idle 没对齐，每次眨眼整个人跳一下。重出：本机 Codex 只改脸部裁切 → 只把两只眼睛羽化贴回 idle，
+          // 眼睛以外的像素和 idle 完全一样（母版 assets-src/ch2/girl/blink.png，旧的是 blink.old-1203.png）
+          expr: ['idle', 'blink', 'happy', 'surprised', 'wink', 'pout', 'thinking', 'smirk', 'excited'].reduce((o, e) => { o[e] = 'assets/ch2/girl/' + e + '.webp'; return o; }, {}),
           lines: {
             reelOpen: {
               en: ['Every file\'s here. Pick one.', 'Which recording do you want to replay?'],
@@ -734,7 +735,8 @@
         photos: Array.from({ length: 16 }, (_, k) => 'assets/ch2/photo' + (k + 1) + '.svg'),
         videos: Array(4).fill(null),
       },
-      { id: 'ch3', name: 'GOLDEN BEACH', bg: 2, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
+      // 12-03 用户：第 3 章改名 PARIS GOLD（剧情在巴黎）。背景暂时还是 2 号金色海滩
+      { id: 'ch3', name: 'PARIS GOLD', bg: 2, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
       { id: 'ch4', name: 'BAYOU DUSK', bg: 3, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
       // 第 5 章（第 81-100 关）：100 关 = 5 章，补上第 5 章。背景复用霓虹城，角色继续用占位
       { id: 'ch5', name: 'MIDNIGHT RUN', bg: 1, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },

@@ -778,3 +778,10 @@
 - 用户：「主屏右下mika动作衔接时，背景色会有闪烁的感觉」。原因：每张表情图各自带一层 14px 模糊的投影，两张图交叉淡入的 0.17 秒里两层投影叠在一起，身后一圈突然变暗。改成投影只画在外层（`.g-pop`），只算一次。另外 Mika 的 blink.webp 和 idle 没对齐（轮廓差 1.9，Kira 只有 0.0004），每次眨眼整个人跳一下，先停用 Mika 的眨眼图，等用编辑功能只改眼睛重出。
 - Margaux 设定图 v2（`assets-src/ch3/character-sheet.png`）定稿；`docs/ch3-gpt-asset-pack.md` 改成"设定图已交付，只出 9 张右下立绘"，加了"必须像素对齐、blink 只能改眼睛"的检查（Mika 的教训）。交付包 `handoff/gpt-ch3/`。
 - 选关 v2 接进游戏（点左上关卡条打开）：沙滩排球画面 + 底部一排数字。只放这一章已解锁的关，最新一关大号橙色靠右，前面的灰色打勾，点数字直接进关；点已解锁的女主换章，选中的身后光慢慢闪；Vivian 在网对面点不了；Nico 不能点；"设为背景"存在 `neonheist-bgpick`，之后所有关卡都用这一章的场景。Nico / Vivian / Margaux 暂时是剪影，等排球出图。
+
+## 12-03：Margaux 设定图 v3；第 3 章改名 PARIS GOLD；Mika 眨眼图重出
+- 用户原话：「Margaux美术设定不满意，重新出设定。去掉贝雷帽，卷发不要向内卷，而是向外卷。喜欢穿金色t-shirt。第三章按你说的改名。mika眨眼图重新出：gpt是否可以授权给你，你直接在我本地电脑操作？」
+- 本机出图：ChatGPT 应用里带了 Codex 命令行（`/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`），已用 ChatGPT 账号登录，`image_generation` 是开着的。用 `codex exec --sandbox read-only -c model_reasoning_effort='"low"' "<提示词>" --image=<参考图>` 就能出图，图存在 `~/.codex/generated_images/<会话>/`。用的是用户 ChatGPT 套餐的额度，不另外花钱。
+- Mika 眨眼图：GPT 改图会把整张重画，人会偏。这次只把 idle 的脸部（768×768，左上角 666,436）交给 Codex 闭眼，再只把两只眼睛那两块羽化后贴回 idle 原图（脚本 `tools/blink-patch.js`：两个斜 16° 的椭圆，先找平移，再按通道对齐肤色）。眼睛以外的像素和透明通道与 idle 完全一样，所以避让轮廓不用重算。母版 `assets-src/ch2/girl/blink.png`（wt-story 和 wt-pub 各一份），旧的改名 `blink.old-1203.png`。`src/chapters.js` 里重新启用 Mika 的 blink。
+- Margaux v3：去掉贝雷帽；及肩发 + 齐眉刘海，发尾向外翻卷；上衣换成贴身金色圆领 T 恤；裙子从香槟金改成黑色缎面开衩中裙（不然金色 T 恤和金裙子连成一片，是我定的）。脸、眼睛、肤色、绿色丝绒外套、腰链、靴子照 v2。图 `assets-src/ch3/margaux_sheet_v3.png`（1672×941），本机 Codex 出。v2 退回。`docs/ch3-character.md`、`docs/ch3-gpt-asset-pack.md`、`docs/beach-select-gpt.md`、交付包 `handoff/gpt-ch3/` 同步，等用户确认 v3 后再出 9 张立绘。
+- 第 3 章名字 GOLDEN BEACH → PARIS GOLD（`src/chapters.js`）。背景还是 2 号金色海滩，用户只让改名。
