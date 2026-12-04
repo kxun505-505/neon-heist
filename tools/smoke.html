@@ -28,7 +28,9 @@
     check('开机直接进第 6 关，不打开主页、不播剧情', st().levelIndex === 5 && !$('menu').classList.contains('show') && !$('story').classList.contains('show'));
     check('右下角色有可点的热区，有手指引导、不再显示 NEW 角标', d.querySelectorAll('#girlHit i').length > 0 && !!$('girlTap') && !$('girlBadge').classList.contains('on'));
     d.querySelector('#girlHit i:nth-child(5)').click(); await sleep(150);
-    check('点角色打开剧情回放（' + d.querySelectorAll('#rlEps .rlcell.got').length + ' 格已解锁）', $('reel').classList.contains('show') && d.querySelectorAll('#rlEps .rlcell').length === 20 && d.querySelectorAll('#rlEps .rlcell.got').length === 5);
+    check('点角色打开剧情视频条（' + d.querySelectorAll('#rlStrip .rlvc:not(.locked)').length + ' 段已解锁 + 1 段锁着的第 10 关）', $('reel').classList.contains('show') && d.querySelectorAll('#rlStrip .rlvc:not(.locked)').length === 1 && d.querySelectorAll('#rlStrip .rlvc.locked').length === 1 && d.querySelector('#rlStrip .rlvc.locked').dataset.n === '9');
+    d.querySelector('#rlStrip .rlvc.locked').click(); await sleep(150);
+    check('点锁着的视频：不播，提示通关第 10 关或花钱买；钱不够时购买键灰着（' + $('rlLockText').textContent + ' / ' + $('rlBuy').textContent + '）', !$('story').classList.contains('show') && $('rlLock').classList.contains('on') && /10/.test($('rlLockText').textContent) && $('rlBuy').disabled);
     $('btnCloseReel').click(); await sleep(250);
     w.__neon.openMenu(); await sleep(100); // 下面继续测主页（正式流程已经不进主页，代码还在）
     check('主页转盘列出第 1 章的 20 关', d.querySelectorAll('#levels .lvcard').length === 20);

@@ -99,6 +99,14 @@
     progress[n] = payout(n);
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch (e) { /* 隐私模式 */ }
   }
+  // 12-04 钱包（docs/reel-unlock.md）：每关第一次通关的进账累计，减去提前买剧情视频花掉的。
+  // 下一段视频的价格 = 那一关（困难关）进账的 3 倍
+  const BOUGHT_KEY = 'neonheist-bought';
+  let bought = {};
+  try { bought = JSON.parse(localStorage.getItem(BOUGHT_KEY)) || {}; } catch (e) { bought = {}; }
+  const sumOf = (o) => Object.values(o).reduce((a, b) => a + (+b || 0), 0);
+  const wallet = () => sumOf(progress) - sumOf(bought);
+  const videoPrice = (n) => 3 * payout(n);
 
   // ---------- 关卡状态 ----------
   let levelIndex = 0, G = null, S = null, bounds = null;
@@ -560,8 +568,9 @@
     const ci = chapterIndex(levelIndex), chap = chapterOf(levelIndex), rw = CH.rewardAt(levelIndex);
     const st = rw.kind === 'story' ? storyOf(levelIndex) : null;
     const rsrc = st ? (st.pages ? st.pages[0].img : st.poster) : rw.kind === 'photo' ? chap.photos[rw.i] : chap.videos[rw.i];
-    lastFirstClear = firstClear;
-    const isNew = firstClear;
+    // 提前买下并看过的视频：通关时不再当新剧情自动播
+    const isNew = firstClear && !(bought[levelIndex] != null && storySeen[levelIndex]);
+    lastFirstClear = isNew;
     if (isNew) markNew(ci, rw.kind, rw.i);
     // 这一关打完正好凑齐本章 20 关 → 解锁下一章的背景
     const newBg = firstClear && ci + 1 < CH.list.length && chapterDone(ci);
@@ -741,7 +750,7 @@
     if (!st) return [];
     return st.pages ? st.pages.map((page) => ({ n, page })) : [{ n, video: st.video, poster: st.poster }];
   }
-  const storyUnlocked = (n) => UNLOCK_ALL || cleared(n);
+  const storyUnlocked = (n) => UNLOCK_ALL || cleared(n) || bought[n] != null; // 买下的视频也算解锁
   const Story = (() => {
     const box = $('story'), img = $('storyImg'), vid = $('storyVid'), zones = { top: box.querySelector('.sz-top'), c: box.querySelector('.sz-c'), bot: box.querySelector('.sz-bot') };
     let q = [], k = 0, done = null, shown = 0, total = 0, timers = [], waiting = false, readyAt = 0;
@@ -1096,96 +1105,106 @@
     function play(list, back) {
       if (!list.length) return;
       box.classList.remove('show');
-      Story.play(list.flatMap(storyItems), () => { badge(); if (back) open(ci, true); });
+      Story.play(list.flatMap(storyItems), () => { badge(); if (back) open(ci, true, list[list.length - 1]); });
     }
-    function open(c, quiet) {
+    let lockN = null;
+    function open(c, quiet, focus) {
       if (won || document.querySelector('.overlay.show')) return;
       ci = c == null ? chapterIndex(levelIndex) : c;
-      render();
+      lockN = null;
+      render(focus);
       box.classList.add('show');
       if (!quiet) { SFX.ensure(); if (HEIST) HA.button(); else SFX.button(); HAP.fire('tap'); Girl.poke(); }
       try { localStorage.setItem('neonheist-reel-tip', '1'); } catch (e) { /* 隐私模式 */ }
     }
-    function close() { box.classList.remove('show'); lastProgress = performance.now(); badge(); }
-    function render() {
-      const chap = CH.list[ci], g = chap.girl;
-      // 美术交付后（docs/story-reel-gpt.md）优先用专门的头像 / 封口卡 / 空状态图，没给就用现在的代码画法
-      const art = chap.reelArt || {};
+    function close() { box.classList.remove('show'); lockN = null; syncLock(); lastProgress = performance.now(); badge(); }
+    /*
+     * 12-04 用户（效果页 tools/mockup/win-reel.html 右图）：只放剧情视频，样式和选关数字条一样左右滑。
+     * 已解锁的按关卡顺序排，默认停在最新一段；最右边多放一段「下一个视频」：黑白、点了不播，
+     * 提示「通关第 xx 关解锁，或花 $xx 买下」。玩法见 docs/reel-unlock.md。
+     */
+    const isVid = (n) => { const s = storyOf(n); return !!(s && !s.pages); };
+    function render(focus) {
+      const chap = CH.list[ci], g = chap.girl, art = chap.reelArt || {};
       $('rlFace').src = art.avatar || (g && (g.expr.wink || g.expr.happy || g.expr.idle)) || '';
       $('rlFace').classList.toggle('real', !!art.avatar);
-      box.style.setProperty('--rl-locked', art.locked ? 'url("' + art.locked + '")' : 'none');
-      $('rlName').textContent = g && g.name !== 'Coming soon' ? g.name.split(' ')[0] : '';
-      $('rlNote').textContent = '';
-      // 章节：只列有剧情或已开放的章节；锁住的抖一下、写解锁条件
-      const chips = $('rlChapters'); chips.innerHTML = '';
-      CH.list.forEach((c, k) => {
-        if (k > 0 && !chapterOpen(k) && !c.story) return;
-        const open = chapterOpen(k), b = document.createElement('button');
-        const got = Array.from({ length: PER }, (_, j) => k * PER + j).filter((n) => has(n) && storyUnlocked(n)).length;
-        const fresh = Array.from({ length: PER }, (_, j) => k * PER + j).some(unseen);
-        b.className = 'chip' + (k === ci ? ' on' : '') + (open ? '' : ' locked') + (fresh ? ' new' : '');
-        b.innerHTML = (open ? '' : '🔒 ') + c.name + '<small>' + (open && c.story ? got + '/' + PER : '') + '</small>';
-        b.addEventListener('click', () => {
-          SFX.button();
-          if (!open) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); HAP.fire('blocked'); $('rlNote').textContent = t('bgLocked', { n: PER, c: CH.list[k - 1].name }); return; }
-          ci = k; render();
+      const vids = [];
+      for (let n = 0; n < LEVELS.length; n++) if (isVid(n)) vids.push(n);
+      const got = vids.filter(storyUnlocked), next = vids.find((n) => !storyUnlocked(n));
+      const nm = g && g.name !== 'Coming soon' ? g.name.split(' ')[0] : '';
+      const line = Girl.chap === chap ? Girl.line(got.length ? 'reelOpen' : chap.story ? 'reelEmpty' : 'reelSoon') : '';
+      $('rlName').textContent = 'STORY REELS';
+      $('rlLine').textContent = nm && line ? nm + (/^(zh|ja)$/.test(I18N.lang) ? '：' : ': ') + line : line;
+      $('rlCash').textContent = money(wallet());
+      const st = $('rlStrip'); st.innerHTML = '';
+      const card = (n, locked) => {
+        const th = thumbOf(n), fresh = !locked && !storySeen[n], c = document.createElement('button');
+        c.type = 'button'; c.dataset.n = n;
+        c.className = 'rlvc' + (locked ? ' locked' : '') + (fresh ? ' new' : '');
+        c.innerHTML = '<span class="pv"><img src="' + th[0] + '" alt="" loading="lazy" style="object-position:50% ' + th[1] + '%">' +
+          (locked ? '<i class="lk">🔒</i>' : '<i class="play"></i>') + (fresh ? '<i class="nw">NEW</i>' : '') + '</span>' +
+          '<b class="lb">LV ' + (n + 1) + '</b><small class="sub">' + (CH.titleOf(n, I18N.lang) || '') + '</small>';
+        c.setAttribute('aria-label', t('level') + ' ' + (n + 1));
+        c.addEventListener('click', () => {
+          if (locked) { center(c, true); askLock(n, c); return; } // 点任何一张都直接响应，不用先滑到中间
+          SFX.button(); play([n], true);
         });
-        chips.appendChild(b);
-      });
-      const lv = Array.from({ length: chapterLevels(ci) }, (_, j) => ci * PER + j);
-      const got = lv.filter((n) => has(n) && storyUnlocked(n));
-      // 「继续看」大卡
-      const hero = $('rlHero'), empty = $('rlEmpty');
-      const pickN = got.find((n) => !storySeen[n]) ?? got[got.length - 1];
-      if (pickN == null) {
-        hero.style.display = 'none'; empty.style.display = '';
-        const first = lv.find(has);
-        empty.innerHTML = (art.empty ? '<img src="' + art.empty + '" alt="">' : '') + '<b>' + (chap.story ? '🔒' : '✦') + '</b><small>' + (first != null ? t('unlockAt', { n: first + 1 }) : t('storySoon')) + '</small>';
-      } else {
-        hero.style.display = ''; empty.style.display = 'none';
-        const st = storyOf(pickN), th = thumbOf(pickN), isNew = !storySeen[pickN];
-        hero.className = 'rlhero ' + (st.pages ? 'ispages' : 'isvideo');
-        $('rlHeroImg').src = th[0]; $('rlHeroImg').style.objectPosition = '50% ' + th[1] + '%';
-        $('rlHeroTag').textContent = isNew ? t('reelContinue') : t('reelLatest');
-        $('rlHeroTag').classList.toggle('replay', !isNew);
-        const ep = ci * (PER / SETN) + Math.floor((pickN % PER) / SETN) + 1;
-        $('rlHeroEp').textContent = t('episodeN', { n: ep }) + ' · ' + ((pickN % SETN) + 1) + '/' + SETN + (st.pages ? '' : ' · ' + t('storyVideo'));
-        $('rlHeroTitle').textContent = CH.titleOf(pickN, I18N.lang) || t('levelN', { n: pickN + 1 });
-        hero.onclick = () => { SFX.button(); play([pickN], true); };
-      }
-      // 每集一排 5 格
-      const eps = $('rlEps'); eps.innerHTML = '';
-      for (let set = 0; set * SETN < lv.length; set++) {
-        const row = lv.slice(set * SETN, set * SETN + SETN), ok = row.filter((n) => has(n) && storyUnlocked(n));
-        const ep = ci * (PER / SETN) + set + 1, sec = document.createElement('div');
-        sec.className = 'rlep' + (ok.length ? '' : ' locked');
-        sec.innerHTML = '<div class="rleph"><b>' + t('episodeN', { n: ep }) + '</b><span>' + ok.length + '/' + SETN + '</span>' +
-          (ok.length ? '<button class="rlall" type="button">' + t('reelPlayAll') + '</button>' : '') + '</div><div class="rlrow"></div>';
-        const rr = sec.querySelector('.rlrow');
-        row.forEach((n) => {
-          const st = storyOf(n), open = st && storyUnlocked(n), c = document.createElement('button');
-          c.type = 'button';
-          c.className = 'rlcell' + (open ? ' got' : st ? ' locked' : ' soon') + (open && !storySeen[n] ? ' new' : '') + (st && !st.pages ? ' vid' : '') + (n === pickN ? ' cur' : '');
-          const th = open ? thumbOf(n) : null;
-          c.innerHTML = (th ? '<img src="' + th[0] + '" alt="" loading="lazy" style="object-position:50% ' + th[1] + '%">' : '') +
-            '<span class="lv">' + (n + 1) + '</span>' + (open ? (storySeen[n] ? '<i class="ok">✓</i>' : '<i class="nw">NEW</i>') : '<i class="lk">' + (st ? '🔒' : '…') + '</i>') +
-            (st && !st.pages ? '<i class="pv"></i>' : '');
-          c.setAttribute('aria-label', t('level') + ' ' + (n + 1));
-          c.addEventListener('click', () => {
-            if (open) { SFX.button(); play([n], true); return; }
-            HAP.fire('blocked'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
-            $('rlNote').textContent = st ? t('unlockAt', { n: n + 1 }) : t('storySoon');
-          });
-          rr.appendChild(c);
-        });
-        const all = sec.querySelector('.rlall');
-        if (all) all.addEventListener('click', () => { SFX.button(); play(ok, true); });
-        eps.appendChild(sec);
-      }
-      $('rlFoot').textContent = chap.story ? t('reelCount', { a: got.length, b: lv.length }) : '';
-      // 角色的一句话：有新剧情时说“继续”，否则说“想重温哪段”
-      $('rlLine').textContent = Girl.chap === chap ? Girl.line(got.length ? 'reelOpen' : chap.story ? 'reelEmpty' : 'reelSoon') : '';
+        st.appendChild(c);
+        return c;
+      };
+      got.forEach((n) => card(n, false));
+      if (next != null) card(next, true);
+      $('rlFoot').textContent = vids.length ? t('reelSwipe') : t('storySoon');
+      syncLock();
+      // 默认停在最新一段（或刚买下的那段）；还一段都没有时停在锁着的那段
+      const want = focus != null ? focus : got.length ? got[got.length - 1] : next;
+      const el = st.querySelector('.rlvc[data-n="' + want + '"]');
+      requestAnimationFrame(() => { if (el) center(el, false); mark(); });
     }
+    function center(el, smooth) {
+      const st = $('rlStrip'), x = el.offsetLeft + el.offsetWidth / 2 - st.clientWidth / 2;
+      if (smooth && st.scrollTo) st.scrollTo({ left: x, behavior: 'smooth' }); else st.scrollLeft = x;
+      if (!smooth) mark();
+    }
+    function mark() {
+      const st = $('rlStrip'), mid = st.scrollLeft + st.clientWidth / 2;
+      let best = null, bd = 1e9;
+      st.querySelectorAll('.rlvc').forEach((b) => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = b; } });
+      st.querySelectorAll('.rlvc.c').forEach((b) => { if (b !== best) b.classList.remove('c'); });
+      if (best) best.classList.add('c');
+    }
+    $('rlStrip').addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+    // 点锁着的那段：抖一下，下面弹出提示 + 购买键（钱不够时按键灰着，写还差多少）
+    function askLock(n, c) {
+      HAP.fire('blocked'); if (HEIST) HA.locked(0); else SFX.button();
+      c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+      lockN = n; syncLock();
+    }
+    function syncLock() {
+      const box2 = $('rlLock');
+      if (lockN == null || storyUnlocked(lockN)) { lockN = null; box2.classList.remove('on'); return; }
+      const price = videoPrice(lockN), have = wallet(), ok = have >= price, b = $('rlBuy');
+      $('rlLockText').textContent = t('reelLock', { n: lockN + 1, m: money(price) });
+      b.disabled = !ok; b.classList.toggle('no', !ok);
+      b.textContent = ok ? t('reelBuy', { m: money(price) }) : t('reelNeed', { m: money(price - have) });
+      box2.classList.add('on');
+    }
+    btn('rlBuy', () => {
+      const n = lockN;
+      if (n == null || storyUnlocked(n)) return;
+      const price = videoPrice(n);
+      if (wallet() < price) { syncLock(); return; }
+      bought[n] = price;
+      try { localStorage.setItem(BOUGHT_KEY, JSON.stringify(bought)); } catch (e) { /* 隐私模式 */ }
+      if (HEIST) HA.vault();
+      HAP.fire('win');
+      lockN = null;
+      render(n);
+      cacheUnlocked();
+      const el = $('rlStrip').querySelector('.rlvc[data-n="' + n + '"]');
+      if (el) { el.classList.add('bought'); }
+      setTimeout(() => { if (box.classList.contains('show')) play([n], true); }, 700); // 买下后直接播
+    });
     $('girlHit').addEventListener('click', () => { if (!drag) open(); });
     btn('btnCloseReel', close);
     box.addEventListener('click', (e) => { if (e.target.id === 'reel') close(); });

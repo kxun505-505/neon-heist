@@ -1,6 +1,6 @@
 # 主进度（新 session 先读这一份）
 
-更新：2026-12-03（晚，Claude Sonnet 接手，写完 41-60 集分镜）。只写"现在是什么样、怎么接着做"。为什么这么做、用户原话、否掉的方案，按日期查 `docs/DEVLOG.md`。
+更新：2026-12-04（新手引导、剧情视频条 + 提前买视频）。只写"现在是什么样、怎么接着做"。为什么这么做、用户原话、否掉的方案，按日期查 `docs/DEVLOG.md`。
 规矩全文在 `AGENTS.md` 第 2 节和 `~/.kiro/steering/rotate-rings-demo.md`（每个 session 自动带上）。
 
 ## 1. 项目和用户的规矩（最要紧的几条）
@@ -15,7 +15,7 @@
 | 网址 | 用途 | 本地分支 / 工作区 | 推送 |
 |---|---|---|---|
 | https://kxun505-505.github.io/neon-loops-cd/ | **第三个链接，用户现在常用的测试版**，最新功能都在这里 | `pub-heist`，工作区 `.tools/wt-pub` | `git push cd pub-heist:main`（可直接推） |
-| https://kxun505-505.github.io/neon-loops-staging/ | 第二个链接（旧测试版，停在 12-02 图标） | `fx-b`（`.tools/wt-story`）= `staging` | 先问用户 |
+| https://kxun505-505.github.io/neon-loops-staging/ | 第二个链接。**12-04 用户让把第三个链接（`b1e6a0c`，新手引导版）整份备份到这里**，没有强推：在旧的 `6102499` 上面加了一个合并提交 `bdd201a`（内容 = `b1e6a0c`），本地分支 `staging-backup-1204` | 本地 `fx-b`、`staging` 还是旧的 12-02 图标版 | 先问用户 |
 | https://kxun505-505.github.io/neon-heist/ | 正式版，停在 12-02 图标那次 | `main` | 必须用户确认 |
 
 - `pub-heist` 比 `fx-b` 多约 60 个提交，**是现在真正的开发主线**。备份：`git push origin pub-heist:pub-heist`（产品主仓库的一个分支，不发布网站）。
@@ -27,12 +27,12 @@
 ```sh
 cd ~/Desktop/rotate-rings-demo/.tools
 python3 -m http.server 8131 --bind 127.0.0.1 --directory wt-pub &      # 本地看 http://127.0.0.1:8131/
-NODE_PATH=$PWD/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=$PWD/pw/browsers ./node/bin/node wt-pub/tools/smoke-run.js 8131 [iphone]   # 两次都要 57/57
+NODE_PATH=$PWD/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=$PWD/pw/browsers ./node/bin/node wt-pub/tools/smoke-run.js 8131 [iphone]   # 两次都要 58/58
 cd wt-pub && zsh tools/stamp.sh && git add <文件> && git commit -m "…" && git push cd pub-heist:main
 # 等约 90 秒，用 curl 看线上 sw.js 的 V 是不是新版本号
 ```
 
-- 冒烟：`tools/smoke-run.js` 用 WebKit 打开 `tools/smoke.html`（电脑版和 iphone 各 57 项）。
+- 冒烟：`tools/smoke-run.js` 用 WebKit 打开 `tools/smoke.html`（电脑版和 iphone 各 58 项）。
 - 每次发布后在 `docs/DEVLOG.md` 末尾加一条（主目录和 wt-pub 两份都加，只追加）：做了什么、用户原话、否掉的方案和原因。
 
 ## 4. 本机出图（用户已授权，只给本项目用）
@@ -57,6 +57,8 @@ grep -o "/Users/zhanghanchao/.codex/generated_images/[^ ]*\.png" log.txt   # 出
 | 第 3 章 PARIS GOLD（41-60） | 名字已改，背景还是 2 号金色海滩，右下还是占位女生。Margaux 设定图 **v6 定稿**（金色哑光棉 T 恤 + 浅蓝高腰直筒牛仔裤，短外翻卷发贴脖子）。**12-03 晚按用户要求重出了 9 张立绘**（取景和 Kira、Mika 一致、表情幅度小，在 `assets-src/ch3/girl-v2/final/` 和 `webp/`，等用户看过再接进游戏；旧草稿 `assets-src/ch3/girl/` 作废） | `docs/ch3-character.md`、`docs/ch3-gpt-asset-pack.md` 开头 |
 | 第 4、5 章 BAYOU DUSK / MIDNIGHT RUN | 占位 | — |
 | 选关（点左上关卡条） | **v3 沙滩排球图已接进游戏**（12-03）：低机位、右下斜看，6 个人按远近叠放，第 4 章女主留了空位 | `docs/beach-select-gpt.md` |
+| 新手引导（1-3 关） | 12-04 上线第三个链接：Kira 示范、点不动和提示键、只做一次。存档键 `neonheist-guide`；老玩家、`?level=`、`?noguide`、iframe 里不触发 | DEVLOG 12-04 |
+| 点右下女生（剧情视频条） | 12-04 上线第三个链接：照效果页 `tools/mockup/win-reel.html` 右图，只放视频、左右滑；最右一段黑白锁着，点了提示「通关第 N 关，或花 $X 买下」。钱包 = 首通进账总和 − 买视频花的，价格 = 那一关进账 × 3 | `docs/reel-unlock.md` |
 | 剧情 | **第 3 章 41-60 集分镜已写好**（`docs/ch3-storyboard-41-60.md`，40 页 + 4 段视频，等用户确认后做 GPT 交付包）；第 1 章 1-20 集、第 2 章 21-40 集在游戏里；点右下角色打开剧情回放；断网缓存 | `docs/ch1-storyboard-06-60.md`、`docs/ch2-gpt-delivery-21-40.md`、`docs/story-reel-gpt.md` |
 | 美术规范 | GTA 加载画面式漫画风（墨线、硬边赛璐珞、网点） | `docs/art-bible.md` |
 
