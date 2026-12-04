@@ -31,6 +31,391 @@
         },
       };
 
+  // 第 3 章陪玩 Margaux Delorme（设定见 docs/ch3-character.md）。12-03 用户定：趴在屏幕底部、托腮、脸略转向屏幕的姿势，9 张表情。
+  // 母版 assets-src/ch3/girl-v2/final_lean/，只改脸（tools/face-patch-lean.js），身体和 idle 完全一样。台词是草案，用户没确认前可改。
+  const MARGAUX_GIRL = {
+    name: 'Margaux Delorme',
+    side: 'right',
+    mask: [[0.425, 0.701], [0.268, 0.8], [0.207, 0.863], [0.168, 0.906], [0.14, 0.915], [0.123, 0.941], [0.109, 0.946], [0.123, 0.946], [0.152, 0.907], [0.02, 0.886]], // tools/assets.sh ch3 算出
+    expr: ['idle', 'blink', 'happy', 'surprised', 'wink', 'pout', 'thinking', 'smirk', 'excited'].reduce((o, e) => { o[e] = 'assets/ch3/girl/' + e + '.webp'; return o; }, {}),
+    lines: {
+      "reelOpen": {
+        "en": [
+          "Gallery is open. Choose a piece.",
+          "Which scene shall we hang again?"
+        ],
+        "ja": [
+          "ギャラリーは開いてる。一枚選んで。",
+          "どの場面をもう一度飾る？"
+        ],
+        "ko": [
+          "갤러리 열었어. 한 점 골라.",
+          "어떤 장면을 다시 걸어 볼까?"
+        ],
+        "pt": [
+          "A galeria está aberta. Escolhe uma peça.",
+          "Qual cena vamos pendurar de novo?"
+        ],
+        "zh": [
+          "画廊开门了，挑一幅。",
+          "想把哪一幕再挂一次？"
+        ],
+        "ru": [
+          "Галерея открыта. Выбери работу.",
+          "Какую сцену повесим снова?"
+        ]
+      },
+      "reelEmpty": {
+        "en": [
+          "The walls are bare. Clear a level first."
+        ],
+        "ja": [
+          "壁はまだ空っぽ。まず1レベルクリアして。"
+        ],
+        "ko": [
+          "벽이 비었어. 먼저 한 판 깨."
+        ],
+        "pt": [
+          "As paredes estão vazias. Passa um nível primeiro."
+        ],
+        "zh": [
+          "墙上还是空的。先过一关。"
+        ],
+        "ru": [
+          "Стены пока пусты. Сначала пройди уровень."
+        ]
+      },
+      "reelSoon": {
+        "en": [
+          "Still drying. Give the paint a little time."
+        ],
+        "ja": [
+          "まだ乾いてない。絵の具にもう少し時間をあげて。"
+        ],
+        "ko": [
+          "아직 덜 말랐어. 물감에 시간을 좀 줘."
+        ],
+        "pt": [
+          "Ainda está secando. Dá um tempo pra tinta."
+        ],
+        "zh": [
+          "颜料还没干，再给我点时间。"
+        ],
+        "ru": [
+          "Ещё сохнет. Дай краске немного времени."
+        ]
+      },
+      "reelTip": {
+        "en": [
+          "Want an encore? Tap me."
+        ],
+        "ja": [
+          "もう一度見たい？ 私をタップ。"
+        ],
+        "ko": [
+          "앙코르 원해? 나를 탭해."
+        ],
+        "pt": [
+          "Quer bis? Me toca."
+        ],
+        "zh": [
+          "想再看一遍？点我。"
+        ],
+        "ru": [
+          "Хочешь бис? Нажми на меня."
+        ]
+      },
+      "greet": {
+        "en": [
+          "Bonjour, mon chéri. Shall we steal something beautiful?",
+          "Golden light, quiet roofs. A perfect night for a small crime."
+        ],
+        "ja": [
+          "ボンジュール、ダーリン。何か綺麗なものを盗みに行く？",
+          "金色の光、静かな屋根。ちょっとした罪にぴったりの夜ね。"
+        ],
+        "ko": [
+          "봉쥬르, 자기야. 예쁜 걸 하나 훔쳐 볼까?",
+          "황금빛 노을, 조용한 지붕. 작은 범죄에 딱 좋은 밤이야."
+        ],
+        "pt": [
+          "Bonjour, mon chéri. Vamos roubar algo bonito?",
+          "Luz dourada, telhados quietos. Noite perfeita pra um pequeno crime."
+        ],
+        "zh": [
+          "你好呀，亲爱的。去偷点漂亮的东西吧？",
+          "金色的光，安静的屋顶。最适合干点小坏事的夜晚。"
+        ],
+        "ru": [
+          "Bonjour, mon chéri. Украдём что-нибудь красивое?",
+          "Золотой свет, тихие крыши. Идеальная ночь для маленького преступления."
+        ]
+      },
+      "stuck": {
+        "en": [
+          "Every masterpiece has a wrong stroke. Try again.",
+          "You are staring at it. The free ring is shy.",
+          "Step back. Paintings look better from a distance.",
+          "Darling, that one is a forgery. Pick another."
+        ],
+        "ja": [
+          "どんな名画にも、間違えた一筆はあるの。もう一度。",
+          "そんなに見つめても。自由な輪は恥ずかしがり屋よ。",
+          "一歩下がって。絵は離れて見たほうが綺麗。",
+          "ダーリン、それは偽物。別のを選んで。"
+        ],
+        "ko": [
+          "모든 명화에는 잘못 그은 한 획이 있어. 다시 해 봐.",
+          "그렇게 쳐다보기만 해? 풀리는 링은 수줍음이 많아.",
+          "한 걸음 물러서 봐. 그림은 멀리서 봐야 예뻐.",
+          "자기야, 그건 위작이야. 다른 걸 골라."
+        ],
+        "pt": [
+          "Toda obra-prima tem um traço errado. Tenta de novo.",
+          "Você está encarando. O anel livre é tímido.",
+          "Dá um passo atrás. Quadros ficam melhores de longe.",
+          "Querido, esse é falsificado. Escolhe outro."
+        ],
+        "zh": [
+          "每幅名画都有一笔画错，再来。",
+          "别盯着它了，能动的那个很害羞。",
+          "退一步，画要站远了看才好看。",
+          "亲爱的，那个是赝品，换一个。"
+        ],
+        "ru": [
+          "В каждом шедевре есть неверный мазок. Попробуй ещё.",
+          "Ты на него уставился. Свободное кольцо стеснительное.",
+          "Отойди на шаг. Картины лучше смотрятся издали.",
+          "Дорогой, это подделка. Выбери другое."
+        ]
+      },
+      "combo": {
+        "en": [
+          "Oh là là. You have good hands.",
+          "Two at once. Très élégant.",
+          "Bravo. That was a brushstroke."
+        ],
+        "ja": [
+          "あら、いい手ね。",
+          "一度に二つ。とてもエレガント。",
+          "ブラボー。今のは筆さばきね。"
+        ],
+        "ko": [
+          "어머, 손이 좋네.",
+          "한 번에 두 개. 아주 우아해.",
+          "브라보. 방금 건 붓질이었어."
+        ],
+        "pt": [
+          "Oh là là. Você tem boas mãos.",
+          "Dois de uma vez. Très élégant.",
+          "Bravo. Isso foi uma pincelada."
+        ],
+        "zh": [
+          "哇哦，你的手真巧。",
+          "一次两个，真优雅。",
+          "漂亮，刚才那下像一笔画。"
+        ],
+        "ru": [
+          "Oh là là. У тебя хорошие руки.",
+          "Сразу два. Très élégant.",
+          "Браво. Это был мазок кисти."
+        ]
+      },
+      "comboBig": {
+        "en": [
+          "A whole gallery falls down. Magnifique!",
+          "You are painting with fire, darling.",
+          "Encore! Do that again, I will frame it."
+        ],
+        "ja": [
+          "ギャラリーが丸ごと崩れた。マニフィーク！",
+          "ダーリン、火で絵を描いてるみたい。",
+          "アンコール！ もう一度、額に入れるから。"
+        ],
+        "ko": [
+          "갤러리가 통째로 무너졌어. 마니피크!",
+          "자기야, 불로 그림을 그리네.",
+          "앙코르! 한 번 더 해 줘, 액자에 넣을게."
+        ],
+        "pt": [
+          "A galeria inteira desabou. Magnifique!",
+          "Você está pintando com fogo, querido.",
+          "Bis! Faz de novo, eu emolduro."
+        ],
+        "zh": [
+          "整座画廊都塌了。太棒了！",
+          "亲爱的，你是在用火作画。",
+          "再来一次！我要把它裱起来。"
+        ],
+        "ru": [
+          "Вся галерея рухнула. Magnifique!",
+          "Ты рисуешь огнём, дорогой.",
+          "Бис! Повтори, я вставлю это в раму."
+        ]
+      },
+      "hint": {
+        "en": [
+          "Look closer. The forgery is always in the details.",
+          "Here. One small trick, just for you.",
+          "I am not cheating. I am curating."
+        ],
+        "ja": [
+          "よく見て。贋作は必ず細部にある。",
+          "ほら。あなただけに、小さなコツ。",
+          "ズルじゃないの。キュレーションよ。"
+        ],
+        "ko": [
+          "더 자세히 봐. 위작은 늘 디테일에 있어.",
+          "자, 너한테만 알려 주는 작은 요령.",
+          "반칙 아니야. 큐레이션이야."
+        ],
+        "pt": [
+          "Olha mais de perto. A falsificação está sempre nos detalhes.",
+          "Toma. Um truquezinho só pra você.",
+          "Não estou trapaceando. Estou fazendo curadoria."
+        ],
+        "zh": [
+          "再看仔细点，破绽都在细节里。",
+          "给，只教你一个小窍门。",
+          "我不是作弊，我是在策展。"
+        ],
+        "ru": [
+          "Присмотрись. Подделка всегда в деталях.",
+          "Держи. Маленький секрет только для тебя.",
+          "Я не жульничаю. Я курирую."
+        ]
+      },
+      "story": {
+        "en": [
+          "I painted this part myself. Want to see?",
+          "A new scene is framed. Come look.",
+          "Do not skip this one. It took me a whole night."
+        ],
+        "ja": [
+          "この場面は私が自分で描いたの。見る？",
+          "新しい場面を額に入れたわ。見に来て。",
+          "これは飛ばさないで。一晩かけたんだから。"
+        ],
+        "ko": [
+          "이 장면은 내가 직접 그렸어. 볼래?",
+          "새 장면을 액자에 넣었어. 보러 와.",
+          "이건 넘기지 마. 밤새 걸렸어."
+        ],
+        "pt": [
+          "Pintei esta parte eu mesma. Quer ver?",
+          "Uma cena nova foi emoldurada. Vem olhar.",
+          "Não pula essa. Levei a noite toda."
+        ],
+        "zh": [
+          "这一段是我亲手画的，要看吗？",
+          "新的一幕裱好了，来看看。",
+          "这段别跳过，我画了一整晚。"
+        ],
+        "ru": [
+          "Эту часть я нарисовала сама. Хочешь посмотреть?",
+          "Новая сцена в раме. Иди смотри.",
+          "Не пропускай. Я работала над ней всю ночь."
+        ]
+      },
+      "video": {
+        "en": [
+          "The whole gallery, just for you.",
+          "Hard level cleared. Tonight, the private screening."
+        ],
+        "ja": [
+          "ギャラリーまるごと、あなただけに。",
+          "難関クリア。今夜は特別上映会よ。"
+        ],
+        "ko": [
+          "갤러리 전체를 너한테만 보여 줄게.",
+          "어려운 판 클리어. 오늘 밤은 비공개 상영회야."
+        ],
+        "pt": [
+          "A galeria inteira, só pra você.",
+          "Nível difícil concluído. Hoje, sessão privada."
+        ],
+        "zh": [
+          "整个画廊，只给你一个人看。",
+          "困难关过了。今晚是私人放映。"
+        ],
+        "ru": [
+          "Вся галерея только для тебя.",
+          "Сложный уровень пройден. Сегодня закрытый показ."
+        ]
+      },
+      "clean": {
+        "en": [
+          "No mistakes, no hints. Almost suspicious.",
+          "A flawless line. I may cry. Almost.",
+          "Perfect. Who taught you to move like that?"
+        ],
+        "ja": [
+          "ミスなし、ヒントなし。ちょっと怪しいくらい。",
+          "完璧な線。泣きそう。ほとんどね。",
+          "完璧。誰にそんな動きを教わったの？"
+        ],
+        "ko": [
+          "실수도 힌트도 없네. 좀 수상할 정도야.",
+          "흠 없는 선이야. 울 뻔했어. 거의.",
+          "완벽해. 누가 그렇게 움직이는 법을 가르쳤어?"
+        ],
+        "pt": [
+          "Sem erros, sem dicas. Quase suspeito.",
+          "Uma linha perfeita. Quase chorei.",
+          "Perfeito. Quem te ensinou a se mover assim?"
+        ],
+        "zh": [
+          "没失误，没提示，简直可疑。",
+          "一条完美的线，我差点哭了。",
+          "完美。谁教你这样动手的？"
+        ],
+        "ru": [
+          "Ни ошибок, ни подсказок. Почти подозрительно.",
+          "Безупречная линия. Я почти заплакала.",
+          "Идеально. Кто научил тебя так двигаться?"
+        ]
+      },
+      "clear": {
+        "en": [
+          "Bravo. Signed, sealed, stolen.",
+          "Another one for the collection.",
+          "Done. Elegant, if I say so myself.",
+          "Next canvas, darling."
+        ],
+        "ja": [
+          "ブラボー。署名よし、封印よし、頂いたわ。",
+          "コレクションがまたひとつ増えた。",
+          "完了。自分で言うのもなんだけど、エレガント。",
+          "次のキャンバスへ、ダーリン。"
+        ],
+        "ko": [
+          "브라보. 서명, 봉인, 훔치기 완료.",
+          "컬렉션이 또 하나 늘었어.",
+          "끝. 내가 말하기 좀 그렇지만 우아했어.",
+          "다음 캔버스로, 자기야."
+        ],
+        "pt": [
+          "Bravo. Assinado, lacrado, roubado.",
+          "Mais uma pra coleção.",
+          "Pronto. Elegante, se me permite dizer.",
+          "Próxima tela, querido."
+        ],
+        "zh": [
+          "漂亮。签名、封存、到手。",
+          "收藏又多了一件。",
+          "搞定。我自己说，挺优雅的。",
+          "下一块画布，亲爱的。"
+        ],
+        "ru": [
+          "Браво. Подписано, запечатано, украдено.",
+          "Ещё одна в коллекцию.",
+          "Готово. Элегантно, если позволите.",
+          "Следующий холст, дорогой."
+        ]
+      }
+    },
+  };
+
   root.RRChapters = {
     PER_CHAPTER, SET,
     // 第 n 关（从 0 数）的奖励：{ kind: 'photo' | 'video', i: 在本章里的序号 }
@@ -736,7 +1121,7 @@
         videos: Array(4).fill(null),
       },
       // 12-03 用户：第 3 章改名 PARIS GOLD（剧情在巴黎）。背景暂时还是 2 号金色海滩
-      { id: 'ch3', name: 'PARIS GOLD', bg: 2, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
+      { id: 'ch3', name: 'PARIS GOLD', bg: 2, girl: MARGAUX_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
       { id: 'ch4', name: 'BAYOU DUSK', bg: 3, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
       // 第 5 章（第 81-100 关）：100 关 = 5 章，补上第 5 章。背景复用霓虹城，角色继续用占位
       { id: 'ch5', name: 'MIDNIGHT RUN', bg: 1, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
