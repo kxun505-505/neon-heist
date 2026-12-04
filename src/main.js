@@ -619,8 +619,7 @@
     $('btnNextLabel').textContent = willPlayStory() ? t('watchStory') : last ? t('toLevels') : t('next');
     // 点击引导分两种：插画页 = 翻看（页数图标 + 页数），视频 = 播放（中间播放键）
     const st = storyOf(levelIndex), how = $('winHow');
-    // 12-02 用户：开着自动播放时，主按钮就会播剧情，不用再放缩略图和「点击翻看」；关掉开关，缩略图再出来
-    $('winPhoto').classList.toggle('auto', willPlayStory());
+    // 12-03 用户：不管自动播放开不开，过关弹窗都显示剧情缩略图（12-02 的「开着就隐藏」撤掉）
     if (!st) { how.innerHTML = ''; return; }
     if (winWatched) { how.textContent = '✓ ' + t('watched'); return; }
     how.innerHTML = st.pages

@@ -1,6 +1,6 @@
 # 主进度（新 session 先读这一份）
 
-更新：2026-12-03。只写"现在是什么样、怎么接着做"。为什么这么做、用户原话、否掉的方案，按日期查 `docs/DEVLOG.md`。
+更新：2026-12-03（晚，Claude Sonnet 接手，写完 41-60 集分镜）。只写"现在是什么样、怎么接着做"。为什么这么做、用户原话、否掉的方案，按日期查 `docs/DEVLOG.md`。
 规矩全文在 `AGENTS.md` 第 2 节和 `~/.kiro/steering/rotate-rings-demo.md`（每个 session 自动带上）。
 
 ## 1. 项目和用户的规矩（最要紧的几条）
@@ -27,12 +27,12 @@
 ```sh
 cd ~/Desktop/rotate-rings-demo/.tools
 python3 -m http.server 8131 --bind 127.0.0.1 --directory wt-pub &      # 本地看 http://127.0.0.1:8131/
-NODE_PATH=$PWD/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=$PWD/pw/browsers ./node/bin/node wt-pub/tools/smoke-run.js 8131 [iphone]   # 两次都要 56/56
+NODE_PATH=$PWD/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=$PWD/pw/browsers ./node/bin/node wt-pub/tools/smoke-run.js 8131 [iphone]   # 两次都要 57/57
 cd wt-pub && zsh tools/stamp.sh && git add <文件> && git commit -m "…" && git push cd pub-heist:main
 # 等约 90 秒，用 curl 看线上 sw.js 的 V 是不是新版本号
 ```
 
-- 冒烟：`tools/smoke-run.js` 用 WebKit 打开 `tools/smoke.html`（电脑版和 iphone 各 56 项）。
+- 冒烟：`tools/smoke-run.js` 用 WebKit 打开 `tools/smoke.html`（电脑版和 iphone 各 57 项）。
 - 每次发布后在 `docs/DEVLOG.md` 末尾加一条（主目录和 wt-pub 两份都加，只追加）：做了什么、用户原话、否掉的方案和原因。
 
 ## 4. 本机出图（用户已授权，只给本项目用）
@@ -57,12 +57,13 @@ grep -o "/Users/zhanghanchao/.codex/generated_images/[^ ]*\.png" log.txt   # 出
 | 第 3 章 PARIS GOLD（41-60） | 名字已改，背景还是 2 号金色海滩，右下还是占位女生。Margaux 设定图 **v6 定稿**（金色哑光棉 T 恤 + 浅蓝高腰直筒牛仔裤，短外翻卷发贴脖子）。9 张立绘出了"去掉手、肩膀对调"的草稿，**用户叫停**，没给用户看、没接进游戏 | `docs/ch3-character.md`、`docs/ch3-gpt-asset-pack.md` 开头 |
 | 第 4、5 章 BAYOU DUSK / MIDNIGHT RUN | 占位 | — |
 | 选关（点左上关卡条） | **v3 沙滩排球图已接进游戏**（12-03）：低机位、右下斜看，6 个人按远近叠放，第 4 章女主留了空位 | `docs/beach-select-gpt.md` |
-| 剧情 | 第 1 章 1-20 集、第 2 章 21-40 集在游戏里；点右下角色打开剧情回放；断网缓存 | `docs/ch1-storyboard-06-60.md`、`docs/ch2-gpt-delivery-21-40.md`、`docs/story-reel-gpt.md` |
+| 剧情 | **第 3 章 41-60 集分镜已写好**（`docs/ch3-storyboard-41-60.md`，40 页 + 4 段视频，等用户确认后做 GPT 交付包）；第 1 章 1-20 集、第 2 章 21-40 集在游戏里；点右下角色打开剧情回放；断网缓存 | `docs/ch1-storyboard-06-60.md`、`docs/ch2-gpt-delivery-21-40.md`、`docs/story-reel-gpt.md` |
 | 美术规范 | GTA 加载画面式漫画风（墨线、硬边赛璐珞、网点） | `docs/art-bible.md` |
 
 ## 6. 停着 / 待办（用户没开口前不要做）
 
 - Margaux 9 张立绘：用户 12-03 叫停。要继续时先问从哪一步接（草稿在 `assets-src/ch3/girl/`）。
+- 41-60 集 GPT 交付包（照 `docs/ch2-gpt-delivery-21-40.md` 格式，把分镜里的 token 展开）：用户确认分镜后再做。
 - 第 3 章接 Margaux（`src/chapters.js` 照 Mika 那样写 `expr`，台词在 `docs/ch3-character.md`）。
 - 选关：第 5 章女主还没位置；旧效果页 `tools/mockup/beach-select.html` 还是 v2。
 - 第二个链接和正式版要不要同步第三个链接的内容：先问用户。
