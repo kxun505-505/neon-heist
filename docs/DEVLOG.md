@@ -844,3 +844,11 @@
 - 我的理解：姿势只改手臂，头、脸、肩、衣服、取景不动，所以 8 张表情的脸照用。她的左手（画面右）插进前口袋、拇指挂在袋口外、左手腕金手链露出、肘部微微外张；右臂（画面左）自然下垂，手在画面下缘，指尖沾颜料（画架在游戏立绘里没有，不画）。
 - 做法同上一版：Codex 改旧 idle（`idle_a.png`）的手臂，出 2 张选 a；新 idle = 旧 idle 上半身 + 新图下半身，羽化合成；8 张表情的脸重新贴上去。
 - 位置：`assets-src/ch3/girl-v2/final/` 和 `webp/` 是新版（插口袋）。上一版「右手搭左臂」留在 `final_handonarm/`、`webp_handonarm/`；最早的无手版在 `final_noarm/`、`webp_noarm/`。还没接进游戏。
+
+### 2026-12-03 Margaux 趴姿立绘（lean）9 张
+- 用户原话：「我不是你修改这张图，而是要你把这个姿势改成游戏右下的Margaux 9张立绘表情。但是目前这张图的Margaux姿势和表情尚可。基于这个效果，出其他8张。」
+- 起因：用户对 ch3-46-p1 里 Margaux 的坐姿不满意，要求去掉腿、趴在屏幕底部、脸略转向屏幕。局部改图（`assets-src/ch3/story/lean_a.png`）后，用户说姿势表情可以，要把它做成游戏右下的 9 张立绘。
+- 做法：Codex 以 lean_a 为姿势参考、sheet.png 为人设、kira_idle 为取景参考，出透明底 idle（`idle_lean.png`，2160×2880）。第一版头太大、有雀斑、眉毛粗，第二版修正后采用。8 张表情脸：裁 1700×1700 @(330,120)，Codex 只改表情，`tools/face-patch-lean.js` 羽化贴回。
+- 文件：`assets-src/ch3/girl-v2/final_lean/`（母版）、`webp_lean/`（游戏用）。旧版 `final/`（单手插兜）、`final_handonarm/`、`final_noarm/` 保留。
+- 否掉：双手插兜 p2_a/p2_b 方案（用户改要趴姿）。
+- 未做：还没进 `assets/ch3/girl/`，没改 `src/chapters.js`，没发布。等用户确认。
