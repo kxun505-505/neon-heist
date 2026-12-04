@@ -858,3 +858,9 @@
 - `assets/ch3/girl/` 9 张 WebP（母版 `assets-src/ch3/girl/`，旧草稿移到 `girl_draft_old/`）。`src/chapters.js` 新增 `MARGAUX_GIRL`（mask 由 tools/assets.sh ch3 算出，13 组台词 6 种语言，草案），第 3 章 girl 指向它。
 - 检查：第 41-43 关用新 mask 单关 measure 全部 PASS；smoke 桌面和 iPhone 57/57。没有重跑全部关卡验收（用户规定只查点名范围）。
 - 版本号 12040404。
+
+### 2026-12-04 Margaux 台词和表情触发定稿
+- 用户：「文案确认，部署。」
+- 定稿文档 `docs/ch3-margaux-lines.md`（9 个表情的触发条件 + 13 组台词，6 种语言在 `src/chapters.js` 的 `MARGAUX_GIRL.lines`）。代码沿用 `Girl.react` 的 EXPR 表，没改逻辑。
+- 用户规定（12-04）：做第 3 章美术时，可检测第 3 章（41-60 关）；其他关先问，第 60 关以后不碰；隐藏关不检测。上一轮 `poolcheck --to 43` 超出范围，已中止，未改文件。
+- 本次没跑关卡检测。
