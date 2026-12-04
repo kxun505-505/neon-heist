@@ -832,3 +832,9 @@
 - 表情：用 idle 裁出 1152×1152 的头部（@600,0），让 Codex 只改脸，提示词里写明"幅度小、轻微"。`tools/face-patch.js` 把脸（眨眼只贴两只眼睛）羽化贴回 idle 并自动对齐、对色，所以 9 张的身体、头发、轮廓、透明通道和 idle 完全一致。smirk 第一版几乎看不出变化，第二版加了"嘴角明显上翘、眼皮略垂"后采用。
 - 位置：`assets-src/ch3/girl-v2/final/*.png`（2160×2880）和 `webp/*.webp`（1080 高，参数同 PROGRESS 第 4 节）。旧草稿 `assets-src/ch3/girl/` 没动。过程文件（候选、各表情的 Codex 原图）在同目录 `f/`。
 - 没做：转进 `assets/ch3/`、`src/chapters.js` 接 expr、发布。
+
+## 12-03：Margaux idle 改姿势：右手搭在左臂上
+- 用户原话：「codex 改第一张，让 Margaux 自己的右手，搭在左臂上。」
+- 做法：Codex 只改 idle 的手臂（她的右臂弯起、前臂横在肚子前，右手轻搭在左上臂肘上方，指尖沾一点颜料；左臂照旧垂着），出 2 张，选了五指都看得见的那张。头、脸、衣服、取景几乎没变（和旧 idle 逐像素比，肩以上差异 1-4）。
+- 合成：为了让脸和前面 8 张表情完全对得上，新 idle = 旧 idle 的上半身（y<1250）+ Codex 新图的下半身（y>1450），中间 200px 羽化。其余 8 张表情的脸重新贴到新 idle 上（`tools/face-patch.js`），所以 9 张身体、手臂、头发仍然一致。
+- 位置：`assets-src/ch3/girl-v2/final/` 和 `webp/` 是新版；没搭手的版本留在 `final_noarm/`、`webp_noarm/`。还没接进游戏。
