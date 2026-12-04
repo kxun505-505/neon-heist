@@ -3,6 +3,10 @@
 把下面的提示词直接贴给 GPT。提示词用英文，出图更稳。每次出图都带上「风格块」「角色块」「合规块」三段。
 人物设定见 `docs/ch3-character.md`。做法和第 2 章 Mika 一样（`docs/ch2-gpt-asset-pack.md`）。
 
+> **12-03 最新状态（右下 9 张立绘：用户叫停）**：用户确认 v6 后让出 9 张。第一次（有手、手叉腰 + 手放锁骨）用户取消；第二次按用户「Margaux去掉手。我要左右肩膀姿势对调，头部你对应调整。所有9张图基于上述姿势修改。上图第三张表情也要重新出」出了草稿：腰部以上、两手在画面下边外面、她的左肩（画面右边）抬起前送、头歪向画面右边，happy 重出成甜笑（月牙眼、脸红，不坏笑）。
+> 做法：先出 idle，再只把脸交给 Codex 改表情、羽化贴回 idle（身体 9 张像素一致）。草稿在 `assets-src/ch3/girl/*.png`（2160×2880），9 张脸对比图 `assets-src/ch3/girl-draft-1203-faces.png`。
+> **用户随后说「Margaux所有立绘停止输出」**：草稿没给用户看、没转 WebP、没接进游戏（第 3 章还是占位）。以后要继续，先问用户从哪一步接着做。
+
 > **设定图 v6（2026-12-03，本机 Codex 已出，等用户确认）**：`refs/margaux_sheet_v6.png`（= `assets-src/ch3/margaux_sheet_v6.png`）。v6 = v5 只改发型（用户：「向两侧卷得太多。让卷发更贴近脖颈」）：保留卷发的质感和向外的卷，发梢卷成小卷贴着脖子，最宽处约是脸宽的 1.5 倍。
 > v5：`refs/margaux_sheet_v5.png`，比 v4 收短约 20%，但两侧翻得太开。
 > v4：`refs/margaux_sheet_v4.png`（= `assets-src/ch3/margaux_sheet_v4.png`），参考图是 `refs/margaux_sheet_v3.png`。

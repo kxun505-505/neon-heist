@@ -1,0 +1,75 @@
+# 主进度（新 session 先读这一份）
+
+更新：2026-12-03。只写"现在是什么样、怎么接着做"。为什么这么做、用户原话、否掉的方案，按日期查 `docs/DEVLOG.md`。
+规矩全文在 `AGENTS.md` 第 2 节和 `~/.kiro/steering/rotate-rings-demo.md`（每个 session 自动带上）。
+
+## 1. 项目和用户的规矩（最要紧的几条）
+
+- **NEON HEIST · Ring Puzzle**：圆环解扣解谜网页游戏，对标 Rotate Rings，迈阿密霓虹 + 劫案氛围，每 20 关一章，每章一个原创成年女生陪玩（右下角立绘），通关解锁剧情插画和视频。纯 HTML + Canvas + 原生 JS，无构建。
+- 回复用中文，短、直白；用户不想被反复确认，自己选合理默认直接做，假设合成一句。只改用户点名的范围。
+- 红线：不用 GTA/Rockstar 的任何东西；Google Play 尺度（性感可以，不露、不做性暗示姿势）；不 force push；不动 `docs/_backup/`。
+- 本机 Node v20：`.tools/node/bin/node`；ffmpeg：`.tools/ffmpeg`（macOS 13，新版 Node 跑不了）。
+
+## 2. 网址、分支、工作区
+
+| 网址 | 用途 | 本地分支 / 工作区 | 推送 |
+|---|---|---|---|
+| https://kxun505-505.github.io/neon-loops-cd/ | **第三个链接，用户现在常用的测试版**，最新功能都在这里 | `pub-heist`，工作区 `.tools/wt-pub` | `git push cd pub-heist:main`（可直接推） |
+| https://kxun505-505.github.io/neon-loops-staging/ | 第二个链接（旧测试版，停在 12-02 图标） | `fx-b`（`.tools/wt-story`）= `staging` | 先问用户 |
+| https://kxun505-505.github.io/neon-heist/ | 正式版，停在 12-02 图标那次 | `main` | 必须用户确认 |
+
+- `pub-heist` 比 `fx-b` 多约 60 个提交，**是现在真正的开发主线**。备份：`git push origin pub-heist:pub-heist`（产品主仓库的一个分支，不发布网站）。
+- 主目录 `~/Desktop/rotate-rings-demo` 检出的是旧分支 `fx-100`，有很多没提交的文档改动。**正式文档以 `.tools/wt-pub/docs/` 为准**，改完复制一份到主目录 `docs/`（用户在那里看）。`.tools/wt-heist` 是被否掉的画法，别用。
+- `assets-src/`（4K 母版）不进 git，主目录和 wt-pub 各有一份。
+
+## 3. 改完怎么发第三个链接
+
+```sh
+cd ~/Desktop/rotate-rings-demo/.tools
+python3 -m http.server 8131 --bind 127.0.0.1 --directory wt-pub &      # 本地看 http://127.0.0.1:8131/
+NODE_PATH=$PWD/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=$PWD/pw/browsers ./node/bin/node wt-pub/tools/smoke-run.js 8131 [iphone]   # 两次都要 56/56
+cd wt-pub && zsh tools/stamp.sh && git add <文件> && git commit -m "…" && git push cd pub-heist:main
+# 等约 90 秒，用 curl 看线上 sw.js 的 V 是不是新版本号
+```
+
+- 冒烟：`tools/smoke-run.js` 用 WebKit 打开 `tools/smoke.html`（电脑版和 iphone 各 56 项）。
+- 每次发布后在 `docs/DEVLOG.md` 末尾加一条（主目录和 wt-pub 两份都加，只追加）：做了什么、用户原话、否掉的方案和原因。
+
+## 4. 本机出图（用户已授权，只给本项目用）
+
+```sh
+/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex exec --skip-git-repo-check -C . --sandbox read-only \
+  -c model_reasoning_effort='"low"' "$(cat prompt.txt)" --image=ref.png > log.txt
+grep -o "/Users/zhanghanchao/.codex/generated_images/[^ ]*\.png" log.txt   # 出好的图
+```
+
+- 一张 1.5-3 分钟，可以 4 张并行。用用户 ChatGPT 套餐额度，不另外花钱。
+- **换表情 / 眨眼不要整张重画**（人会偏）：先出 idle，裁出脸让 Codex 只改表情，再羽化贴回 idle（眨眼只贴两只眼睛），身体像素和透明通道不变。参考 `tools/blink-patch.js`。
+- 立绘母版 2160×2880 → 游戏 WebP：`ffmpeg -i X.png -vf "scale=-2:1080:flags=lanczos" -c:v libwebp -quality 86 -alpha_quality 90 X.webp`（`tools/assets.sh` 在 wt-pub 里跑不起来，手动转）。
+
+## 5. 现在的状态
+
+| 部分 | 状态 | 细节 |
+|---|---|---|
+| 关卡 | 第 1-100 关已生成；第三个链接放开到第 60 关。锁扣规则 12-03 定稿 | DEVLOG 12-03「锁扣与环的规则定稿」，`docs/level-rules-v2.md` |
+| 第 1 章 SUNSET COAST（1-20） | Kira，9 个表情 + 眨眼，完成 | `docs/ch1-character.md` |
+| 第 2 章 TOKYO RAIN（21-40） | Mika，9 个表情 + 眨眼（12-03 重出眨眼、修了背景光跳），东京湾黄昏背景，21-40 集剧情接进游戏 | `docs/ch2-character.md` |
+| 第 3 章 PARIS GOLD（41-60） | 名字已改，背景还是 2 号金色海滩，右下还是占位女生。Margaux 设定图 **v6 定稿**（金色哑光棉 T 恤 + 浅蓝高腰直筒牛仔裤，短外翻卷发贴脖子）。9 张立绘出了"去掉手、肩膀对调"的草稿，**用户叫停**，没给用户看、没接进游戏 | `docs/ch3-character.md`、`docs/ch3-gpt-asset-pack.md` 开头 |
+| 第 4、5 章 BAYOU DUSK / MIDNIGHT RUN | 占位 | — |
+| 选关（点左上关卡条） | **v3 沙滩排球图已接进游戏**（12-03）：低机位、右下斜看，6 个人按远近叠放，第 4 章女主留了空位 | `docs/beach-select-gpt.md` |
+| 剧情 | 第 1 章 1-20 集、第 2 章 21-40 集在游戏里；点右下角色打开剧情回放；断网缓存 | `docs/ch1-storyboard-06-60.md`、`docs/ch2-gpt-delivery-21-40.md`、`docs/story-reel-gpt.md` |
+| 美术规范 | GTA 加载画面式漫画风（墨线、硬边赛璐珞、网点） | `docs/art-bible.md` |
+
+## 6. 停着 / 待办（用户没开口前不要做）
+
+- Margaux 9 张立绘：用户 12-03 叫停。要继续时先问从哪一步接（草稿在 `assets-src/ch3/girl/`）。
+- 第 3 章接 Margaux（`src/chapters.js` 照 Mika 那样写 `expr`，台词在 `docs/ch3-character.md`）。
+- 选关：第 5 章女主还没位置；旧效果页 `tools/mockup/beach-select.html` 还是 v2。
+- 第二个链接和正式版要不要同步第三个链接的内容：先问用户。
+
+## 7. 细节去哪查
+
+- 为什么、用户原话：`docs/DEVLOG.md`（按日期，最新在末尾）。
+- 代码结构、规则模型、完整发布检查：`AGENTS.md` 第 3、4 节。
+- 各章人物和出图需求：`docs/chN-character.md`、`docs/chN-gpt-asset-pack.md`。
+- 这里都查不到的：回 12-03 的旧 session 问。

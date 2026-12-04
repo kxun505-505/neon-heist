@@ -961,28 +961,34 @@ html:not(.ready) #hud, html:not(.ready) #tools, html:not(.ready) #girl, html:not
 
 /* ---------- 12-03 选关 v2：沙滩排球 + 左右滑动的关卡数字 ---------- */
 .overlay.picker.bv { display: block; padding: 0; background: #000; backdrop-filter: none; -webkit-backdrop-filter: none; }
-.bv .bvcourt { position: absolute; left: 0; right: 0; top: 0; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); overflow: hidden; }
-.bv #bvBeach { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bv .bvnet { position: absolute; left: -2%; right: -2%; top: 31%; height: 13%; pointer-events: none; }
+.bv .bvcourt { position: absolute; left: 0; right: 0; top: 0; bottom: calc(150px + env(safe-area-inset-bottom, 0px)); overflow: hidden; background: #665591; }
+/* 球场图 1024×1536 整张显示：宽度占满、贴底；上面空出来的地方是天空色（.bvcourt 的底色和图最上一行一样）。
+   比 2:3 更宽的屏幕（电脑、iPad 横放）按高度放，居中。人物位置都按这张图的百分比算，所以跟画面永远对齐 */
+.bv .bvstage { position: absolute; left: 50%; bottom: 0; width: 100%; aspect-ratio: 2 / 3; transform: translateX(-50%); }
+@supports (width: 1cqh) { .bv .bvcourt { container-type: size; } .bv .bvstage { width: min(100cqw, 66.667cqh); } }
+.bv .bvstage::after { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 7%; pointer-events: none; background: linear-gradient(#665591, rgba(102,85,145,0)); } /* 图的上边和天空色接缝处糊一下 */
+.bv .bvbgimg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; }
+.bv #bvSlots { position: absolute; inset: 0; }
 .bv .bvhead { position: absolute; left: 12px; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 12px); display: flex; align-items: center; gap: 10px; z-index: 5; }
 .bv .bvhead b { font: 400 22px/1 Anton, Impact, sans-serif; letter-spacing: 1px; color: var(--cream, #fff4e0); text-shadow: 2px 3px 0 var(--ink, #1a0b2e); text-transform: uppercase; }
-.bv .bvslot { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
-.bv .bvslot.pick { cursor: pointer; }
-.bv .bvslot.back { flex-direction: column-reverse; }
-.bv .bvslot .fig { position: relative; width: 100%; aspect-ratio: 3 / 4; }
-.bv .bvslot .fig img, .bv .bvslot .fig svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; filter: drop-shadow(0 3px 0 rgba(26,11,46,.7)); }
-.bv .bvslot .glow { position: absolute; left: 50%; top: 42%; width: 150%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: 0;
+/* 每个人一格：left/top/width/height 是图在球场图里的位置（JS 按像素换成百分比）。整格不接点击，只有中间的 .hit 接，免得前排的透明边挡住后排 */
+.bv .bvslot { position: absolute; pointer-events: none; }
+.bv .bvslot img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; }
+.bv .bvslot .hit { position: absolute; left: 18%; right: 18%; top: 4%; bottom: 6%; pointer-events: auto; }
+.bv .bvslot.pick .hit { cursor: pointer; }
+.bv .bvslot .shd { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(40,16,52,.55), rgba(40,16,52,0)); }
+.bv .bvslot .glow { position: absolute; left: 50%; top: 45%; width: 130%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: 0;
   background: radial-gradient(circle, rgba(255,201,60,.85) 0%, rgba(255,79,154,.55) 38%, rgba(255,79,154,0) 68%); }
 .bv .bvslot.sel .glow { animation: bvPulse 2.8s ease-in-out infinite; }
 @keyframes bvPulse { 0%, 100% { opacity: .35; transform: translate(-50%, -50%) scale(.92); } 50% { opacity: .9; transform: translate(-50%, -50%) scale(1.05); filter: hue-rotate(-25deg); } }
-.bv .bvslot .tag { margin-top: -10px; position: relative; z-index: 2; padding: 3px 8px 4px; font: 400 12px/1 Anton, Impact, sans-serif; letter-spacing: 1px; border: 2px solid var(--ink, #1a0b2e); border-radius: 4px;
-  background: var(--cream, #fff4e0); color: var(--ink, #1a0b2e); box-shadow: 0 3px 0 var(--ink, #1a0b2e); white-space: nowrap; }
-.bv .bvslot.back .tag { margin: 0 0 -6px; }
+/* 名牌放在头顶上方 */
+.bv .bvslot .tag { position: absolute; left: 50%; top: 0; transform: translate(-50%, -100%); z-index: 2; pointer-events: auto; padding: 3px 8px 4px; font: 400 12px/1 Anton, Impact, sans-serif; letter-spacing: 1px;
+  border: 2px solid var(--ink, #1a0b2e); border-radius: 4px; background: var(--cream, #fff4e0); color: var(--ink, #1a0b2e); box-shadow: 0 3px 0 var(--ink, #1a0b2e); white-space: nowrap; }
 .bv .bvslot.sel .tag { background: linear-gradient(180deg, var(--sun1, #ffc93c), var(--sun2, #ff8a4c)); }
 .bv .bvslot.viv .tag { background: #fff; color: #b0123a; }
 .bv .bvslot.nico .tag { background: var(--ink, #1a0b2e); color: var(--cream, #fff4e0); border-color: var(--cream, #fff4e0); }
 .bv .bvslot.shake { animation: bvShake .4s; }
-@keyframes bvShake { 20%, 60% { transform: translateX(calc(-50% - 6px)); } 40%, 80% { transform: translateX(calc(-50% + 6px)); } }
+@keyframes bvShake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .bv .bvtoast { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); z-index: 9; padding: 8px 12px; border: 2.5px solid var(--ink, #1a0b2e); border-radius: 10px; background: var(--cream, #fff4e0);
   color: var(--ink, #1a0b2e); font-weight: 800; box-shadow: 0 4px 0 var(--ink, #1a0b2e); opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
 .bv .bvtoast.on { opacity: 1; }

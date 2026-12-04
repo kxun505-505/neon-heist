@@ -979,48 +979,61 @@
     for (let fs = parseFloat(getComputedStyle(el).fontSize), k = 0; k < 8 && el.scrollWidth > el.clientWidth + 1 && fs > 13; k++) { fs -= 1; el.style.fontSize = fs + 'px'; }
   }
   window.addEventListener('resize', () => setTimeout(fitLvName, 50));
-  // ---------- 选关 v2（12-03）：沙滩排球画面 + 左右滑动的关卡数字（效果页 tools/mockup/beach-select.html）----------
-  // 上面：每章的女主站在场上，解锁一章才出现一位；选中的那位身后的光慢慢闪；点她就换到她那一章。
-  //       Nico 和网对面的 Vivian 第 1 关就在，点不了。没解锁的位置什么都不画。
+  // ---------- 选关 v3（12-03）：沙滩排球画面 + 左右滑动的关卡数字（画面母版和合成脚本在 assets-src/beach/）----------
+  // 上面：一张球场图（assets/beach/court.webp，1024×1536）+ 每人一张抠好的图，按远近叠放，后面的先画。
+  //       每章的女主解锁一章才出现一位；选中的那位身后的光慢慢闪；点她就换到她那一章。没解锁的位置什么都不画。
+  //       Nico（前排右，指着玩家）和 Vivian（前排左）第 1 关就在，点不了。
   // 下面：这一章已解锁的关，一排数字。最新一关大号橙色、靠在最右边；前面的灰色打勾；往左滑看更早的；点数字直接进关。
   //       标题行右边「设为背景」：之后所有关卡都用这一章的场景，再点一次换回跟章节走。
   let pkCh = 0, pkToastT = 0;
   const BV_NAMES = ['Kira', 'Mika', 'Margaux', '???', '???'];
-  // 站位（球场区域的百分比）：网在 31%-44%，Vivian 在网对面
-  const BV_POS = [{ x: 24, b: 0, w: 50 }, { x: 78, b: 0, w: 48 }, { x: 15, b: 33, w: 30 }, { x: 85, b: 33, w: 30 }, { x: 34, b: 38, w: 26 }];
-  const BV_NICO = { x: 52, b: 9, w: 38 }, BV_VIV = { x: 68, b: 58, w: 22 };
-  const bvSil = (fill) => '<svg viewBox="0 0 120 160" aria-hidden="true"><path d="M60 10c12 0 21 10 21 23s-9 24-21 24-21-11-21-24 9-23 21-23zM50 56h20v8c18 4 30 30 32 96H18c2-66 14-92 32-96z" fill="' + fill + '" stroke="#1a0b2e" stroke-width="3"/></svg>';
+  // 站位：球场图里的像素。x 是脚底中点，foot 是图的下边，w/h 是图的大小；sh 是脚下影子的宽，shY 是影子的位置（Kira 跳在空中，影子在脚下面）。
+  // 第 4 章：画面里预留的空位（Kira 和 Mika 中间靠后），出了人物图再填 src。第 5 章画面里还没有位置。
+  const BV_W = 1024, BV_H = 1536;
+  const BV_POS = [
+    { src: 'assets/beach/kira.webp', x: 535, foot: 1250, w: 394, h: 620, sh: 250, shY: 1345 },
+    { src: 'assets/beach/mika.webp', x: 795, foot: 845, w: 235, h: 380, sh: 230 },
+    { src: 'assets/beach/margaux.webp', x: 300, foot: 730, w: 345, h: 250 },
+    { x: 600, foot: 722, w: 130, h: 250 },
+    null,
+  ];
+  const BV_NICO = { src: 'assets/beach/nico.webp', x: 895, foot: 1555, w: 289, h: 860, sh: 320 };
+  const BV_VIV = { src: 'assets/beach/vivian.webp', x: 178, foot: 1495, w: 316, h: 860, sh: 300 };
+  const bvSil = (fill) => '<svg viewBox="0 0 120 160" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><path d="M60 10c12 0 21 10 21 23s-9 24-21 24-21-11-21-24 9-23 21-23zM50 56h20v8c18 4 30 30 32 96H18c2-66 14-92 32-96z" fill="' + fill + '" stroke="#1a0b2e" stroke-width="3"/></svg>';
   function pkToast(text) { const el = $('pkNote'); el.textContent = text; el.classList.add('on'); clearTimeout(pkToastT); pkToastT = setTimeout(() => el.classList.remove('on'), 1700); }
   function openPicker() {
     if (won || $('picker').classList.contains('show')) return;
     pkCh = chapterIndex(levelIndex);
     $('picker').classList.add('show');
-    const r = $('bvCourt').getBoundingClientRect();
-    RRBg.paint($('bvBeach'), r.width, r.height, Math.min(2, DPR), null, 4); // 白天海滩当球场
     renderPicker();
   }
   function closePicker() { $('picker').classList.remove('show'); }
   function bvSlot(cls, p, inner, tag) {
     const d = document.createElement('div');
-    d.className = 'bvslot ' + cls + (p.b >= 30 && cls.indexOf('viv') < 0 ? ' back' : ''); // 后排名牌放头顶，免得被前排挡住
-    d.style.left = p.x + '%'; d.style.bottom = p.b + '%'; d.style.width = p.w + '%';
-    d.innerHTML = '<div class="glow"></div><div class="fig">' + inner + '</div><div class="tag">' + tag + '</div>';
+    d.className = 'bvslot ' + cls;
+    const pc = (v, of) => (v / of * 100).toFixed(2) + '%';
+    d.style.left = pc(p.x - p.w / 2, BV_W); d.style.top = pc(p.foot - p.h, BV_H); d.style.width = pc(p.w, BV_W); d.style.height = pc(p.h, BV_H);
+    const shd = p.sh ? '<div class="shd" style="left:50%;top:' + pc((p.shY || p.foot) - (p.foot - p.h), p.h) + ';width:' + pc(p.sh, p.w) + ';height:' + pc(p.sh * 0.2, p.h) + '"></div>' : '';
+    d.innerHTML = shd + '<div class="glow"></div>' + inner + '<div class="hit"></div><div class="tag">' + tag + '</div>';
     return d;
   }
+  const bvImg = (src) => '<img src="' + src + '" alt="" draggable="false">';
   function renderPicker() {
     const box = $('bvSlots'); box.innerHTML = '';
-    const viv = bvSlot('viv', BV_VIV, bvSil('#f4eef2'), 'VIVIAN');
-    viv.addEventListener('click', () => { viv.classList.remove('shake'); void viv.offsetWidth; viv.classList.add('shake'); HAP.fire('blocked'); pkToast(t('vivNo')); });
-    box.appendChild(viv);
-    const order = BV_POS.map((p, ci) => ci).filter((ci) => ci < CH.list.length).sort((a, b) => BV_POS[b].b - BV_POS[a].b); // 后排先画，前排压在上面
-    for (const ci of order) {
-      if (!chapterOpen(ci)) continue; // 没解锁：只留位置
-      const chap = CH.list[ci], img = chap.girl && chap.girl.name !== 'Coming soon' && chap.girl.expr && chap.girl.expr.idle;
-      const d = bvSlot('pick' + (ci === pkCh ? ' sel' : ''), BV_POS[ci], img ? '<img src="' + img + '" alt="" draggable="false">' : bvSil(['#ff8a4c', '#ff4f9a', '#1f9e6e', '#4f9dff', '#a274ff'][ci]), BV_NAMES[ci].toUpperCase());
-      d.addEventListener('click', () => { if (ci === pkCh) return; SFX.button(); HAP.fire('tap'); pkCh = ci; renderPicker(); });
-      box.appendChild(d);
-      if (ci === 0) box.appendChild(bvSlot('nico', BV_NICO, bvSil('#4a3a3a'), 'NICO'));
+    const items = []; // [位置, 元素]，最后按 foot 从小到大放进去（后面的先画）
+    const viv = bvSlot('viv', BV_VIV, bvImg(BV_VIV.src), 'VIVIAN');
+    viv.querySelector('.hit').addEventListener('click', () => { viv.classList.remove('shake'); void viv.offsetWidth; viv.classList.add('shake'); HAP.fire('blocked'); pkToast(t('vivNo')); });
+    items.push([BV_VIV, viv]);
+    items.push([BV_NICO, bvSlot('nico', BV_NICO, bvImg(BV_NICO.src), 'NICO')]);
+    for (let ci = 0; ci < CH.list.length; ci++) {
+      const p = BV_POS[ci];
+      if (!p || !chapterOpen(ci)) continue; // 没解锁或画面里还没位置：不画
+      const d = bvSlot('pick' + (ci === pkCh ? ' sel' : ''), p, p.src ? bvImg(p.src) : bvSil(['#ff8a4c', '#ff4f9a', '#1f9e6e', '#4f9dff', '#a274ff'][ci]), BV_NAMES[ci].toUpperCase());
+      const go = () => { if (ci === pkCh) return; SFX.button(); HAP.fire('tap'); pkCh = ci; renderPicker(); };
+      d.querySelector('.hit').addEventListener('click', go); d.querySelector('.tag').addEventListener('click', go);
+      items.push([p, d]);
     }
+    items.sort((a, b) => a[0].foot - b[0].foot).forEach(([, d]) => box.appendChild(d));
     // 底部：章节名 · 女主 · 设为背景
     $('bvChName').textContent = CH.list[pkCh].name; $('bvGirl').textContent = BV_NAMES[pkCh];
     const on = bgPick === pkCh, bb = $('bvBg');

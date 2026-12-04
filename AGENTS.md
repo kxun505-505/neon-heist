@@ -1,6 +1,10 @@
 # AGENTS.md：接手本项目的 AI 先读这份
 
-适用于 Claude、Codex、Gemini 等任何模型或工具。读完这份，再读 `docs/DEVLOG.md`（开发历程和每个决定的原因），就可以接着做，不用再问用户已经回答过的问题。
+适用于 Claude、Codex、Gemini 等任何模型或工具。
+
+> **新 session 想省上下文：先只读 `docs/PROGRESS.md`（主进度，约 100 行）**，有需要再按它的索引查这份和 `docs/DEVLOG.md`。
+
+这份是完整手册：读完这份，再读 `docs/DEVLOG.md`（开发历程和每个决定的原因），就可以接着做，不用再问用户已经回答过的问题。
 
 ## 1. 这是什么
 
@@ -72,7 +76,7 @@ docs/                 规格和记录（见第 6 节）
 | `fx-b`（开发主线）。`staging` 分支指向同一个提交 | `staging` → `main` | https://kxun505-505.github.io/neon-loops-staging/ | **测试版**。每次改动都先推到这里 |
 | `main` | `origin` → `main`（仓库 `neon-heist`，原名 neon-loops） | https://kxun505-505.github.io/neon-heist/ | **正式版**。用户明确确认后才更新，目前停在 11-25 的旧版本。旧网址 /neon-loops/ 改名后是 404 |
 | `fx-b` 的完整历史 | `origin` → `dev` | 不发布网站 | 在产品主仓库里备份开发历史，推它不影响正式版 |
-| `fx-heist`（fx-b + 一个打开劫案皮肤、只玩第 28 关的提交） | `cd` → `main`（仓库 `neon-loops-cd`） | https://kxun505-505.github.io/neon-loops-cd/ | **撬锁劫案美术和音效测试关**（11-28 起）。原来的 C+D 特效对比版已弃用，`fx-c` 只留在本地 |
+| ~~`fx-heist`~~ → 12 月起是 `pub-heist`（工作区 `.tools/wt-pub`，现在的开发主线） | `cd` → `main`（仓库 `neon-loops-cd`） | https://kxun505-505.github.io/neon-loops-cd/ | **撬锁劫案美术和音效测试关**（11-28 起）。原来的 C+D 特效对比版已弃用，`fx-c` 只留在本地 |
 
 **发布测试版**
 
@@ -106,7 +110,7 @@ NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
 - `.tools/` 没进 git，里面还有 yt-dlp、ffmpeg 和原作视频。
 - 测试用的 Chrome 在 `/Applications/Google Chrome.app`。
 
-## 5. 当前状态（2026-11-29，换模型前的交接）
+## 5. 11-29 交接时的状态（发布情况已过时，现在的网址、分支和进度看 `docs/PROGRESS.md`；下面「已经定下来的」「用户的规矩」仍然有效）
 
 **发布情况**
 
@@ -159,6 +163,8 @@ NODE_PATH=.tools/pw/node_modules PLAYWRIGHT_BROWSERS_PATH=.tools/pw/browsers \
 | `docs/ch1-story-pack.md` | 第 1 章前 5 关剧情小样的出图需求包（给 GPT）；`tools/gpt-pack.py` 按它生成压缩包 |
 | `docs/girl-reactions.md` | 陪玩女生的反应规则（表情、触发、冷却、台词组） |
 | `docs/art-bible.md` | **美术规范**：场景层写实 + 界面层海报风，光源、7 色色板、字体、投影、女生画法、禁止项。所有出图都按它做 |
+| `docs/PROGRESS.md` | **主进度**：现在的网址和分支、怎么发第三个链接、本机出图、各章状态、待办。新 session 先读它 |
+| `docs/beach-select-gpt.md` | 沙滩排球选关画面 v3：人物、镜头、站位、母版位置 |
 | `docs/DEVLOG.md` | **开发历程**：按时间记录用户的每个要求、做法、被否掉的方案和原因、用户反馈 |
 | `docs/level-rules.md` | 老规则（17 个零件上限时代）的关卡准则、验收标准 A-F 和指标定义 |
 | `docs/level-rules-v2.md` | **第 1-100 关用的规则**：外径 48、零件 25、缺口 78-96°、配色成套、图案关、立绘禁区 |
