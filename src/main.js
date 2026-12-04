@@ -731,7 +731,7 @@
   });
   btn('togStory', () => { try { localStorage.setItem(STORY_KEY, storyOn() ? '0' : '1'); } catch (e) { /* 隐私模式 */ } syncStoryTog(); });
   function syncStoryTog() { $('togStory').classList.toggle('on', storyOn()); if ($('win').classList.contains('show') || won) syncWinNext(); }
-  btn('btnStorySkip', () => Story.finish());
+  btn('btnStorySkip', () => Story.skip());
   // iPhone：按钮上盖透明原生开关，直接点按就有震感
   ['btnSettings', 'btnReset', 'btnHint', 'togMusic', 'togSound', 'togVibe', 'btnLang', 'btnRestart', 'btnCloseSettings', 'btnNext', 'togStory']
     .forEach((id) => HAP.attach($(id)));
@@ -754,10 +754,13 @@
   const Story = (() => {
     const box = $('story'), img = $('storyImg'), vid = $('storyVid'), zones = { top: box.querySelector('.sz-top'), c: box.querySelector('.sz-c'), bot: box.querySelector('.sz-bot') };
     let q = [], k = 0, done = null, shown = 0, total = 0, timers = [], waiting = false, readyAt = 0;
+    // 12-04：从剧情视频条点开的视频，播完不直接关，出一张收尾卡（下一集 / 请订阅或兑换 / 即将更新）
+    let endOpt = null, ending = null;
     function reset() {
       timers.forEach(clearTimeout); timers = []; waiting = false; box.classList.remove('loading');
       Object.values(zones).forEach((z) => { z.innerHTML = ''; });
       vid.onended = null; vid.pause();
+      ending = null; box.classList.remove('ending', 'end-next', 'end-locked', 'end-soon');
     }
     function show() {
       reset();
@@ -797,10 +800,27 @@
         timers.push(setTimeout(next, 2500));
       }
     }
-    function next() { if (k + 1 < q.length) { k++; show(); } else finish(); }
+    function next() { if (k + 1 < q.length) { k++; show(); } else if (endOpt) showEnd(); else finish(); }
+    function showEnd() {
+      const e = endOpt; endOpt = null;
+      reset(); ending = e;
+      box.classList.add('ending', 'end-' + e.kind);
+      $('storyEndText').textContent = e.text;
+      const b = $('storyEndBtn'); b.textContent = e.btn || ''; b.style.display = e.btn ? '' : 'none';
+      $('storyCount').textContent = '';
+    }
+    // 收尾卡上的按钮：下一集接着播（不关播放器）；兑换回到视频条并打开购买提示
+    function endGo() {
+      const e = ending; if (!e || !e.go) return;
+      const r = e.go();
+      if (r && r.items && r.items.length) { reset(); q = r.items; k = 0; endOpt = r.end || null; show(); }
+    }
+    // 右上 Skip：视频条里播的，先跳到收尾卡；已经在收尾卡上就关掉
+    function skip() { if (!ending && endOpt) { showEnd(); return; } finish(); }
     function tap() {
       // 新图还没出来，或刚出来不到 0.3 秒（防连点跳页）：不翻页
       if (waiting || performance.now() - readyAt < 300) return;
+      if (ending) { if (ending.kind === 'soon') finish(); return; } // 收尾卡：点空白处只有「即将更新」会关
       // 视频：点画面不跳过（跳过用右上角 Skip）；iPhone 没自动播放时，点一下开始播
       if (q[k] && q[k].video) { if (vid.paused) vid.play().catch(() => {}); return; }
       if (q[k] && q[k].page && shown < total) {
@@ -812,19 +832,20 @@
     }
     function finish() {
       if (!box.classList.contains('show')) return;
-      reset(); vid.removeAttribute('src');
+      reset(); endOpt = null; vid.removeAttribute('src');
       box.classList.remove('show');
       const d = done; done = null;
       if (d) d();
       if ($('album').classList.contains('show')) openAlbum();
     }
-    function play(items, cb) {
+    function play(items, cb, end) {
       if (!items.length) { if (cb) cb(); return; }
-      q = items; k = 0; done = cb || null;
+      q = items; k = 0; done = cb || null; endOpt = end || null;
       box.classList.add('show');
       show();
     }
-    box.addEventListener('click', (e) => { if (!e.target.closest('#btnStorySkip') && box.classList.contains('show')) tap(); });
+    box.addEventListener('click', (e) => { if (!e.target.closest('#btnStorySkip, #storyEndBtn') && box.classList.contains('show')) tap(); });
+    btn('storyEndBtn', endGo);
     // 有的 iPhone 不加载 WebP（锁定模式）：换成同名 .jpg
     img.addEventListener('error', () => {
       const u = img.getAttribute('src') || '';
@@ -833,7 +854,7 @@
       if (img.onload) img.onload();
     });
     img.addEventListener('load', () => { if (img.naturalWidth) box.classList.remove('offline'); });
-    return { play, finish };
+    return { play, finish, skip };
   })();
   // 相册里的剧情：每 5 关一集，一集点一下就从头连播（插画 + 视频）；「继续看剧情」从第一段没看过的开始
   function episodes() {
@@ -1107,6 +1128,25 @@
       box.classList.remove('show');
       Story.play(list.flatMap(storyItems), () => { badge(); if (back) open(ci, true, list[list.length - 1]); });
     }
+    /*
+     * 12-04 用户：视频条里点开的视频（过关弹窗里看的不算），播完看右边那一段：
+     * 已解锁 → 「下一集」箭头，点了接着播；没解锁 → 「请订阅或兑换」；还是占位、没做好（没有视频文件）→ 「即将更新」。右上 Skip 照旧。
+     */
+    let lastN = null, redeemN = null;
+    function endFor(n) {
+      const nx = n + SETN, st = nx < LEVELS.length ? storyOf(nx) : null;
+      if (!st || st.pages || !st.video) return { kind: 'soon', text: t('storyComing') };
+      const title = 'LV ' + (nx + 1) + (CH.titleOf(nx, I18N.lang) ? ' · ' + CH.titleOf(nx, I18N.lang) : '');
+      if (storyUnlocked(nx)) return { kind: 'next', text: title, btn: t('storyNextEp') + ' ›', go: () => { lastN = nx; return { items: storyItems(nx), end: endFor(nx) }; } };
+      return { kind: 'locked', text: t('storySubRedeem'), btn: t('storyRedeem'), go: () => { redeemN = nx; Story.finish(); } };
+    }
+    function playVid(n) {
+      box.classList.remove('show'); lastN = n; redeemN = null;
+      Story.play(storyItems(n), () => {
+        badge(); open(ci, true, redeemN != null ? redeemN : lastN);
+        if (redeemN != null) { const c = $('rlStrip').querySelector('.rlvc[data-n="' + redeemN + '"]'); if (c) askLock(redeemN, c); }
+      }, endFor(n));
+    }
     let lockN = null;
     function open(c, quiet, focus) {
       if (won || document.querySelector('.overlay.show')) return;
@@ -1147,7 +1187,7 @@
         c.setAttribute('aria-label', t('level') + ' ' + (n + 1));
         c.addEventListener('click', () => {
           if (locked) { center(c, true); askLock(n, c); return; } // 点任何一张都直接响应，不用先滑到中间
-          SFX.button(); play([n], true);
+          SFX.button(); playVid(n);
         });
         st.appendChild(c);
         return c;
@@ -1203,7 +1243,7 @@
       cacheUnlocked();
       const el = $('rlStrip').querySelector('.rlvc[data-n="' + n + '"]');
       if (el) { el.classList.add('bought'); }
-      setTimeout(() => { if (box.classList.contains('show')) play([n], true); }, 700); // 买下后直接播
+      setTimeout(() => { if (box.classList.contains('show')) playVid(n); }, 700); // 买下后直接播
     });
     $('girlHit').addEventListener('click', () => { if (!drag) open(); });
     btn('btnCloseReel', close);
