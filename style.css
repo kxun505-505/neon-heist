@@ -1007,3 +1007,14 @@ html:not(.ready) #hud, html:not(.ready) #tools, html:not(.ready) #girl, html:not
   background: linear-gradient(180deg, var(--sun1, #ffc93c), var(--sun2, #ff8a4c)); box-shadow: 0 6px 0 var(--ink, #1a0b2e); }
 .bv .pkcell.latest.done::after { content: none; }
 @media (prefers-reduced-motion: reduce) { .bv .bvslot.sel .glow { animation: none; opacity: .7; } }
+
+/* 新手引导（第 1-3 关）：期间设置、选关、重来、点陪玩都不可用，不能取消；第 1 关还没教提示键，先灰掉 */
+html.guiding #btnSettings, html.guiding #lvName, html.guiding #btnReset { pointer-events: none; }
+html.guiding #btnSettings, html.guiding #btnReset { opacity: 0.3; }
+html.guiding #girlHit { display: none; }
+html.guide-nohint #btnHint { opacity: 0.3; pointer-events: none; }
+#btnHint.glow { animation: hintGlow 1s ease-in-out infinite; }
+@keyframes hintGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 214, 64, 0); }
+  50% { box-shadow: 0 0 0 7px rgba(255, 214, 64, 0.5), 0 0 22px 6px rgba(255, 214, 64, 0.7); }
+}

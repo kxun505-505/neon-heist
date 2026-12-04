@@ -106,6 +106,7 @@
   let lastProgress = performance.now(), lastStuck = 0, blockedTaps = [];
   let firstFly = false, hintUsed = false, blockedTotal = 0; // 反应规则用：这一关是否第一次消除、是否用过提示、碰壁了几次
   let drag = null, hint = null, combo = { n: 0, t: 0 };
+  let demo = null; // 新手引导的示范手指：{ x, y, press, alpha }
   let fx = [];            // 各种一次性动画
   let stampAt = 0;        // 劫案皮肤：过关时盖“VAULT OPEN”章的时刻（真实时间）
   let shakes = {}, lift = {}, flashLinks = {}, tapGuideT = 0;
@@ -176,18 +177,20 @@
     clearTimeout(tapGuideT); $('girlTap').classList.remove('on');
     tapGuideT = setTimeout(() => {
       if (won || levelIndex !== n || document.querySelector('.overlay.show')) return;
-      try { if (!Reel.countNew()) return; } catch (e) { return; }
+      try { if (!Reel.countNew() || Guide.any()) return; } catch (e) { return; }
       const el = $('girlTap'); el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
       setTimeout(() => el.classList.remove('on'), 2600);
     }, 10000);
-    if (n % PER === 0 && progress[n] == null) setTimeout(() => Girl.react('greet'), 600);
+    if (Guide.on(n)) { /* 引导关：开场白由 Guide 负责 */ }
+    else if (n % PER === 0 && progress[n] == null) setTimeout(() => Girl.react('greet'), 600);
     else if (ELOOK && TEST_LEVEL && !Girl.testGreeted) { Girl.testGreeted = true; setTimeout(() => Girl.react('greet'), 600); }
     $('score').textContent = money(0);
     $('win').classList.remove('show');
     layout();
-    showTip(t('tips')[n] || '');
+    if (!Guide.on(n)) showTip(t('tips')[n] || '');
     if (CH.isHard(n)) showBanner();
-    if (n === 0 && !everDragged) setTimeout(() => { if (levelIndex === 0 && !everDragged) showHint(true); }, 700);
+    if (n === 0 && !everDragged && !Guide.on(0)) setTimeout(() => { if (levelIndex === 0 && !everDragged) showHint(true); }, 700);
+    Guide.enter(n);
   }
 
   let tipTimer = 0;
@@ -317,7 +320,7 @@
   document.addEventListener('pointerdown', () => { const el = $('tip'); if (el.classList.contains('show')) { clearTimeout(tipTimer); el.style.transition = 'none'; el.classList.remove('show'); void el.offsetWidth; el.style.transition = ''; } }, true);
   cv.addEventListener('pointerdown', (e) => {
     SFX.ensure();
-    if (won || !G || drag) return;
+    if (won || !G || drag || Guide.locked()) return;
     const p = toLogical(e);
     const i = pickRing(p);
     if (i < 0) return;
@@ -564,7 +567,8 @@
     const newBg = firstClear && ci + 1 < CH.list.length && chapterDone(ci);
     // 过关：没用提示、没碰壁算“干净利落”，说夸奖的台词；表情都是 wink
     const cleanRun = !hintUsed && blockedTotal === 0;
-    setTimeout(() => Girl.react(isNew ? (st && !st.pages ? 'video' : rw.kind) : cleanRun ? 'clean' : 'clear'), 450);
+    const guideExtra = Guide.onWin(levelIndex); // 引导关：台词由 Guide 说，结算弹窗往后推
+    if (!guideExtra) setTimeout(() => Girl.react(isNew ? (st && !st.pages ? 'video' : rw.kind) : cleanRun ? 'clean' : 'clear'), 450);
     // 劫案皮肤：保险柜门转开（和“保险箱打开”的声音对齐：把手 → 门闩 → 密封嘶声时门开始转）
     if (HEIST) { setTimeout(() => HA.vault(), 550); stampAt = performance.now() + 850; }
     // ---- 过关弹窗 v2（12-01）：没有拖动次数、没有“漂亮/厉害”、没有重玩 ----
@@ -609,7 +613,7 @@
       // 标题必须一行：放不下就缩字（最小 18px）
       const wt = $('winTitle'); wt.style.fontSize = '';
       for (let fs = 28; fs > 18 && wt.scrollWidth > wt.clientWidth; fs -= 1) wt.style.fontSize = fs - 1 + 'px';
-    }, HEIST ? 2600 : 1900);
+    }, (HEIST ? 2600 : 1900) + guideExtra);
   }
   // 主按钮：这一关有新剧情、开关开着、还没在弹窗里看过 →「看剧情 ▶」（看完自动进下一关）；否则「下一关 ›」
   let winWatched = false;
@@ -647,7 +651,7 @@
     });
   }
   btn('btnReset', () => loadLevel(levelIndex));
-  btn('btnHint', () => showHint(false));
+  btn('btnHint', () => { if (Guide.locked()) return; showHint(false); });
   // ---------- 设置 ----------
   function syncToggles() {
     $('togMusic').classList.toggle('off', !SFX.music);
@@ -1187,6 +1191,7 @@
     box.addEventListener('click', (e) => { if (e.target.id === 'reel') close(); });
     // 第一次有剧情可以重看时，角色提醒一次「点我」（只提醒一次）
     function tip() {
+      if (Guide.any()) return; // 新手引导期间不提醒（不记已提醒，引导结束后再说）
       try { if (localStorage.getItem('neonheist-reel-tip')) return; } catch (e) { return; }
       if (!countNew() && !Object.keys(storySeen).length) return;
       try { localStorage.setItem('neonheist-reel-tip', '1'); } catch (e) { /* 隐私模式 */ }
@@ -1361,11 +1366,11 @@
       back.src = src(expr);
       if (back.complete && back.naturalWidth) swap();
     }
-    function say(text) {
+    function say(text, ms) {
       bubble.textContent = text;
       bubble.classList.remove('show'); void bubble.offsetWidth; bubble.classList.add('show');
       clearTimeout(bubbleTimer);
-      bubbleTimer = setTimeout(() => bubble.classList.remove('show'), 2800);
+      bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms || 2800);
     }
     // 新的台词分组没写时，借用相近的分组
     const LINE_FALLBACK = { combo2: 'combo', comboBig: 'combo', clean: 'clear', story: 'clear', photo: 'story' }; // 12-01 照片台词已删，照片奖励借剧情台词
@@ -1388,7 +1393,7 @@
     const SPONT = { combo2: 1, combo: 2, comboBig: 3, stuck: 0 };
     let lastSay = 0, lastTier = -1, lastGroupAt = {};
     function react(group) {
-      if (!chap) return;
+      if (!chap || Guide.quiet()) return; // 新手引导期间，陪玩只说引导台词
       const now = performance.now();
       if (group in SPONT) {
         const tier = SPONT[group], cooling = now - lastSay < 4000;
@@ -1406,7 +1411,7 @@
     }
     // 只换表情、不说话（例如这一关第一次消除零件时轻轻笑一下）
     function glance(expr, ms) {
-      if (!chap || performance.now() - lastSay < 2800) return;
+      if (!chap || Guide.quiet() || performance.now() - lastSay < 2800) return;
       show(expr);
       clearTimeout(backTimer);
       backTimer = setTimeout(() => show('idle'), ms || 1200);
@@ -1457,8 +1462,175 @@
       });
     }
     function line(group) { return chap ? pick(group) : ''; }
+    // 新手引导用：指定表情和台词，气泡停留 ms 毫秒（不受冷却限制）
+    function talk(text, expr, ms) {
+      if (!chap) return;
+      lastSay = performance.now();
+      show(expr || 'idle'); say(text, ms);
+      el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      clearTimeout(backTimer); backTimer = setTimeout(() => show('idle'), (ms || 2800) + 200);
+    }
     function poke() { show('wink'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); clearTimeout(backTimer); backTimer = setTimeout(() => show('idle'), 1600); }
-    return { setChapter, react, glance, rects, syncHit, line, poke, say: (txt) => { show('wink'); say(txt); clearTimeout(backTimer); backTimer = setTimeout(() => show('idle'), 2800); }, get chap() { return chap; }, get expr() { return cur; } };
+    return { setChapter, react, glance, rects, syncHit, line, poke, talk, say: (txt) => { show('wink'); say(txt); clearTimeout(backTimer); backTimer = setTimeout(() => show('idle'), 2800); }, get chap() { return chap; }, get expr() { return cur; } };
+  })();
+
+  // ---------- 新手引导（第 1-3 关，每个玩家只做一次，不能取消）----------
+  // 12-04 用户定稿：第 1 关 Kira 自我介绍 → 示范解环 → 恢复 → 玩家自己解；第 2 关示范点不动（夹套闪）→ 恢复 → 玩家自己解，
+  // 5 秒没操作就出提示手；第 3 关不示范，成功后两句话带进第 4 关。存档键 neonheist-guide：'L0'-'L2' 进行中，'done' 做完。
+  // 已有存档的老玩家直接 done；?level= / ?test= / ?noguide、以及嵌在 iframe 里的测试页（除非 ?guide=1）都不触发。
+  const Guide = (() => {
+    const KEY = 'neonheist-guide';
+    const TX = {
+      l1a: { en: 'Hey, rookie. Our boss is the best at picking locks. Opening this ring is just as easy.', ja: 'やあ、新人。うちのボスは鍵開けの達人。この輪を外すくらい簡単よ。', ko: '안녕, 신입. 우리 보스는 자물쇠 따기의 달인이야. 이 링을 푸는 것만큼 쉽지.', pt: 'Oi, novato. Nosso chefe é craque em abrir fechaduras. É tão fácil quanto soltar este anel.', zh: '你好新手，我们的老板最擅长的就是开锁，就像解开这个圆环一样简单。', ru: 'Привет, новичок. Наш босс лучше всех вскрывает замки. Снять это кольцо так же просто.' },
+      l1w: { en: 'Awesome! Welcome to our crime syndicate!', ja: '最高！ 私たちの犯罪組織へようこそ！', ko: '대단해! 우리 범죄 조직에 온 걸 환영해!', pt: 'Demais! Bem-vindo ao nosso sindicato do crime!', zh: '太棒了，欢迎加入我们的犯罪集团！', ru: 'Отлично! Добро пожаловать в нашу преступную банду!' },
+      l2a: { en: 'Something holds it. Look at the clamp.', ja: '何かが押さえてる。クランプを見て。', ko: '뭔가가 붙잡고 있어. 클램프를 봐.', pt: 'Algo está segurando. Olha a presilha.', zh: '有东西扣着它，看看那个夹套。', ru: 'Что-то держит его. Смотри на зажим.' },
+      l2b: { en: 'Your turn. Give it a try.', ja: 'さあ、あなたの番よ。', ko: '자, 이번엔 네 차례야.', pt: 'Agora é a sua vez.', zh: '来，你做一次。', ru: 'Теперь ты.' },
+      l2w: { en: "You're going to make the boss a lot of money!", ja: 'ボスをたっぷり儲けさせてくれそうね！', ko: '너라면 보스한테 돈을 아주 많이 벌어 줄 거야!', pt: 'Você vai render muito dinheiro pro chefe!', zh: '你一定能给老板赚很多钱！', ru: 'Ты принесёшь боссу кучу денег!' },
+      l3a: { en: 'No demo this time. Find the ring that is free.', ja: '今回はお手本なし。自由な輪はどれか探して。', ko: '이번엔 시범 없어. 자유로운 링이 어느 건지 찾아봐.', pt: 'Sem demonstração desta vez. Ache o anel que está livre.', zh: '这次我不示范了。找找哪个环是自由的。', ru: 'В этот раз без показа. Найди свободное кольцо.' },
+      l3w1: { en: "Nice. Warm-up's over.", ja: 'いいわね。ウォームアップ終了。', ko: '좋아. 워밍업은 끝났어.', pt: 'Boa. O aquecimento acabou.', zh: '不错，热身结束了。', ru: 'Неплохо. Разминка окончена.' },
+      l3w2: { en: "The next one's the real job. Stay close, rookie.", ja: '次は本番よ。ついてきて、新人。', ko: '다음은 진짜 작업이야. 바짝 따라와, 신입.', pt: 'A próxima é o trabalho de verdade. Fica perto, novato.', zh: '下一关是真家伙，跟紧我，新手。', ru: 'Дальше настоящее дело. Держись рядом, новичок.' },
+    };
+    const tx = (k) => TX[k][I18N.lang] || TX[k].en;
+    let state = 'done', persist = false, token = 0, locked = false, practice = null, restoring = false;
+    const save = () => { if (persist) { try { localStorage.setItem(KEY, state); } catch (e) { /* 隐私模式 */ } } };
+    const on = (n) => state === 'L' + n;
+    const any = () => state !== 'done';
+    function syncUI() {
+      const h = document.documentElement.classList;
+      h.toggle('guiding', any()); h.toggle('guide-nohint', state === 'L0');
+    }
+    function init() {
+      const q = location.search;
+      const off = !!TEST_LEVEL || /[?&](level|noguide)\b/.test(q) || (window.top !== window && !/[?&]guide=1/.test(q));
+      if (off) { state = 'done'; syncUI(); return; }
+      let s = null; try { s = localStorage.getItem(KEY); } catch (e) { /* 隐私模式：当作没做过 */ }
+      const n = Object.keys(progress).length;
+      state = s === 'done' || (s == null && n > 0) || n >= 3 ? 'done' : 'L' + n;
+      persist = true; save(); syncUI();
+    }
+    // 示范手指放在离其他环最远的一侧
+    function awayAngle(i) {
+      const R = G.rings[i]; let sx = 0, sy = 0;
+      G.rings.forEach((o, j) => {
+        if (j === i || !S.ring[j] || o.kind === 'bar') return;
+        const dx = o.x - R.x, dy = o.y - R.y, d = Math.hypot(dx, dy) || 1; sx += dx / d; sy += dy / d;
+      });
+      return Math.hypot(sx, sy) > 0.35 ? Math.atan2(-sy, -sx) : -Math.PI / 2;
+    }
+    const alive = (tk, n) => tk === token && levelIndex === n && !won;
+    function demoEvents(events) {
+      const ft = fxTime(); let flew = 0;
+      for (const e of events) {
+        if (e.type === 'open') { const L = G.links[e.k]; if (HEIST) HA.gate(G.rings[L.held] ? G.rings[L.held].r : 36, panOf(L.cx)); else SFX.slip(); }
+        else if (e.type === 'fly') { flyAway(e.i, ft + flew * 70, flew + 1); flew++; }
+      }
+    }
+    // 示范：手指按住环，真的转动它（和玩家的操作走同一套 C.sweep），不计分、不触发过关
+    function demoDrag(m, ms, tk, n) {
+      return new Promise((res) => {
+        const i = m.ring, R = G.rings[i];
+        if (R.kind === 'bar') { res(); return; }
+        const base = awayAngle(i), t0 = performance.now(); let done = 0;
+        lift[i] = { t0, on: true };
+        if (HEIST) HA.touch(panOf(R.x)); else SFX.grab();
+        (function step() {
+          if (!alive(tk, n)) { demo = null; res(); return; }
+          const k = Math.min(1, (performance.now() - t0) / ms);
+          const e = k < 0.18 ? 0 : k > 0.86 ? 1 : (k - 0.18) / 0.68, p = e * e * (3 - 2 * e);
+          const d = m.delta * p - done;
+          if (S.ring[i] && Math.abs(d) > 1e-6) { const ev = []; done += C.sweep(G, S, i, d, ev); demoEvents(ev); }
+          const a = base + done;
+          demo = { x: R.x + Math.cos(a) * R.r, y: R.y + Math.sin(a) * R.r, press: Math.min(1, k / 0.18), alpha: Math.min(1, k / 0.18) * (k > 0.9 ? 1 - (k - 0.9) / 0.1 : 1) };
+          if (k >= 1) { lift[i] = { t0: performance.now(), on: false }; demo = null; res(); return; }
+          requestAnimationFrame(step);
+        })();
+      });
+    }
+    // 示范：手指想转一个被扣住的环，转不动（环抖一下、扣着它的夹套闪）
+    function demoTry(i, tk, n) {
+      return new Promise((res) => {
+        const R = G.rings[i], base = awayAngle(i), t0 = performance.now(); let fired = false;
+        lift[i] = { t0, on: true };
+        (function step() {
+          if (!alive(tk, n)) { demo = null; res(); return; }
+          const k = Math.min(1, (performance.now() - t0) / 1500);
+          if (!fired && k > 0.3) {
+            fired = true; shakes[i] = performance.now();
+            if (HEIST) HA.locked(panOf(R.x)); else SFX.locked();
+            HAP.fire('blocked');
+            G.links.forEach((L) => { if (S.link[L.k] && L.owner === i) flashLinks[L.k] = performance.now(); });
+          }
+          const a = base + (k > 0.25 && k < 0.8 ? Math.sin((k - 0.25) * Math.PI * 6) * 0.1 : 0);
+          const fade = Math.min(1, k / 0.2) * (k > 0.88 ? 1 - (k - 0.88) / 0.12 : 1);
+          demo = { x: R.x + Math.cos(a) * R.r, y: R.y + Math.sin(a) * R.r, press: fade, alpha: fade };
+          if (k >= 1) { lift[i] = { t0: performance.now(), on: false }; demo = null; res(); return; }
+          requestAnimationFrame(step);
+        })();
+      });
+    }
+    // 谁扣着环 ring？（扣着它的那只环转不动）
+    function blockerOf(ring) {
+      for (let i = 0; i < G.rings.length; i++) {
+        if (S.ring[i] && C.blockReason(G, S, i) === 'owner' && G.links.some((L) => L.owner === i && S.link[L.k] && L.held === ring)) return i;
+      }
+      return -1;
+    }
+    function restore() { restoring = true; loadLevel(levelIndex); }
+    async function script(n, tk) {
+      const wait = (ms) => new Promise((r) => setTimeout(() => r(alive(tk, n)), ms));
+      const nextMove = () => C.hintMove(G, S, C.hintBudget(G));
+      if (n === 0) {
+        if (!await wait(700)) return;
+        Girl.talk(tx('l1a'), 'happy', 4600);
+        if (!await wait(4900)) return;
+        const m = nextMove(); if (m) await demoDrag(m, 1500, tk, n);
+        if (!await wait(1700)) return;
+        restore();
+        locked = false; showTip(t('tipHint'), 6000); showHint(true);
+        practice = { idle: 5000, last: performance.now() };
+      } else if (n === 1) {
+        if (!await wait(900)) return;
+        const m = nextMove(), bi = m ? blockerOf(m.ring) : -1;
+        if (bi >= 0) { await demoTry(bi, tk, n); if (!alive(tk, n)) return; Girl.talk(tx('l2a'), 'thinking', 3800); if (!await wait(4000)) return; }
+        if (m) await demoDrag(m, 1500, tk, n);
+        if (!await wait(1700)) return;
+        restore();
+        Girl.talk(tx('l2b'), 'smirk', 3000);
+        locked = false; practice = { idle: 5000, last: performance.now() };
+      } else if (n === 2) {
+        if (!await wait(800)) return;
+        Girl.talk(tx('l3a'), 'smirk', 4000);
+        locked = false; practice = { idle: 10000, last: performance.now() };
+      }
+    }
+    // loadLevel 末尾调用
+    function enter(n) {
+      syncUI();
+      if (!on(n)) { locked = false; practice = null; return; }
+      if (restoring) { restoring = false; return; } // 示范后的“恢复”，不重新开始
+      const tk = ++token; locked = true; practice = null;
+      script(n, tk);
+    }
+    // win() 里调用：返回结算弹窗要往后推的毫秒数（0 = 这关不是引导关）
+    function onWin(n) {
+      if (!on(n)) return 0;
+      token++; practice = null; locked = false; $('btnHint').classList.remove('glow');
+      if (n === 0) { state = 'L1'; save(); syncUI(); setTimeout(() => Girl.talk(tx('l1w'), 'excited', 3600), 350); return 1400; }
+      if (n === 1) { state = 'L2'; save(); syncUI(); setTimeout(() => Girl.talk(tx('l2w'), 'wink', 3600), 350); return 1400; }
+      state = 'done'; save(); syncUI();
+      setTimeout(() => Girl.talk(tx('l3w1'), 'excited', 2400), 350);
+      setTimeout(() => Girl.talk(tx('l3w2'), 'wink', 3400), 3000);
+      return 4400;
+    }
+    // 玩家 5 秒（第 3 关 10 秒）没操作：出提示手；第 2、3 关同时让提示键发光
+    setInterval(() => {
+      if (!practice || locked || won || !G || drag || hint || document.querySelector('.overlay.show')) return;
+      if (performance.now() - practice.last < practice.idle) return;
+      showHint(true);
+      if (levelIndex > 0) $('btnHint').classList.add('glow');
+    }, 400);
+    document.addEventListener('pointerdown', () => { if (practice) practice.last = performance.now(); $('btnHint').classList.remove('glow'); }, true);
+    return { init, enter, on, any, quiet: any, locked: () => locked, onWin };
   })();
 
   function stuckReact() {
@@ -2489,6 +2661,7 @@
       for (const i of order) drawRing(i, now);
       for (const L of G.links) if (attached(L)) drawClamp(L, now, 1, 1);
       drawHint(now);
+      if (demo) drawHand(demo.x, demo.y, demo.press, demo.alpha);
       drawFx(fxClock);
       if (HEIST) drawStamp(now);
     }
@@ -2562,6 +2735,7 @@
 
   window.addEventListener('resize', resize);
   resize();
+  Guide.init();
   const qLevel = parseInt((location.search.match(/[?&]level=(\d+)/) || [])[1] || TEST_LEVEL, 10) - 1;
   if (qLevel >= 0 && qLevel < LEVELS.length && unlocked(qLevel)) loadLevel(qLevel);
   else loadLevel(Math.max(0, Math.min(LEVELS.length - 1, Object.keys(progress).length)));
@@ -2597,6 +2771,7 @@
   window.__neon = {
     get state() { return { levelIndex, angles: S.angles.slice(), ring: S.ring.slice(), link: S.link.slice(), moves, score, won, dragging: !!drag, frameCount }; },
     loadLevel, openAlbum, openMenu, reel: () => Reel, girl: () => Girl.expr, win, story: Story, storyItems, react: (g) => Girl.react(g), // 测试用
+    rings: () => G.rings.map((R, i) => ({ x: R.x, y: R.y, r: R.r, live: S.ring[i] })), // 测试用
     toScreen(x, y) { return { x: ox + x * scale, y: oy + y * scale }; },
   };
 })();
