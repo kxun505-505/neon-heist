@@ -3,9 +3,9 @@
 把下面的提示词直接贴给 GPT。提示词用英文，出图更稳。每次出图都带上「风格块」「角色块」「合规块」三段。
 人物设定见 `docs/ch3-character.md`。做法和第 2 章 Mika 一样（`docs/ch2-gpt-asset-pack.md`）。
 
-> **设定图 v4（2026-12-03，还没出，等用户确认裙子）**：要出的文件 `margaux_sheet_v4.png`，参考图附 `refs/margaux_sheet_v3.png`（脸和外翻卷发照它）。
+> **设定图 v4（2026-12-03，本机 Codex 已出，等用户确认）**：`refs/margaux_sheet_v4.png`（= `assets-src/ch3/margaux_sheet_v4.png`），参考图是 `refs/margaux_sheet_v3.png`（脸和外翻卷发照它）。
 > v3 再改（用户 12-03）：「去掉皮夹克，就是普通金色tshirt，棉质，不要反光。裙子可能不太配，你给一个建议。所有设定手上不要拿笔。」
-> 所以 v4：不穿外套；普通金色圆领短袖 T 恤，哑光棉，不反光，塞进裙腰；下装建议祖母绿高腰 A 字中长裙（哑光棉斜纹布，前面一排小金扣）；所有图手上不拿画笔或任何笔。脸、眼睛、肤色、外翻卷发、祖母绿耳坠、金色腰链、黑色短靴照 v3。
+> 所以 v4：不穿外套；普通金色圆领短袖 T 恤，哑光棉，不反光，塞进裤腰；下装用户选了方案 B：浅蓝色高腰直筒牛仔裤；所有图手上不拿画笔或任何笔。脸、眼睛、肤色、外翻卷发、祖母绿耳坠、金色腰链、黑色短靴照 v3。
 > v4 确认后，下面 9 张立绘都以 v4 为准。「角色块」是对 v4 的文字描述，图和字不一致时以图为准。
 
 ## 0. 先说清楚的三件事
@@ -41,11 +41,11 @@ big retro flip that turns up and away from the neck (never curling under toward 
 No hat, no beret, nothing on her head. Small emerald teardrop earrings (no hoop earrings). Nothing tucked in the hair or behind the ears.
 Tall slim hourglass figure, about 175 cm.
 Outfit: a plain gold-yellow crew-neck T-shirt with short sleeves, soft matte cotton jersey with no
-shine and no metallic sheen, tucked into a high-waisted emerald green A-line midi skirt in matte cotton
-twill with a single row of small gold buttons down the front, hem at mid-calf; a thin gold chain belt,
+shine and no metallic sheen, tucked into high-waisted light blue straight-leg denim jeans that reach the
+ankle, classic five-pocket jeans with no rips; a thin gold chain belt,
 black pointed ankle boots, a thin gold bracelet on the left wrist, a smudge of paint on the fingertips
 of her right hand. No jacket, no blazer, no coat. Her hands are always empty: no paintbrush, no pen,
-no pencil in any pose. No trousers, no cargo pants. No tattoos.
+no pencil in any pose. No cargo pants, no skirt. No tattoos.
 ```
 
 **合规块 RULES**
@@ -65,15 +65,15 @@ beauty mark, skin tone, glossy dark brown shoulder-length hair with blunt bangs 
 OUTWARD, emerald teardrop earrings, gold chain belt and black pointed ankle boots.
 Change only: 1) remove the emerald blazer completely, no jacket of any kind; 2) the top is a plain
 gold-yellow crew-neck T-shirt with short sleeves in soft matte cotton jersey, no shine, no metallic
-sheen, tucked in; 3) replace the black satin skirt with a high-waisted emerald green A-line midi skirt
-in matte cotton twill with a single row of small gold buttons down the front, hem at mid-calf;
+sheen, tucked in; 3) replace the black satin skirt with high-waisted light blue straight-leg denim jeans
+that reach the ankle, classic five-pocket, no rips;
 4) her hands are empty in every view: no paintbrush, no pen, no pencil.
 Character design sheet on a plain cream background: one full-body front view standing relaxed with one
 hand on her hip, one full-body three-quarter view turned to the left with one hand resting lightly at
 her collarbone, and a 2x2 grid of four head studies (neutral, sly smile, laughing, wink). Same outfit
 in every view. No text labels.
 ```
-**看图时检查**：没有外套；T 恤是哑光棉的金色，不发亮；裙子是祖母绿 A 字中长裙，前面一排小金扣；手上什么都没拿；没有帽子；发梢向外翻；大眼睛和心形脸和 v3 一样；没有雀斑、没有大圈耳环；不像任何真人。
+**看图时检查**：没有外套；T 恤是哑光棉的金色，不发亮；下装是浅蓝色高腰直筒牛仔裤，不是工装裤；手上什么都没拿；没有帽子；发梢向外翻；大眼睛和心形脸和 v3 一样；没有雀斑、没有大圈耳环；不像任何真人。
 
 > 12-03 第 1 版被退回：头上别着画笔；黑色宽皮裤和 Mika 的裤子太像；蓬松层次发不配贝雷帽；金色大圈耳环和雀斑和 Kira 撞了。
 > 12-03 第 2 版被退回（用户）：「去掉贝雷帽，卷发不要向内卷，而是向外卷。喜欢穿金色t-shirt。」
@@ -114,10 +114,10 @@ blink 最稳的做法（Mika 用过）：只把 idle 的脸部裁下来让 GPT �
 - 外翻卷发和齐眉刘海、祖母绿耳坠、哑光金色棉 T 恤、金色腰链、指尖颜料每张都在；没有帽子，没有外套；手上没有画笔或任何笔。
 - 脸和肤色每张一致。
 - 身体轮廓和 idle 完全重合（游戏用 idle 的轮廓算避让，身体一动就会压棋盘）。检查方法：把这张和 idle 叠在一起来回切换，除了脸和手，头发、T 恤一点都不能动。
-- 半身像下边缘切在腰上，看得到一点祖母绿裙子的腰头和金色腰链。
+- 半身像下边缘切在腰上，看得到一点牛仔裤的腰头和金色腰链。
 
 ## 4. 交付清单
 | 文件 | 尺寸 | 背景 | 放哪 |
 |---|---|---|---|
-| `margaux_sheet_v4.png` | 16:9 | 奶白 | `assets-src/ch3/margaux_sheet_v4.png`（v3 留作脸和发型的参考） |
+| `margaux_sheet_v4.png` | 16:9 | 奶白 | **已出，等你确认** `assets-src/ch3/margaux_sheet_v4.png`（v3 留作脸和发型的参考） |
 | `idle.png` `blink.png` `happy.png` `smirk.png` `surprised.png` `excited.png` `pout.png` `thinking.png` `wink.png` | 2160×2880 | 透明 | `assets-src/ch3/girl/`，再用 `tools/assets.sh ch3` 转成游戏用 WebP |
