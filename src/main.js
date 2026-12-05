@@ -164,6 +164,7 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (pendingCache.length) cacheMedia(pendingCache.splice(0)); else cacheUnlocked(); });
   }
   function loadLevel(n) {
+    if (DIAG && drag) Diag.log('LOADLEVEL while drag ' + (new Error().stack || '').split('\n').slice(1, 4).join(' < '));
     preloadStory(n); preloadStory(n + 1);
     levelIndex = n;
     const lv = LEVELS[n];
@@ -351,12 +352,12 @@
   })() : null;
   const lag = (e) => Math.max(0, performance.now() - e.timeStamp).toFixed(0); // 事件从发生到被处理等了多久
   if (DIAG) {
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => cv.addEventListener(type, (e) => Diag.log(type.replace('pointer', '') + ' #' + e.pointerId + ' wait ' + lag(e) + 'ms ' +
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => cv.addEventListener(type, (e) => Diag.log(type.replace('pointer', '') + ' #' + e.pointerId + ' wait ' + lag(e) + 'ms moves ' + diagMv + ' ' +
       (drag ? 'drag #' + drag.id + ' turned ' + (drag.total / DEG).toFixed(0) + '° moveWait max ' + (drag.wmax || 0) + 'ms' : 'no drag'))));
   }
   cv.addEventListener('pointerdown', (e) => {
     if (!DIAG) { onDown(e); return; }
-    const w = lag(e), t0 = performance.now(), r = onDown(e);
+    diagMv = 0; const w = lag(e), t0 = performance.now(), r = onDown(e);
     Diag.log('down #' + e.pointerId + ' ' + e.pointerType + ' wait ' + w + 'ms run ' + (performance.now() - t0).toFixed(1) + 'ms → ' + r);
   });
   function onDown(e) {
@@ -392,9 +393,11 @@
     return 'grab ring' + i;
   }
 
+  let diagMv = 0;
   function onMove(e) {
+    if (DIAG) diagMv++;
     if (!drag || e.pointerId !== drag.id) return;
-    if (DIAG) drag.wmax = Math.max(drag.wmax || 0, +lag(e));
+    if (DIAG) { drag.wmax = Math.max(drag.wmax || 0, +lag(e)); drag.nm = (drag.nm || 0) + 1; }
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     for (const ev of (evs.length ? evs : [e])) {
       if (!drag) break;
@@ -569,6 +572,7 @@
   function endDrag(e, forced) {
     if (!drag) return;
     if (e && e.pointerId !== drag.id) return;
+    if (DIAG) Diag.log('END by ' + (e ? e.type : forced ? 'forced' : '?') + ' moves ' + (drag.nm || 0) + ' turned ' + (drag.total / DEG).toFixed(0) + '° ' + (e ? '' : (new Error().stack || '').split('\n').slice(1, 4).map((x) => x.replace(/@.*main\.js[^:]*:/, ':')).join(' < ')));
     lift[drag.i] = { t0: performance.now(), on: false };
     const Rd = G.rings[drag.i];
     drag = null;
