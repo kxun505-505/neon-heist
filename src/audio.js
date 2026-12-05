@@ -71,7 +71,6 @@
     // 给换皮音效（src/heist-audio.js）用：拿到同一个 AudioContext 和总音量节点
     graph() { return ensure() && !muted ? { ac, master } : null; },
     get muted() { return muted; },
-    get state() { return ac ? ac.state : 'none'; }, // 排查用（?diag）
     toggle() {
       muted = !muted;
       localStorage.setItem('neonloops-muted', muted ? '1' : '0');

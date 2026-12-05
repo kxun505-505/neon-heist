@@ -164,7 +164,6 @@
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (pendingCache.length) cacheMedia(pendingCache.splice(0)); else cacheUnlocked(); });
   }
   function loadLevel(n) {
-    if (DIAG && drag) Diag.log('LOADLEVEL while drag ' + (new Error().stack || '').split('\n').slice(1, 4).join(' < '));
     preloadStory(n); preloadStory(n + 1);
     levelIndex = n;
     const lv = LEVELS[n];
@@ -337,40 +336,7 @@
   // 兜底：任何图片都不能开始拖动（老的 Safari 不认 -webkit-user-drag）
   document.addEventListener('dragstart', (e) => { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
   document.addEventListener('pointerdown', () => { const el = $('tip'); if (el.classList.contains('show')) { clearTimeout(tipTimer); el.style.transition = 'none'; el.classList.remove('show'); void el.offsetWidth; el.style.transition = ''; } }, true);
-  // 排查用：?diag 在左上角显示每次按下的结果、事件排队时间、帧耗时（不加 ?diag 时什么都不做）
-  const DIAG = /[?&]diag\b/.test(location.search);
-  const Diag = DIAG ? (() => {
-    const box = document.createElement('pre');
-    box.style.cssText = 'position:fixed;left:4px;top:120px;z-index:99;margin:0;padding:4px 6px;max-width:72vw;font:10px/1.3 ui-monospace,Menlo,monospace;color:#0f0;background:rgba(0,0,0,.72);pointer-events:none;white-space:pre-wrap';
-    document.addEventListener('DOMContentLoaded', () => document.body.appendChild(box));
-    if (document.body) document.body.appendChild(box);
-    const lines = []; let fMax = 0, fSum = 0, fN = 0, gapMax = 0, lastF = 0;
-    const ac = () => SFX.state + (SFX.muted ? '(mute)' : '');
-    function paint() {
-      box.textContent = 'L' + (levelIndex + 1) + ' frame avg ' + (fN ? (fSum / fN).toFixed(1) : 0) + 'ms max ' + fMax.toFixed(0) + ' gap max ' + gapMax.toFixed(0) +
-        ' | hap ' + (/[?&]nohap\b/.test(location.search) ? 'NOHAP' : HAP.enabled ? 'on' : 'off') + ' audio ' + ac() + ' guide ' + (Guide.locked() ? 'LOCK' : '-') + '\n' + lines.join('\n');
-    }
-    setInterval(() => { paint(); fMax = 0; fSum = 0; fN = 0; gapMax = 0; }, 1000);
-    return {
-      log(s) { lines.unshift(s); if (lines.length > 16) lines.pop(); paint(); },
-      frame(ms, t) { fMax = Math.max(fMax, ms); fSum += ms; fN++; if (lastF) gapMax = Math.max(gapMax, t - lastF); lastF = t; },
-    };
-  })() : null;
-  if (/[?&]nohap\b/.test(location.search)) HAP.fire = () => {}; // 排查用：关掉所有脚本震动（按钮上的原生开关不受影响）
-  const lag = (e) => Math.max(0, performance.now() - e.timeStamp).toFixed(0); // 事件从发生到被处理等了多久
-  if (DIAG) {
-    // 手指按下了，但 canvas 没收到 pointerdown：看是谁收到了、有没有 touchstart
-    const nm = (el) => !el ? 'none' : el === cv ? 'game' : (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''));
-    document.addEventListener('pointerdown', (e) => { if (e.target !== cv) Diag.log('down on ' + nm(e.target) + ' (not game)'); }, true);
-    document.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; Diag.log('touchstart on ' + nm(e.target) + ' top ' + (t ? nm(document.elementFromPoint(t.clientX, t.clientY)) : '?')); }, true);
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => cv.addEventListener(type, (e) => Diag.log(type.replace('pointer', '') + ' #' + e.pointerId + ' wait ' + lag(e) + 'ms moves ' + diagMv + ' touchmoves ' + diagTm + ' src ' + (drag && drag.src || '-') + ' ' +
-      (drag ? 'drag #' + drag.id + ' turned ' + (drag.total / DEG).toFixed(0) + '° moveWait max ' + (drag.wmax || 0) + 'ms' : 'no drag'))));
-  }
-  cv.addEventListener('pointerdown', (e) => {
-    if (!DIAG) { onDown(e); return; }
-    diagMv = 0; diagTm = 0; const w = lag(e), t0 = performance.now(), r = onDown(e);
-    Diag.log('down #' + e.pointerId + ' ' + e.pointerType + ' wait ' + w + 'ms run ' + (performance.now() - t0).toFixed(1) + 'ms → ' + r);
-  });
+  cv.addEventListener('pointerdown', (e) => onDown(e));
   function onDown(e) {
     SFX.ensure();
     if (won || !G || drag || Guide.locked()) return won ? 'won' : !G ? 'noG' : drag ? 'busy(drag #' + drag.id + ')' : 'guide lock';
@@ -404,16 +370,13 @@
     return 'grab ring' + i;
   }
 
-  let diagMv = 0, diagTm = 0;
   function onMove(e) {
-    if (DIAG) diagMv++;
     if (!drag || e.pointerId !== drag.id || drag.src === 't') return;
     drag.src = 'p';
-    if (DIAG) { drag.wmax = Math.max(drag.wmax || 0, +lag(e)); drag.nm = (drag.nm || 0) + 1; }
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     moveBy(evs.length ? evs : [e]);
   }
-  // 12-05 iPhone 实测（?diag）：有时按住环拖，Safari 一个 pointermove 都不发（moves 0），要按三四下才拖得动。
+  // 12-05 iPhone 实测：有时按住环拖，Safari 一个 pointermove 都不发（moves 0），要按三四下才拖得动。
   // 对策：canvas 上的 touchstart/touchmove 一律 preventDefault（不让系统手势抢这次触摸），
   // 并且 pointermove 没来时用 touchmove 驱动拖动（同一次拖动只认先到的那一种，不会转两遍）。
   const tFind = (e) => { for (const t of e.changedTouches) if (drag && t.identifier === drag.tid) return t; return null; };
@@ -423,11 +386,9 @@
   }, { passive: false });
   cv.addEventListener('touchmove', (e) => {
     e.preventDefault();
-    if (DIAG) diagTm++;
     if (!drag || drag.src === 'p') return;
     const t = tFind(e); if (!t) return;
     drag.src = 't';
-    if (DIAG) drag.nm = (drag.nm || 0) + 1;
     moveBy([t]);
   }, { passive: false });
   const tEnd = (e) => { if (drag && drag.src === 't' && tFind(e)) endDrag(null); };
@@ -607,7 +568,6 @@
   function endDrag(e, forced) {
     if (!drag) return;
     if (e && e.pointerId !== drag.id) return;
-    if (DIAG) Diag.log('END by ' + (e ? e.type : forced ? 'forced' : '?') + ' moves ' + (drag.nm || 0) + ' turned ' + (drag.total / DEG).toFixed(0) + '° ' + (e ? '' : (new Error().stack || '').split('\n').slice(1, 4).map((x) => x.replace(/@.*main\.js[^:]*:/, ':')).join(' < ')));
     lift[drag.i] = { t0: performance.now(), on: false };
     const Rd = G.rings[drag.i];
     drag = null;
@@ -1149,26 +1109,26 @@
     for (let fs = parseFloat(getComputedStyle(el).fontSize), k = 0; k < 8 && el.scrollWidth > el.clientWidth + 1 && fs > 13; k++) { fs -= 1; el.style.fontSize = fs + 'px'; }
   }
   window.addEventListener('resize', () => setTimeout(fitLvName, 50));
-  // ---------- 选关 v3（12-03）：沙滩排球画面 + 左右滑动的关卡数字（画面母版和合成脚本在 assets-src/beach/）----------
-  // 上面：一张球场图（assets/beach/court.webp，1024×1536）+ 每人一张抠好的图，按远近叠放，后面的先画。
-  //       每章的女主解锁一章才出现一位；选中的那位身后的光慢慢闪；点她就换到她那一章。没解锁的位置什么都不画。
-  //       Nico（前排右，指着玩家）和 Vivian（前排左）第 1 关就在，点不了。
+  // ---------- 选关 v4（12-05）：沙滩排球画面 + 左右滑动的关卡数字（画面母版和合成脚本在 assets-src/beach/）----------
+  // 上面：一张球场图（assets/beach/court.webp，1024×1536）+ 每人一张抠好的图，按远近叠放，后面的先画。不显示名字（用户 12-05）。
+  //       远景：Vivian 和 Nico 站在球网另一边、夕阳前面，人小、偏暗、略糊（.far），点不了（点 Vivian 只提示一句）。
+  //       近景：球网到屏幕下边这块沙地，放各章女主；每章解锁一章才出现一位；选中的那位身后的光慢慢闪；点她就换到她那一章。
   // 下面：这一章已解锁的关，一排数字。最新一关大号橙色、靠在最右边；前面的灰色打勾；往左滑看更早的；点数字直接进关。
   //       标题行右边「设为背景」：之后所有关卡都用这一章的场景，再点一次换回跟章节走。
   let pkCh = 0, pkToastT = 0;
-  const BV_NAMES = ['Kira', 'Mika', 'Margaux', '???', '???'];
   // 站位：球场图里的像素。x 是脚底中点，foot 是图的下边，w/h 是图的大小；sh 是脚下影子的宽，shY 是影子的位置（Kira 跳在空中，影子在脚下面）。
-  // 第 4 章：画面里预留的空位（Kira 和 Mika 中间靠后），出了人物图再填 src。第 5 章画面里还没有位置。
+  // 图的宽高比要和 assets/beach/*.webp 一样（webp 是 布局高 × 1.2 出的，脚本见 assets-src/beach/crop.js）。
+  // 第 4 章：还没有人物图，先放剪影。第 5 章画面里还没有位置。
   const BV_W = 1024, BV_H = 1536;
   const BV_POS = [
-    { src: 'assets/beach/kira.webp', x: 535, foot: 1250, w: 394, h: 620, sh: 250, shY: 1345 },
-    { src: 'assets/beach/mika.webp', x: 795, foot: 845, w: 235, h: 380, sh: 230 },
-    { src: 'assets/beach/margaux.webp', x: 300, foot: 730, w: 345, h: 250 },
-    { x: 600, foot: 722, w: 130, h: 250 },
+    { src: 'assets/beach/kira.webp', x: 430, foot: 1200, w: 432, h: 680, sh: 260, shY: 1330 },
+    { src: 'assets/beach/mika.webp', x: 800, foot: 1495, w: 347, h: 560, sh: 280 },
+    { src: 'assets/beach/margaux.webp', x: 262, foot: 1495, w: 469, h: 340 },
+    { x: 560, foot: 1470, w: 190, h: 400, sh: 200 },
     null,
   ];
-  const BV_NICO = { src: 'assets/beach/nico.webp', x: 895, foot: 1555, w: 289, h: 860, sh: 320 };
-  const BV_VIV = { src: 'assets/beach/vivian.webp', x: 178, foot: 1495, w: 316, h: 860, sh: 300 };
+  const BV_VIV = { src: 'assets/beach/vivian.webp', x: 652, foot: 724, w: 107, h: 290, sh: 120 };
+  const BV_NICO = { src: 'assets/beach/nico.webp', x: 740, foot: 720, w: 97, h: 290, sh: 120 };
   const bvSil = (fill) => '<svg viewBox="0 0 120 160" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%"><path d="M60 10c12 0 21 10 21 23s-9 24-21 24-21-11-21-24 9-23 21-23zM50 56h20v8c18 4 30 30 32 96H18c2-66 14-92 32-96z" fill="' + fill + '" stroke="#1a0b2e" stroke-width="3"/></svg>';
   function pkToast(text) { const el = $('pkNote'); el.textContent = text; el.classList.add('on'); clearTimeout(pkToastT); pkToastT = setTimeout(() => el.classList.remove('on'), 1700); }
   function openPicker() {
@@ -1178,34 +1138,36 @@
     renderPicker();
   }
   function closePicker() { $('picker').classList.remove('show'); }
-  function bvSlot(cls, p, inner, tag) {
+  function bvSlot(cls, p, inner) {
     const d = document.createElement('div');
     d.className = 'bvslot ' + cls;
     const pc = (v, of) => (v / of * 100).toFixed(2) + '%';
     d.style.left = pc(p.x - p.w / 2, BV_W); d.style.top = pc(p.foot - p.h, BV_H); d.style.width = pc(p.w, BV_W); d.style.height = pc(p.h, BV_H);
     const shd = p.sh ? '<div class="shd" style="left:50%;top:' + pc((p.shY || p.foot) - (p.foot - p.h), p.h) + ';width:' + pc(p.sh, p.w) + ';height:' + pc(p.sh * 0.2, p.h) + '"></div>' : '';
-    d.innerHTML = shd + '<div class="glow"></div>' + inner + '<div class="hit"></div><div class="tag">' + tag + '</div>';
+    d.innerHTML = shd + '<div class="glow"></div>' + inner + '<div class="hit"></div>';
     return d;
   }
   const bvImg = (src) => '<img src="' + src + '" alt="" draggable="false">';
   function renderPicker() {
     const box = $('bvSlots'); box.innerHTML = '';
     const items = []; // [位置, 元素]，最后按 foot 从小到大放进去（后面的先画）
-    const viv = bvSlot('viv', BV_VIV, bvImg(BV_VIV.src), 'VIVIAN');
+    const viv = bvSlot('far viv', BV_VIV, bvImg(BV_VIV.src));
     viv.querySelector('.hit').addEventListener('click', () => { viv.classList.remove('shake'); void viv.offsetWidth; viv.classList.add('shake'); HAP.fire('blocked'); pkToast(t('vivNo')); });
     items.push([BV_VIV, viv]);
-    items.push([BV_NICO, bvSlot('nico', BV_NICO, bvImg(BV_NICO.src), 'NICO')]);
+    items.push([BV_NICO, bvSlot('far nico', BV_NICO, bvImg(BV_NICO.src))]);
+    const haze = document.createElement('div'); haze.className = 'bvhaze'; // 远景和近景之间一层暖色薄雾
+    items.push([{ foot: 760 }, haze]);
     for (let ci = 0; ci < CH.list.length; ci++) {
       const p = BV_POS[ci];
       if (!p || !chapterOpen(ci)) continue; // 没解锁或画面里还没位置：不画
-      const d = bvSlot('pick' + (ci === pkCh ? ' sel' : ''), p, p.src ? bvImg(p.src) : bvSil(['#ff8a4c', '#ff4f9a', '#1f9e6e', '#4f9dff', '#a274ff'][ci]), BV_NAMES[ci].toUpperCase());
+      const d = bvSlot('pick' + (ci === pkCh ? ' sel' : ''), p, p.src ? bvImg(p.src) : bvSil(['#ff8a4c', '#ff4f9a', '#1f9e6e', '#4f9dff', '#a274ff'][ci]));
       const go = () => { if (ci === pkCh) return; SFX.button(); HAP.fire('tap'); pkCh = ci; renderPicker(); };
-      d.querySelector('.hit').addEventListener('click', go); d.querySelector('.tag').addEventListener('click', go);
+      d.querySelector('.hit').addEventListener('click', go);
       items.push([p, d]);
     }
     items.sort((a, b) => a[0].foot - b[0].foot).forEach(([, d]) => box.appendChild(d));
-    // 底部：章节名 · 女主 · 设为背景
-    $('bvChName').textContent = CH.list[pkCh].name; $('bvGirl').textContent = BV_NAMES[pkCh];
+    // 底部：章节名 · 设为背景（不显示女主名字）
+    $('bvChName').textContent = CH.list[pkCh].name;
     const on = bgPick === pkCh, bb = $('bvBg');
     bb.textContent = on ? '✓ ' + t('bgUsing') : t('bgUse'); bb.classList.toggle('on', on);
     // 数字条：这一章已解锁的关
@@ -2895,10 +2857,8 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  // ?diag：量每帧画面花多久
-  function frameD(t) { const t0 = performance.now(); frame(); Diag.frame(performance.now() - t0, t0); }
   function frame() {
-    requestAnimationFrame(DIAG ? frameD : frame);
+    requestAnimationFrame(frame);
     const now = performance.now();
     if (G && !won && now - lastProgress > 25000 && !document.querySelector('.overlay.show')) stuckReact();
     // 慢镜头：0.28 倍速持续约 1 秒，再在 0.5 秒内恢复
@@ -3014,7 +2974,7 @@
   const qLevel = parseInt((location.search.match(/[?&]level=(\d+)/) || [])[1] || TEST_LEVEL, 10) - 1;
   if (qLevel >= 0 && qLevel < LEVELS.length && unlocked(qLevel)) loadLevel(qLevel);
   else loadLevel(Math.max(0, Math.min(LEVELS.length - 1, Object.keys(progress).length)));
-  requestAnimationFrame(DIAG ? frameD : frame);
+  requestAnimationFrame(frame);
   // 12-02 用户：打开就直接进当前关卡，不先进主页、不先播剧情（主页的代码保留，测试页还会用）
   setTimeout(() => { Reel.badge(); fitLvName(); }, 0); // 等 ?lang 生效后再写角标文字
   // 第一帧画好之后再露出顶栏、底部按钮和陪玩（style.css 里 html:not(.ready) 先藏着），刷新时不会看到空的关卡条和没图的角色框

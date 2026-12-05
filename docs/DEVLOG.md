@@ -933,3 +933,17 @@
 - 顺带：第 3 关便条（who-note）原来是 34px 粉色无框字，中文会叠在一起，改成深底粉框小字。
 - 测试：360×640 和宽屏逐页看截图；冒烟 58/58（桌面、iPhone），`win-thumb-check.js` 4 关通过。没跑关卡检测。
 - 我的假设：9-2 页 5 句在 360×640 小屏会被挪到别的格里，大屏正常；第 11-60 关等用户看过 1-10 关的手感再摆。
+
+### 2026-12-05 iPhone Safari 拖环没反应（已修）
+- 用户原话：「测试前四五关，开始出现拖动圆环没有反应的情况…检查原因并修复。」「尽快排查前几关点击圆环，卡顿的原因。测试环境是iphone safari。不要去做无关的测试。」
+- 原因：选关页关上后只是变透明，里面人物的点击块（`.bvslot .hit/.tag` 自带 `pointer-events: auto`）还盖在棋盘上，手指按在那里，canvas 收不到。用户用 `?diag` 面板截图看到 `touchstart on div.hit (not game)` 才定位。
+- 修：`style.css` 加 `.overlay:not(.show), .overlay:not(.show) * { pointer-events: none !important; }`。iPhone 13 上被挡的环上点从 187/432 降到 0/432。
+- 排查中加的、保留的（无害）：`pickRing` 判定放宽（环附近 30px、44px 内兜底，优先没被挡的环）；canvas 的 touchstart/touchmove 一律 preventDefault，pointermove 不来时用 touchmove 驱动拖动。
+- 否掉的猜测：震动（`?nohap` 照样失败）、帧耗时（约 0.3ms）、引导锁。
+- 版本：12050641 → 12050739。用户确认「测试修改成功」后删掉了 `?diag`、`?nohap` 排查代码。
+
+### 2026-12-05 选关页 v4：远近重排
+- 用户原话：「choose level页面：1.不需要所有角色展示名字 2.vivan和男主放在篮网另外一侧，远景效果即可。3.近景也就是篮网与屏幕一侧，放置其他女主。根据空间，重新对几个角色进行放置，并修改视觉效果。」
+- 做了：去掉人物名牌和底栏女主名（只留章节名）。Vivian、Nico 缩到约 1/3，并排站在球网另一边、夕阳前（`.far`：变暗、降饱和、略糊、逆光描边），中间加一层暖色薄雾（`.bvhaze`）。近景：Kira 跳球在左中、Mika 右下、Margaux 躺椅左下、第 4 章剪影在中下；没选中的女主略暗，选中的加金色光。人物 webp 按新尺寸从 `assets-src/beach/*.png` 重出（布局高 × 1.2，同 `crop.js`）。
+- 测试：iPhone 13、iPhone SE 截图（进度 5 关、45 关）；点 Kira/Mika/Margaux 换章、点 Vivian 出提示；冒烟 58/58（桌面、iPhone）。没跑关卡检测。
+- 我的假设：底栏的女主名字也算「名字」，一起去掉了。
