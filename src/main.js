@@ -330,12 +330,41 @@
   // 兜底：任何图片都不能开始拖动（老的 Safari 不认 -webkit-user-drag）
   document.addEventListener('dragstart', (e) => { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
   document.addEventListener('pointerdown', () => { const el = $('tip'); if (el.classList.contains('show')) { clearTimeout(tipTimer); el.style.transition = 'none'; el.classList.remove('show'); void el.offsetWidth; el.style.transition = ''; } }, true);
+  // 排查用：?diag 在左上角显示每次按下的结果、事件排队时间、帧耗时（不加 ?diag 时什么都不做）
+  const DIAG = /[?&]diag\b/.test(location.search);
+  const Diag = DIAG ? (() => {
+    const box = document.createElement('pre');
+    box.style.cssText = 'position:fixed;left:4px;top:120px;z-index:99;margin:0;padding:4px 6px;max-width:72vw;font:10px/1.3 ui-monospace,Menlo,monospace;color:#0f0;background:rgba(0,0,0,.72);pointer-events:none;white-space:pre-wrap';
+    document.addEventListener('DOMContentLoaded', () => document.body.appendChild(box));
+    if (document.body) document.body.appendChild(box);
+    const lines = []; let fMax = 0, fSum = 0, fN = 0, gapMax = 0, lastF = 0;
+    const ac = () => SFX.state + (SFX.muted ? '(mute)' : '');
+    function paint() {
+      box.textContent = 'L' + (levelIndex + 1) + ' frame avg ' + (fN ? (fSum / fN).toFixed(1) : 0) + 'ms max ' + fMax.toFixed(0) + ' gap max ' + gapMax.toFixed(0) +
+        ' | hap ' + (HAP.enabled ? 'on' : 'off') + ' audio ' + ac() + ' guide ' + (Guide.locked() ? 'LOCK' : '-') + '\n' + lines.join('\n');
+    }
+    setInterval(() => { paint(); fMax = 0; fSum = 0; fN = 0; gapMax = 0; }, 1000);
+    return {
+      log(s) { lines.unshift(s); if (lines.length > 12) lines.pop(); paint(); },
+      frame(ms, t) { fMax = Math.max(fMax, ms); fSum += ms; fN++; if (lastF) gapMax = Math.max(gapMax, t - lastF); lastF = t; },
+    };
+  })() : null;
+  const lag = (e) => Math.max(0, performance.now() - e.timeStamp).toFixed(0); // 事件从发生到被处理等了多久
+  if (DIAG) {
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => cv.addEventListener(type, (e) => Diag.log(type.replace('pointer', '') + ' #' + e.pointerId + ' wait ' + lag(e) + 'ms ' +
+      (drag ? 'drag #' + drag.id + ' turned ' + (drag.total / DEG).toFixed(0) + '° moveWait max ' + (drag.wmax || 0) + 'ms' : 'no drag'))));
+  }
   cv.addEventListener('pointerdown', (e) => {
+    if (!DIAG) { onDown(e); return; }
+    const w = lag(e), t0 = performance.now(), r = onDown(e);
+    Diag.log('down #' + e.pointerId + ' ' + e.pointerType + ' wait ' + w + 'ms run ' + (performance.now() - t0).toFixed(1) + 'ms → ' + r);
+  });
+  function onDown(e) {
     SFX.ensure();
-    if (won || !G || drag || Guide.locked()) return;
+    if (won || !G || drag || Guide.locked()) return won ? 'won' : !G ? 'noG' : drag ? 'busy(drag #' + drag.id + ')' : 'guide lock';
     const p = toLogical(e);
     const i = pickRing(p);
-    if (i < 0) return;
+    if (i < 0) return 'no ring';
     const why = C.blockReason(G, S, i);
     if (why) {
       shakes[i] = performance.now();
@@ -350,7 +379,7 @@
         G.links.forEach((L) => { if (S.link[L.k] && L.owner === i) { flashLinks[L.k] = performance.now(); held++; } });
         showTip(t('tipOwner', { n: held }), 2600);
       } else showTip(t('tipClosed'), 2600);
-      return;
+      return 'blocked ring' + i + ' (' + why + ')';
     }
     try { cv.setPointerCapture(e.pointerId); } catch (err) { /* 合成事件 */ }
     const R = G.rings[i];
@@ -360,10 +389,12 @@
     HAP.fire('grab');
     if (hint && !hint.auto) hint = null;
     if (HEIST) HA.touch(panOf(R.x)); else SFX.grab();
-  });
+    return 'grab ring' + i;
+  }
 
   function onMove(e) {
     if (!drag || e.pointerId !== drag.id) return;
+    if (DIAG) drag.wmax = Math.max(drag.wmax || 0, +lag(e));
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     for (const ev of (evs.length ? evs : [e])) {
       if (!drag) break;
@@ -2825,8 +2856,10 @@
     ctx.globalCompositeOperation = 'source-over';
   }
 
+  // ?diag：量每帧画面花多久
+  function frameD(t) { const t0 = performance.now(); frame(); Diag.frame(performance.now() - t0, t0); }
   function frame() {
-    requestAnimationFrame(frame);
+    requestAnimationFrame(DIAG ? frameD : frame);
     const now = performance.now();
     if (G && !won && now - lastProgress > 25000 && !document.querySelector('.overlay.show')) stuckReact();
     // 慢镜头：0.28 倍速持续约 1 秒，再在 0.5 秒内恢复
@@ -2942,7 +2975,7 @@
   const qLevel = parseInt((location.search.match(/[?&]level=(\d+)/) || [])[1] || TEST_LEVEL, 10) - 1;
   if (qLevel >= 0 && qLevel < LEVELS.length && unlocked(qLevel)) loadLevel(qLevel);
   else loadLevel(Math.max(0, Math.min(LEVELS.length - 1, Object.keys(progress).length)));
-  requestAnimationFrame(frame);
+  requestAnimationFrame(DIAG ? frameD : frame);
   // 12-02 用户：打开就直接进当前关卡，不先进主页、不先播剧情（主页的代码保留，测试页还会用）
   setTimeout(() => { Reel.badge(); fitLvName(); }, 0); // 等 ?lang 生效后再写角标文字
   // 第一帧画好之后再露出顶栏、底部按钮和陪玩（style.css 里 html:not(.ready) 先藏着），刷新时不会看到空的关卡条和没图的角色框
