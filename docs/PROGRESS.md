@@ -55,13 +55,13 @@ grep -o "/Users/zhanghanchao/.codex/generated_images/[^ ]*\.png" log.txt   # 出
 | 关卡 | 第 1-100 关已生成；第三个链接放开到第 60 关。锁扣规则 12-03 定稿 | DEVLOG 12-03「锁扣与环的规则定稿」，`docs/level-rules-v2.md` |
 | 第 1 章 SUNSET COAST（1-20） | Kira，9 个表情 + 眨眼，完成 | `docs/ch1-character.md` |
 | 第 2 章 TOKYO RAIN（21-40） | Mika，9 个表情 + 眨眼（12-03 重出眨眼、修了背景光跳），东京湾黄昏背景，21-40 集剧情接进游戏 | `docs/ch2-character.md` |
-| 第 3 章 PARIS GOLD（41-60） | 名字已改，背景还是 2 号金色海滩，右下还是占位女生。Margaux 设定图 **v6 定稿**（金色哑光棉 T 恤 + 浅蓝高腰直筒牛仔裤，短外翻卷发贴脖子）。**12-03 晚按用户要求重出了 9 张立绘**（取景和 Kira、Mika 一致、表情幅度小，在 `assets-src/ch3/girl-v2/final/` 和 `webp/`，等用户看过再接进游戏；旧草稿 `assets-src/ch3/girl/` 作废） | `docs/ch3-character.md`、`docs/ch3-gpt-asset-pack.md` 开头 |
+| 第 3 章 PARIS GOLD（41-60） | 名字已改，背景还是 2 号金色海滩，右下还是占位女生。Margaux 设定图 **v6 定稿**（金色哑光棉 T 恤 + 浅蓝高腰直筒牛仔裤，短外翻卷发贴脖子）。**12-05 41-60 集插画（40 张 + 4 段视频）已接进游戏**；**12-03 晚按用户要求重出了 9 张立绘**（取景和 Kira、Mika 一致、表情幅度小，在 `assets-src/ch3/girl-v2/final/` 和 `webp/`，等用户看过再接进游戏；旧草稿 `assets-src/ch3/girl/` 作废） | `docs/ch3-character.md`、`docs/ch3-gpt-asset-pack.md` 开头 |
 | 第 4、5 章 BAYOU DUSK / MIDNIGHT RUN | 占位 | — |
 | 选关（点左上关卡条） | **v3 沙滩排球图已接进游戏**（12-03）：低机位、右下斜看，6 个人按远近叠放，第 4 章女主留了空位 | `docs/beach-select-gpt.md` |
 | 新手引导（1-3 关） | 12-04 上线第三个链接：Kira 示范、点不动和提示键、只做一次。存档键 `neonheist-guide`；老玩家、`?level=`、`?noguide`、iframe 里不触发 | DEVLOG 12-04 |
 | 点右下女生（剧情视频条） | 12-04 上线第三个链接：照效果页 `tools/mockup/win-reel.html` 右图，只放视频、左右滑；最右一段黑白锁着，点了提示「通关第 N 关，或花 $X 买下」。钱包 = 首通进账总和 − 买视频花的，价格 = 那一关进账 × 3 | `docs/reel-unlock.md` |
 | 引导道具 + HEIST PASS 订阅 | 12-04 上线第三个链接（网页版）：月订阅 $9.99，无限提示 + 全部剧情视频 + 免广告；手电筒数字、金币条「+」、订阅页、过章 +1。没接苹果内购，现在是测试购买。条款 `terms.html`、隐私 `privacy.html`。暂缓：原生壳、推送 | `docs/subscription.md`，DEVLOG 12-04 |
-| 剧情 | **第 3 章 41-60 集分镜已写好**（`docs/ch3-storyboard-41-60.md`，40 页 + 4 段视频，等用户确认后做 GPT 交付包）；第 1 章 1-20 集、第 2 章 21-40 集在游戏里；点右下角色打开剧情回放；断网缓存 | `docs/ch1-storyboard-06-60.md`、`docs/ch2-gpt-delivery-21-40.md`、`docs/story-reel-gpt.md` |
+| 剧情 | **第 3 章 41-60 集已在游戏里**（分镜 `docs/ch3-storyboard-41-60.md`，插画 `assets/ch3/story/`，译文 ja/ko/pt/ru 是我翻译的）；第 1 章 1-20 集、第 2 章 21-40 集在游戏里；点右下角色打开剧情回放；断网缓存 | `docs/ch1-storyboard-06-60.md`、`docs/ch2-gpt-delivery-21-40.md`、`docs/story-reel-gpt.md` |
 | 美术规范 | GTA 加载画面式漫画风（墨线、硬边赛璐珞、网点） | `docs/art-bible.md` |
 
 ## 6. 停着 / 待办（用户没开口前不要做）

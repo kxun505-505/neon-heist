@@ -1,0 +1,12 @@
+# 第 3 章视频 ch3-v04（第 60 关），母版 assets-src/ch3/story/（不进 git）
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-56-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-56-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-57-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-57-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-58-p1.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-58-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-59-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-59-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-60-p1.png|tb|He's booked a flight home to Miami. He's going to clean up everyone who knows the truth.
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-60-p2.png|tb|Au revoir. Don't miss me. Miss my paintings.
+END|Chapter 3 complete.//Lark is coming home.

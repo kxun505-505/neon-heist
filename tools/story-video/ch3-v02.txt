@@ -1,0 +1,12 @@
+# 第 3 章视频 ch3-v02（第 50 关），母版 assets-src/ch3/story/（不进 git）
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-46-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-46-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-47-p1.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-47-p2.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-48-p1.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-48-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-49-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-49-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-50-p1.png|single|Nico! They're coming!
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-50-p2.png|tb|The paint isn't dry.//That's my signature.
+END|Some faces never dry.

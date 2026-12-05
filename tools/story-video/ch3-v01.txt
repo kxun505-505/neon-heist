@@ -1,0 +1,12 @@
+# 第 3 章视频 ch3-v01（第 45 关），母版 assets-src/ch3/story/（不进 git）
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-41-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-41-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-42-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-42-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-43-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-43-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-44-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-44-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-45-p1.png|tb|Wait. This frame is heavier than it should be.//Meaning?//There's something inside. ...Someone is listening to it.
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-45-p2.png|single|Hold on.//Your painting weighs more than my laptop.
+END|Every forgery needs a buyer.

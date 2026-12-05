@@ -1121,7 +1121,211 @@
         videos: Array(4).fill(null),
       },
       // 12-03 用户：第 3 章改名 PARIS GOLD（剧情在巴黎）。背景暂时还是 2 号金色海滩
-      { id: 'ch3', name: 'PARIS GOLD', bg: 2, girl: MARGAUX_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
+      {
+        id: 'ch3', name: 'PARIS GOLD', bg: 2, girl: MARGAUX_GIRL,
+        // 12-05：第 41-60 集剧情（docs/ch3-storyboard-41-60.md），40 页插画 + 4 段视频，6 语对白，每集标题和缩略图。困难关（45、50、55、60）只放视频。
+        titles: {
+          40: { en: 'The Empty Island', ja: '空っぽの島', ko: '텅 빈 섬', pt: 'A Ilha Vazia', zh: '空岛', ru: 'Пустой остров' },
+          41: { en: 'Montmartre', ja: 'モンマルトル', ko: '몽마르트르', pt: 'Montmartre', zh: '蒙马特', ru: 'Монмартр' },
+          42: { en: 'The Forger', ja: '贋作師', ko: '위작가', pt: 'A Falsificadora', zh: '假画师', ru: 'Мастер подделок' },
+          43: { en: 'Sale Night', ja: '売り立ての夜', ko: '판매의 밤', pt: 'Noite de Venda', zh: '售画之夜', ru: 'Вечер продажи' },
+          44: { en: 'First Stroke', ja: '最初の一筆', ko: '첫 번째 붓질', pt: 'A Primeira Pincelada', zh: '第一笔', ru: 'Первый мазок' },
+          45: { en: 'The Rooftop', ja: '屋上', ko: '옥상', pt: 'O Terraço', zh: '屋顶', ru: 'Крыша' },
+          46: { en: 'Painting Within a Painting', ja: '絵の中の絵', ko: '그림 속의 그림', pt: 'Quadro dentro do Quadro', zh: '画中画', ru: 'Картина в картине' },
+          47: { en: 'The Vault Below', ja: '地下金庫', ko: '지하 금고', pt: 'O Cofre Subterrâneo', zh: '地下金库', ru: 'Подземное хранилище' },
+          48: { en: 'The Ledgers', ja: '帳簿', ko: '장부', pt: 'Os Livros-Caixa', zh: '账本', ru: 'Бухгалтерские книги' },
+          49: { en: 'A New Portrait', ja: '新しい肖像', ko: '새 초상화', pt: 'Um Novo Retrato', zh: '新画像', ru: 'Новый портрет' },
+          50: { en: 'The Night Train', ja: '夜行列車', ko: '야간열차', pt: 'O Trem Noturno', zh: '夜车', ru: 'Ночной поезд' },
+          51: { en: 'Vivian', ja: 'Vivian', ko: 'Vivian', pt: 'Vivian', zh: 'Vivian', ru: 'Vivian' },
+          52: { en: 'Five of Us', ja: '五人', ko: '다섯 사람', pt: 'Nós Cinco', zh: '五个人', ru: 'Нас пятеро' },
+          53: { en: 'The Bunker', ja: '地下壕', ko: '벙커', pt: 'O Bunker', zh: '地堡', ru: 'Бункер' },
+          54: { en: 'The Floodgate', ja: '水門', ko: '수문', pt: 'A Comporta', zh: '闸门', ru: 'Шлюз' },
+          55: { en: 'The Big Fight', ja: '大げんか', ko: '큰 싸움', pt: 'A Grande Briga', zh: '大吵', ru: 'Большая ссора' },
+          56: { en: 'Driving Lesson', ja: '運転レッスン', ko: '운전 연습', pt: 'Aula de Direção', zh: '学开车', ru: 'Урок вождения' },
+          57: { en: 'The Sister', ja: '妹', ko: '동생', pt: 'A Irmã', zh: '妹妹', ru: 'Сестра' },
+          58: { en: 'Say It', ja: '言葉にする', ko: '말하기', pt: 'Dizer em Voz Alta', zh: '表白', ru: 'Сказать вслух' },
+          59: { en: 'Homecoming', ja: '帰郷', ko: '귀환', pt: 'A Volta para Casa', zh: '回家', ru: 'Возвращение' },
+        },
+        thumbs: {
+          40: ['assets/ch3/story/ch3-41-p1.webp', 30],
+          41: ['assets/ch3/story/ch3-42-p1.webp', 30],
+          42: ['assets/ch3/story/ch3-43-p1.webp', 30],
+          43: ['assets/ch3/story/ch3-44-p1.webp', 30],
+          44: ['assets/ch3/story/thumb-45.webp', 30],
+          45: ['assets/ch3/story/ch3-46-p1.webp', 30],
+          46: ['assets/ch3/story/ch3-47-p2.webp', 30],
+          47: ['assets/ch3/story/ch3-48-p1.webp', 25],
+          48: ['assets/ch3/story/ch3-49-p1.webp', 30],
+          49: ['assets/ch3/story/thumb-50.webp', 30],
+          50: ['assets/ch3/story/ch3-51-p1.webp', 30],
+          51: ['assets/ch3/story/ch3-52-p1.webp', 30],
+          52: ['assets/ch3/story/ch3-53-p1.webp', 30],
+          53: ['assets/ch3/story/ch3-54-p2.webp', 30],
+          54: ['assets/ch3/story/thumb-55.webp', 30],
+          55: ['assets/ch3/story/ch3-56-p1.webp', 30],
+          56: ['assets/ch3/story/ch3-57-p1.webp', 30],
+          57: ['assets/ch3/story/ch3-58-p1.webp', 20],
+          58: ['assets/ch3/story/ch3-59-p1.webp', 30],
+          59: ['assets/ch3/story/thumb-60.webp', 30],
+        },
+        story: {
+          40: { pages: [
+            { img: 'assets/ch3/story/ch3-41-p1.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Too quiet.', ja: '静かすぎる。', ko: '너무 조용해.', pt: 'Quieto demais.', zh: '太安静了。', ru: 'Слишком тихо.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-41-p2.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'The coffee\'s still hot. He just left.', ja: 'コーヒーがまだ温かい。さっきまでいたのよ。', ko: '커피가 아직 뜨거워. 방금 떠났어.', pt: 'O café ainda está quente. Ele acabou de sair.', zh: '咖啡还是热的。他刚走。', ru: 'Кофе ещё горячий. Он только что ушёл.' },
+            { who: 'nico', at: 'bl', en: 'He knew we were coming.', ja: '俺たちが来るのを知ってたんだ。', ko: '우리가 올 걸 알고 있었어.', pt: 'Ele sabia que a gente vinha.', zh: '他知道我们要来。', ru: 'Он знал, что мы придём.' },
+            ] },
+          ] },
+          41: { pages: [
+            { img: 'assets/ch3/story/ch3-42-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Every painting in this catalogue passed through this shop.', ja: 'このカタログの絵は、全部この店を通ってる。', ko: '이 도록에 실린 그림은 전부 이 가게를 거쳤어.', pt: 'Toda pintura deste catálogo passou por esta loja.', zh: '图录里的画，全是这一家修的。', ru: 'Каждая картина из этого каталога прошла через эту мастерскую.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-42-p2.webp', bubbles: [
+            { who: 'margaux', at: 'tr', en: 'Bonjour. Don\'t stand in the doorway, your shadows are ruining my painting.', ja: 'Bonjour。戸口に立たないで、あなたたちの影で絵が台無しよ。', ko: 'Bonjour. 문간에 서 있지 마요, 당신들 그림자가 내 그림을 망치고 있으니까.', pt: 'Bonjour. Não fiquem na porta, as sombras de vocês estão estragando meu quadro.', zh: 'Bonjour。别站在门口，影子会弄脏我的画。', ru: 'Bonjour. Не стойте в дверях, ваши тени портят мою картину.' },
+            { who: 'margaux', at: 'br', en: 'This one is genuine. For another ten minutes, anyway.', ja: 'この絵は本物よ。あと十分だけはね。', ko: '이 그림은 진품이에요. 앞으로 십 분 동안은요.', pt: 'Este é genuíno. Pelo menos pelos próximos dez minutos.', zh: '这幅是真迹。至少再过十分钟它是。', ru: 'Эта — подлинник. По крайней мере ещё минут десять.' },
+            ] },
+          ] },
+          42: { pages: [
+            { img: 'assets/ch3/story/ch3-43-p1.webp', bubbles: [
+            { who: 'margaux', at: 'tr', en: 'Lark\'s money gets clean through my paintings. The real ones go to the bank as collateral. The fakes hang in the Vauban studio and keep selling, again and again, to his own people.', ja: 'Larkの金は、私の絵で洗われてるの。本物は担保として銀行へ。偽物はVauban画室に掛けられて、彼自身の仲間に何度も売られ続ける。', ko: 'Lark의 돈은 내 그림으로 세탁돼요. 진품은 담보로 은행에 가고, 위작은 Vauban 화실에 걸려서 그의 사람들에게 계속 되팔리죠.', pt: 'O dinheiro do Lark é lavado pelas minhas pinturas. As verdadeiras vão para o banco como garantia. As falsas ficam no ateliê Vauban, sendo vendidas de novo e de novo para o pessoal dele.', zh: 'Lark 的钱，是我的画洗白的。真画押给银行，假画挂在 Vauban 画室里，一遍一遍地卖给他自己的人。', ru: 'Деньги Lark отмываются через мои картины. Настоящие уходят в банк под залог. Подделки висят в студии Vauban и продаются снова и снова его же людям.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-43-p2.webp', bubbles: [
+            { who: 'margaux', at: 'tr', en: 'I\'ll help you. One condition: my sister Élodie\'s passport is in his drawer.', ja: '手を貸すわ。条件はひとつ。妹のÉlodieのパスポートが、彼の引き出しの中にあるの。', ko: '도와드리죠. 조건은 하나, 제 동생 Élodie의 여권이 그의 서랍 속에 있어요.', pt: 'Eu ajudo vocês. Uma condição: o passaporte da minha irmã Élodie está na gaveta dele.', zh: '我帮你们。条件：我妹妹 Élodie 的护照在他手里。', ru: 'Я помогу. Одно условие: паспорт моей сестры Élodie лежит у него в ящике.' },
+            { who: 'nico', at: 'tl', en: 'Is that the truth?', ja: '本当のことか？', ko: '사실이야?', pt: 'Isso é verdade?', zh: '你说的是真话？', ru: 'Это правда?' },
+            { who: 'margaux', at: 'br', en: 'Darling, in my line of work, the truth is the forgery.', ja: 'ダーリン、私の仕事では、本当のことこそ偽物なの。', ko: '자기, 내 일에서는 진실이 오히려 위작이야.', pt: 'Querido, no meu ramo, a verdade é que é a falsificação.', zh: '亲爱的，我这一行，真话才是赝品。', ru: 'Дорогой, в моём ремесле правда — это подделка.' },
+            ] },
+          ] },
+          43: { pages: [
+            { img: 'assets/ch3/story/ch3-44-p1.webp', bubbles: [
+            { who: 'margaux', at: 'tr', en: 'Smile, darling. Tonight we\'re a couple.', ja: '笑って、ダーリン。今夜の私たちは恋人同士よ。', ko: '웃어요, 자기. 오늘 밤 우린 연인이야.', pt: 'Sorria, querido. Hoje à noite somos um casal.', zh: 'Darling，笑一下。今晚我们是一对。', ru: 'Улыбнись, дорогой. Сегодня мы пара.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-44-p2.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'I own their sales system. Kira, why so quiet?', ja: '向こうの取引システムは私が掌握した。Kira、どうして黙ってるの？', ko: '저쪽 거래 시스템은 내가 장악했어. Kira, 왜 말이 없어?', pt: 'Assumi o sistema de vendas deles. Kira, por que tão calada?', zh: '他们的成交系统我接管了。Kira，你怎么不说话？', ru: 'Их систему продаж я взяла под контроль. Kira, почему ты молчишь?' },
+            { who: 'kira', at: 'br', en: 'I\'m watching the door.', ja: 'ドアを見張ってるの。', ko: '문을 보고 있어.', pt: 'Estou vigiando a porta.', zh: '我在看门口。', ru: 'Слежу за дверью.' },
+            ] },
+          ] },
+          44: { video: 'assets/ch3/story/ch3-v01.mp4', poster: 'assets/ch3/story/ch3-v01-poster.jpg' },
+          45: { pages: [
+            { img: 'assets/ch3/story/ch3-46-p1.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'How did a tracker end up in your frame?', ja: 'どうして追跡器があなたの額縁に入ってたの？', ko: '어떻게 추적기가 네 액자 안에 있었던 거야?', pt: 'Como um rastreador foi parar na sua moldura?', zh: '追踪器怎么会在你的画框里？', ru: 'Как жучок оказался в твоей раме?' },
+            ] },
+            { img: 'assets/ch3/story/ch3-46-p2.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'The tracker belongs to the Vauban studio. The serial matches. It wasn\'t her.', ja: '追跡器はVauban画室のもの。シリアルが一致した。彼女じゃない。', ko: '추적기는 Vauban 화실 거야. 일련번호가 맞아. 그녀가 아니야.', pt: 'O rastreador é do ateliê Vauban. O número de série bate. Não foi ela.', zh: '追踪器是 Vauban 画室自己的。序列号对得上。不是她。', ru: 'Жучок принадлежит студии Vauban. Серийный номер совпал. Это не она.' },
+            { who: 'margaux', at: 'br', en: 'You asked, darling, with your eyes. I steal paintings. Not people.', ja: '目で訊いたでしょ、ダーリン。私が盗むのは絵。人じゃないわ。', ko: '눈으로 물었잖아, 자기. 난 그림을 훔치지, 사람을 훔치진 않아.', pt: 'Você perguntou, querida, com os olhos. Eu roubo quadros. Não pessoas.', zh: '你问了，亲爱的，用你的眼睛。我只偷画，不偷人。', ru: 'Ты спросила, дорогая, глазами. Я краду картины. Не людей.' },
+            ] },
+          ] },
+          46: { pages: [
+            { img: 'assets/ch3/story/ch3-47-p1.webp', bubbles: [
+            { who: 'margaux', at: 'tr', en: 'The bank checks paperwork, not paint. Get the paper right and nobody cares what\'s true.', ja: '銀行が調べるのは書類で、絵じゃない。書類さえ合ってれば、真実なんて誰も気にしない。', ko: '은행이 확인하는 건 서류지 그림이 아니야. 서류만 맞으면 진실이 뭔지 아무도 신경 안 써.', pt: 'O banco confere papelada, não tinta. Acerte o papel e ninguém liga pro que é verdade.', zh: '银行验的是纸，不是画。纸对了，真假无所谓。', ru: 'Банк проверяет бумаги, а не краску. Если бумаги в порядке, никому нет дела до правды.' },
+            { who: 'mika', at: 'bl', en: 'The chip\'s in the lining. The moment it\'s in their vault, I\'m in their door system.', ja: 'チップは裏張りの中。絵が金庫室に入った瞬間、私は向こうのドアシステムに入れる。', ko: '칩은 안감 속에 있어. 그림이 금고에 들어가는 순간, 난 저쪽 출입 시스템에 들어가.', pt: 'O chip está no forro. No instante em que estiver no cofre, entro no sistema de portas deles.', zh: '芯片在夹层里。画一进金库，我就进了他们的门禁。', ru: 'Чип в подкладке. Как только картина окажется в их хранилище, я окажусь в их системе дверей.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-47-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Which one\'s the real one?', ja: 'どれが本物？', ko: '어느 게 진짜야?', pt: 'Qual é a verdadeira?', zh: '哪张是真的？', ru: 'Какая из них настоящая?' },
+            { who: 'margaux', at: 'br', en: 'Good question.', ja: 'いい質問ね。', ko: '좋은 질문이야.', pt: 'Boa pergunta.', zh: '问得好。', ru: 'Хороший вопрос.' },
+            ] },
+          ] },
+          47: { pages: [
+            { img: 'assets/ch3/story/ch3-48-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Relax your face. We\'re just movers.', ja: '顔の力を抜け。俺たちはただの運び屋だ。', ko: '표정 풀어. 우린 그냥 짐 나르는 사람이야.', pt: 'Relaxa essa cara. Somos só carregadores.', zh: '表情放松。我们只是搬运工。', ru: 'Расслабь лицо. Мы просто грузчики.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-48-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'You were too convincing tonight.', ja: '今夜のあなた、演技が上手すぎた。', ko: '오늘 밤 너 너무 그럴듯하더라.', pt: 'Você foi convincente demais hoje.', zh: '你今晚演得太像了。', ru: 'Ты сегодня был слишком убедителен.' },
+            { who: 'nico', at: 'tl', en: 'That was an act.', ja: 'あれは演技だ。', ko: '그건 연기였어.', pt: 'Foi atuação.', zh: '那是演的。', ru: 'Это была игра.' },
+            { who: 'kira', at: 'br', en: 'I know. I just hate it.', ja: 'わかってる。それでも嫌なの。', ko: '알아. 그래도 싫어.', pt: 'Eu sei. Só odeio isso.', zh: '我知道。我就是不爽。', ru: 'Знаю. Просто ненавижу это.' },
+            { who: 'nico', at: 'bl', en: 'It\'s open. Go.', ja: '開いた。行くぞ。', ko: '열렸어. 가.', pt: 'Abriu. Vai.', zh: '门开了。走。', ru: 'Открыто. Пошли.' },
+            ] },
+          ] },
+          48: { pages: [
+            { img: 'assets/ch3/story/ch3-49-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'All of his money ran through this one room.', ja: 'あいつの金は、全部この一室を通ってる。', ko: '그의 돈은 전부 이 방 하나를 거쳐 갔어.', pt: 'Todo o dinheiro dele passou por esta única sala.', zh: '他所有的钱，都从这一间屋子里过。', ru: 'Все его деньги прошли через эту одну комнату.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-49-p2.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'The last page... the next payment settles in Berlin.', ja: '最後のページ……次の支払いは、ベルリンで決済される。', ko: '마지막 장…… 다음 거래 대금은 베를린에서 결제돼.', pt: 'Última página... o próximo pagamento é liquidado em Berlim.', zh: '最后一页……下一笔钱，在柏林交割。', ru: 'Последняя страница… следующий платёж пройдёт в Берлине.' },
+            ] },
+          ] },
+          49: { video: 'assets/ch3/story/ch3-v02.mp4', poster: 'assets/ch3/story/ch3-v02-poster.jpg' },
+          50: { pages: [
+            { img: 'assets/ch3/story/ch3-51-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Board. We\'ll be in Berlin by morning.', ja: '乗れ。朝にはベルリンだ。', ko: '타. 아침이면 베를린이야.', pt: 'Embarquem. Amanhã de manhã estamos em Berlim.', zh: '上车。天亮就到柏林。', ru: 'Садимся. К утру будем в Берлине.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-51-p2.webp', bubbles: [
+            { who: 'margaux', at: 'tr', en: 'Élodie is in an old Berlin bunker. Now it\'s Lark\'s data center. She authenticates paintings for them.', ja: 'Élodieはベルリンの古い防空壕にいる。今はLarkのデータセンターよ。彼らのために絵の真贋を鑑定させられてる。', ko: 'Élodie는 베를린의 낡은 방공호에 있어. 지금은 Lark의 데이터 센터지. 그들을 위해 그림을 감정하고 있어.', pt: 'A Élodie está num velho bunker em Berlim. Agora é o centro de dados do Lark. Ela autentica quadros para eles.', zh: 'Élodie 在柏林一座旧防空洞里，现在是 Lark 的数据中心。她替他们鉴定画。', ru: 'Élodie в старом берлинском бункере. Теперь это дата-центр Lark. Она проверяет подлинность картин для них.' },
+            { who: 'mika', at: 'tl', en: 'Your paintings fool people. They don\'t fool data.', ja: 'あなたの絵は人は騙せても、データは騙せない。', ko: '네 그림은 사람은 속여도 데이터는 못 속여.', pt: 'Suas pinturas enganam pessoas. Não enganam dados.', zh: '你的画骗得了人，骗不了数据。', ru: 'Твои картины обманывают людей. Данные они не обманут.' },
+            { who: 'margaux', at: 'br', en: 'The day data can\'t fool the eye, you\'ll understand art.', ja: 'データが目を騙せなくなる日が来たら、あなたにも芸術がわかるわ。', ko: '데이터가 눈을 속이지 못하게 되는 날, 넌 예술이 뭔지 알게 될 거야.', pt: 'No dia em que os dados não enganarem o olho, você vai entender o que é arte.', zh: '数据骗不过眼睛的那天，你就懂什么叫艺术了。', ru: 'В тот день, когда данные не смогут обмануть глаз, ты поймёшь, что такое искусство.' },
+            ] },
+          ] },
+          51: { pages: [
+            { img: 'assets/ch3/story/ch3-52-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: '...Vivian.', ja: '……Vivian。', ko: '……Vivian.', pt: '...Vivian.', zh: '……Vivian。', ru: '…Vivian.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-52-p2.webp', bubbles: [
+            { who: 'vivian', at: 'tr', en: 'I ordered that portrait. A memorial for Lark\'s eyes. So he\'d think I was dead.', ja: 'あの絵を注文したのは私。Larkに見せる遺影よ。私が死んだと思わせるために。', ko: '그 그림은 내가 주문했어. Lark의 눈을 속일 영정이야. 내가 죽었다고 믿게 하려고.', pt: 'Fui eu que encomendei aquele retrato. Um retrato fúnebre para os olhos do Lark. Para ele achar que eu estava morta.', zh: '那幅画是我订的。给 Lark 看的遗像。让他以为我死了。', ru: 'Тот портрет заказала я. Поминальный портрет для глаз Lark. Чтобы он думал, что я мертва.' },
+            { who: 'margaux', at: 'tr', en: 'I didn\'t tell you because she paid double.', ja: '黙ってたのは、彼女が倍払ってくれたからよ。', ko: '말 안 한 건 저 여자가 두 배로 냈기 때문이야.', pt: 'Não contei porque ela pagou o dobro.', zh: '我没说，因为她付了双倍。', ru: 'Я не сказала, потому что она заплатила вдвое.' },
+            { who: 'vivian', at: 'br', en: 'There\'s always someone beside him. I won\'t fight for it this time.', ja: '彼の隣にはいつも誰かがいる。今回は争わないわ。', ko: '그의 곁에는 늘 누군가 있어. 이번엔 다투지 않을게.', pt: 'Sempre há alguém ao lado dele. Desta vez não vou brigar por isso.', zh: '他身边总有人。这回我不争。', ru: 'Рядом с ним всегда кто-то есть. В этот раз я не буду бороться.' },
+            { who: 'nico', at: 'bl', en: 'Your shoe is in Miami. On the shelf at the bar.', ja: 'お前の靴はマイアミだ。バーの棚にある。', ko: '네 구두는 마이애미에 있어. 바 선반 위에.', pt: 'Seu sapato está em Miami. Na prateleira do bar.', zh: '你的鞋在迈阿密，放在酒吧的架子上。', ru: 'Твоя туфля в Майами. На полке в баре.' },
+            { who: 'vivian', at: 'br', en: 'Keep it. I\'ll come for it.', ja: '持っていて。取りに戻るわ。', ko: '가지고 있어. 내가 가지러 갈 테니까.', pt: 'Fique com ele. Eu volto pra buscar.', zh: '留着。我会回去拿。', ru: 'Оставь. Я за ней вернусь.' },
+            ] },
+          ] },
+          52: { pages: [
+            { img: 'assets/ch3/story/ch3-53-p1.webp', bubbles: [
+            { who: 'vivian', at: 'tr', en: 'The outer wall has three layers. Only I know which one is paper.', ja: '外壁は三層。どれが紙みたいに薄いか、知ってるのは私だけ。', ko: '외벽은 세 겹이야. 어느 겹이 종이처럼 얇은지는 나만 알아.', pt: 'A parede externa tem três camadas. Só eu sei qual delas é de papel.', zh: '外墙有三层。只有我知道哪一层是纸糊的。', ru: 'Внешняя стена в три слоя. Только я знаю, какой из них бумажный.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-53-p2.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'We searched that bridge in Tokyo for three days. You were alive and said nothing.', ja: '東京のあの橋、三日間探した。あなたは生きてたのに、何も言わなかった。', ko: '도쿄 그 다리를 사흘 동안 뒤졌어. 넌 살아 있으면서 아무 말도 안 했지.', pt: 'Procuramos naquela ponte em Tóquio por três dias. Você estava viva e não disse nada.', zh: '东京那座桥，我们找了你三天。你活着，却一声不吭。', ru: 'Мы три дня обыскивали тот мост в Токио. Ты была жива и молчала.' },
+            { who: 'mika', at: 'bl', en: 'I need some air.', ja: '外の空気を吸ってくる。', ko: '바람 좀 쐬고 올게.', pt: 'Preciso de ar.', zh: '我出去透口气。', ru: 'Мне нужно подышать.' },
+            ] },
+          ] },
+          53: { pages: [
+            { img: 'assets/ch3/story/ch3-54-p1.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Take your time, you two.', ja: 'ごゆっくり、お二人さん。', ko: '둘이서 천천히 얘기해.', pt: 'Fiquem à vontade, vocês dois.', zh: '你们慢慢聊。', ru: 'Не торопитесь, вы двое.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-54-p2.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'Kira, wait—', ja: 'Kira、待て——', ko: 'Kira, 잠깐——', pt: 'Kira, espera——', zh: 'Kira，等等——', ru: 'Kira, подожди——' },
+            ] },
+          ] },
+          54: { video: 'assets/ch3/story/ch3-v03.mp4', poster: 'assets/ch3/story/ch3-v03-poster.jpg' },
+          55: { pages: [
+            { img: 'assets/ch3/story/ch3-56-p1.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'Your jealousy almost drowned me.', ja: 'あなたの嫉妬で、危うく溺れ死ぬところだった。', ko: '네 질투 때문에 하마터면 물에 빠져 죽을 뻔했어.', pt: 'O seu ciúme quase me afogou.', zh: '你的醋，差点淹死我。', ru: 'Твоя ревность чуть меня не утопила.' },
+            { who: 'kira', at: 'tr', en: 'I was trying to save you!', ja: '助けようとしたのよ！', ko: '구하려고 했잖아!', pt: 'Eu estava tentando te salvar!', zh: '我也想救你！', ru: 'Я пыталась тебя спасти!' },
+            { who: 'mika', at: 'bl', en: 'Start by saving yourself from your temper!', ja: 'まず自分の癇癪から自分を救いなさい！', ko: '먼저 네 성질부터 구해 봐!', pt: 'Comece se salvando do seu gênio!', zh: '先救救你自己的脾气！', ru: 'Для начала спаси себя от собственного характера!' },
+            ] },
+            { img: 'assets/ch3/story/ch3-56-p2.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: '...', ja: '……', ko: '……', pt: '...', zh: '……', ru: '…' },
+            ] },
+          ] },
+          56: { pages: [
+            { img: 'assets/ch3/story/ch3-57-p1.webp', bubbles: [
+            { who: 'kira', at: 'tr', en: 'Didn\'t you say you can calculate anything?', ja: '何でも計算できるって言ってなかった？', ko: '뭐든 계산할 수 있다고 하지 않았어?', pt: 'Você não disse que calcula qualquer coisa?', zh: '你不是说什么都能算出来吗？', ru: 'Разве ты не говорила, что можешь всё просчитать?' },
+            ] },
+            { img: 'assets/ch3/story/ch3-57-p2.webp', bubbles: [
+            { who: 'mika', at: 'tl', en: 'This is harder than hacking a bank.', ja: '銀行をハッキングするより難しい。', ko: '은행 해킹보다 어려워.', pt: 'Isso é mais difícil que hackear um banco.', zh: '这比黑进银行难。', ru: 'Это сложнее, чем взломать банк.' },
+            { who: 'kira', at: 'br', en: 'Then from now on, I\'ll drive for you.', ja: 'じゃあこれからは、私があなたの運転手ね。', ko: '그럼 앞으로 네 차는 내가 몰게.', pt: 'Então de agora em diante, eu dirijo pra você.', zh: '那以后你的车，我来开。', ru: 'Тогда отныне за руль сажусь я.' },
+            ] },
+          ] },
+          57: { pages: [
+            { img: 'assets/ch3/story/ch3-58-p1.webp', bubbles: [
+            { who: 'margaux', at: 'tr', en: 'My finest work. He\'ll hang it on his wall for a hundred years and no one will ever know.', ja: '私の最高傑作よ。彼は百年この壁に飾るでしょうけど、誰も気づかない。', ko: '내 최고의 작품이야. 그는 그걸 백 년 동안 벽에 걸어 둘 텐데, 아무도 모를 거야.', pt: 'Minha melhor obra. Ele vai pendurá-la na parede por cem anos e ninguém jamais saberá.', zh: '这是我最好的作品。他会把它挂在墙上一百年，没人看得出。', ru: 'Моя лучшая работа. Он будет вешать её на стену сто лет, и никто никогда не узнает.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-58-p2.webp', bubbles: [
+            { who: 'margaux', at: 'tr', en: 'The way he looks at you? I could never paint that.', ja: '彼があなたを見るあの眼差し？ あれは私には描けないわ。', ko: '그가 너를 보는 눈빛? 그건 난 절대 못 그려.', pt: 'O jeito que ele olha pra você? Isso eu nunca conseguiria pintar.', zh: '他看你的眼神，我画不出来。', ru: 'Как он на тебя смотрит? Этого мне никогда не нарисовать.' },
+            ] },
+          ] },
+          58: { pages: [
+            { img: 'assets/ch3/story/ch3-59-p1.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'I\'m not good at saying these things.', ja: 'こういうことを言うのは苦手なんだ。', ko: '이런 말은 잘 못 해.', pt: 'Não sou bom em dizer essas coisas.', zh: '我不是个会说这些话的人。', ru: 'Я не мастер говорить такие вещи.' },
+            ] },
+            { img: 'assets/ch3/story/ch3-59-p2.webp', bubbles: [
+            { who: 'nico', at: 'tl', en: 'If I\'m still standing after this fight, you\'re the first person I want to tell.', ja: 'この戦いのあとも俺が立っていたら、真っ先に話したいのはお前だ。', ko: '이 싸움이 끝나고도 내가 서 있다면, 제일 먼저 말하고 싶은 사람은 너야.', pt: 'Se eu ainda estiver de pé depois dessa luta, você é a primeira pessoa a quem quero contar.', zh: '如果打完这一仗我还站着，你是我第一个想告诉的人。', ru: 'Если после этой схватки я ещё буду стоять на ногах, ты первая, кому я захочу сказать.' },
+            { who: 'kira', at: 'br', en: 'Tell me when it\'s over.', ja: '終わってから聞かせて。', ko: '다 끝나고 말해 줘.', pt: 'Me conta quando acabar.', zh: '等打完这一仗再说。', ru: 'Скажешь, когда всё закончится.' },
+            ] },
+          ] },
+          59: { video: 'assets/ch3/story/ch3-v04.mp4', poster: 'assets/ch3/story/ch3-v04-poster.jpg' },
+        },
+        photos: Array(16).fill(null), videos: Array(4).fill(null),
+      },
       { id: 'ch4', name: 'BAYOU DUSK', bg: 3, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },
       // 第 5 章（第 81-100 关）：100 关 = 5 章，补上第 5 章。背景复用霓虹城，角色继续用占位
       { id: 'ch5', name: 'MIDNIGHT RUN', bg: 1, girl: PLACEHOLDER_GIRL, photos: Array(16).fill(null), videos: Array(4).fill(null) },

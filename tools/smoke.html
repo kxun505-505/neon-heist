@@ -53,7 +53,7 @@
     $('btnAlbum').click(); await sleep(150);
     const story = d.querySelector('#albumBody .astory');
     const eps = story ? story.querySelectorAll('.epcard') : [];
-    check('相册最上面是剧情：8 集，第 1 集（第 1-5 关）已解锁 5/5，第 2 集锁着', $('album').classList.contains('show') && eps.length === 8 && !eps[0].classList.contains('locked') && /5\/5/.test(eps[0].textContent) && eps[1].classList.contains('locked'));
+    check('相册最上面是剧情：12 集（第 1-3 章），第 1 集（第 1-5 关）已解锁 5/5，第 2 集锁着', $('album').classList.contains('show') && eps.length === 12 && !eps[0].classList.contains('locked') && /5\/5/.test(eps[0].textContent) && eps[1].classList.contains('locked'));
     const secs = d.querySelectorAll('#albumBody .asec:not(.astory)'), sec0 = secs[0];
     const slots = sec0.querySelectorAll('.aslot');
     check('相册第 1 章：奖励全换成剧情，照片视频格 = ' + slots.length, slots.length === 0);

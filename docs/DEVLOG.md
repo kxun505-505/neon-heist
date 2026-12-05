@@ -919,3 +919,9 @@
 - 固定：`#win .panel` 不再有位移 / 缩放过渡；去掉 `wsIn`、`wsStamp`，缩略图和角标不再有任何动画，只随整个弹窗淡入（.25s），一出现就停在最终位置（-1° 的歪斜是静态样式）。标题的「落下」保留（它在缩略图上面，不带动缩略图）。
 - 防回头：新增 `tools/win-thumb-check.js`，连过 4 关（普通、困难、章末、第 3 章），从弹窗 `.show` 那一帧起逐帧量缩略图的角度、位置和运行中的 CSS 动画数。修后全是 0；把旧样式放回去会报 BAD（3.04°、22px、2 个动画）。以后给 `#win` 里的缩略图加任何动画都会被它抓到。
 - 测试：只跑了上面这个检查和冒烟 58/58 两种。没跑关卡检测。
+
+### 2026-12-05 第 3 章 41-60 集插画接入游戏
+- 用户原话：「41-60插画已全部完成。更新到游戏内。/Users/zhanghanchao/Documents/ChatGPT/rings/NEON_HEIST_CH3_Lv41-60_Illustrations_Final」
+- 做了：20 集 × 2 页 = 40 张插画（PNG 母版在 `assets-src/ch3/story/`，不进 git；游戏用 webp q85 + jpg 放 `assets/ch3/story/`）。对白按 `docs/ch3-storyboard-41-60.md` 解析，zh、en 取分镜，ja、ko、pt、ru 由我翻译。困难关 45、50、55、60 的结尾视频 `ch3-v01..04.mp4`（`tools/story-video.sh` + `tools/story-video/ch3-v0N.txt`），缩略图 `thumb-45/50/55/60.webp`。Margaux 气泡用祖母绿边框（`.who-margaux`）。`src/chapters.js` 的 ch3 块新增 `titles`、`thumbs`、`story`、`videos`。
+- 我的假设：气泡位置按每页句数分上下排；角色侧 Nico、Mika 在左，Kira、Vivian、Margaux 在右；第 56-2 集 Nico 的台词按分镜写成「……」。
+- 测试：Playwright 看缩略图、标题、标签、两页对白、Margaux 绿框、视频能播、中文，都通过。冒烟 58/58 两种。`smoke.html` 的相册剧情集数从 8 改成 12（加了第 3 章 4 集）。`win-thumb-check.js` 4 关通过。没跑关卡检测。

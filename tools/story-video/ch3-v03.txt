@@ -1,0 +1,12 @@
+# 第 3 章视频 ch3-v03（第 55 关），母版 assets-src/ch3/story/（不进 git）
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-51-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-51-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-52-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-52-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-53-p1.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-53-p2.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-54-p1.png|tb|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-54-p2.png|single|
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-55-p1.png|tb|Mika!!
+/Users/zhanghanchao/Desktop/rotate-rings-demo/assets-src/ch3/story/ch3-55-p2.png|tb|Hold on! I'm coming!//Make it quick. I can't hold this long.
+END|Too fast, too close.
