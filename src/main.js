@@ -348,16 +348,21 @@
     const ac = () => SFX.state + (SFX.muted ? '(mute)' : '');
     function paint() {
       box.textContent = 'L' + (levelIndex + 1) + ' frame avg ' + (fN ? (fSum / fN).toFixed(1) : 0) + 'ms max ' + fMax.toFixed(0) + ' gap max ' + gapMax.toFixed(0) +
-        ' | hap ' + (HAP.enabled ? 'on' : 'off') + ' audio ' + ac() + ' guide ' + (Guide.locked() ? 'LOCK' : '-') + '\n' + lines.join('\n');
+        ' | hap ' + (/[?&]nohap\b/.test(location.search) ? 'NOHAP' : HAP.enabled ? 'on' : 'off') + ' audio ' + ac() + ' guide ' + (Guide.locked() ? 'LOCK' : '-') + '\n' + lines.join('\n');
     }
     setInterval(() => { paint(); fMax = 0; fSum = 0; fN = 0; gapMax = 0; }, 1000);
     return {
-      log(s) { lines.unshift(s); if (lines.length > 12) lines.pop(); paint(); },
+      log(s) { lines.unshift(s); if (lines.length > 16) lines.pop(); paint(); },
       frame(ms, t) { fMax = Math.max(fMax, ms); fSum += ms; fN++; if (lastF) gapMax = Math.max(gapMax, t - lastF); lastF = t; },
     };
   })() : null;
+  if (/[?&]nohap\b/.test(location.search)) HAP.fire = () => {}; // 排查用：关掉所有脚本震动（按钮上的原生开关不受影响）
   const lag = (e) => Math.max(0, performance.now() - e.timeStamp).toFixed(0); // 事件从发生到被处理等了多久
   if (DIAG) {
+    // 手指按下了，但 canvas 没收到 pointerdown：看是谁收到了、有没有 touchstart
+    const nm = (el) => !el ? 'none' : el === cv ? 'game' : (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''));
+    document.addEventListener('pointerdown', (e) => { if (e.target !== cv) Diag.log('down on ' + nm(e.target) + ' (not game)'); }, true);
+    document.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; Diag.log('touchstart on ' + nm(e.target) + ' top ' + (t ? nm(document.elementFromPoint(t.clientX, t.clientY)) : '?')); }, true);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => cv.addEventListener(type, (e) => Diag.log(type.replace('pointer', '') + ' #' + e.pointerId + ' wait ' + lag(e) + 'ms moves ' + diagMv + ' touchmoves ' + diagTm + ' src ' + (drag && drag.src || '-') + ' ' +
       (drag ? 'drag #' + drag.id + ' turned ' + (drag.total / DEG).toFixed(0) + '° moveWait max ' + (drag.wmax || 0) + 'ms' : 'no drag'))));
   }
