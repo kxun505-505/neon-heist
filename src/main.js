@@ -307,24 +307,30 @@
   const panOf = (x) => (W ? Math.max(-1, Math.min(1, ((ox + x * scale) / W) * 2 - 1)) : 0); // 声像：零件在屏幕上的左右位置
 
   // 找手指下的环：管子、凸钉、它伸出的杆都算
+  // 12-05 iPhone 实测：手指点在环旁边常常判成「没点到」，要点好几下。
+  // 现在：管子外 30px 内都算点到；几只环都够得着时，优先能转的那只（被扣住的加 12px 距离）；
+  // 都不够近就看手指在哪只环里面；再不行，44px 内最近的那只也算。
   function pickRing(p) {
-    let best = -1, bestD = Infinity, inner = -1, innerR = Infinity;
-    const tol = TUBE / 2 + 18 / scale;
+    const near = TUBE / 2 + 30 / scale, far = TUBE / 2 + 44 / scale, pen = 12 / scale;
+    let best = -1, bestS = Infinity, inner = -1, innerS = Infinity, any = -1, anyD = Infinity;
     G.rings.forEach((R, i) => {
       if (!S.ring[i]) return;
+      let d, inside = false;
       if (R.kind === 'bar') {
         const sv = S.angles[i], t = Math.max(-R.half, Math.min(R.half, (p.x - R.x) * R.ux + (p.y - R.y) * R.uy - sv));
-        const d = Math.max(0, Math.hypot(p.x - R.x - R.ux * (sv + t), p.y - R.y - R.uy * (sv + t)) - BAR / 2);
-        if (d < tol && d < bestD) { best = i; bestD = d; }
-        return;
+        d = Math.max(0, Math.hypot(p.x - R.x - R.ux * (sv + t), p.y - R.y - R.uy * (sv + t)) - BAR / 2);
+      } else {
+        const dc = Math.hypot(p.x - R.x, p.y - R.y);
+        d = Math.abs(dc - R.r);
+        for (const k of C.knobCircles(G, S, i, S.angles[i])) d = Math.min(d, Math.max(0, Math.hypot(p.x - k.x, p.y - k.y) - k.rad));
+        inside = dc < R.r;
       }
-      const dc = Math.hypot(p.x - R.x, p.y - R.y);
-      let d = Math.abs(dc - R.r);
-      for (const k of C.knobCircles(G, S, i, S.angles[i])) d = Math.min(d, Math.max(0, Math.hypot(p.x - k.x, p.y - k.y) - k.rad));
-      if (d < tol && d < bestD) { best = i; bestD = d; }
-      if (dc < R.r && R.r < innerR) { inner = i; innerR = R.r; }
+      const stuck = C.blockReason(G, S, i) ? pen : 0;
+      if (d < near && d + stuck < bestS) { best = i; bestS = d + stuck; }
+      if (inside && R.r + stuck * 4 < innerS) { inner = i; innerS = R.r + stuck * 4; }
+      if (d < far && d < anyD) { any = i; anyD = d; }
     });
-    return best >= 0 ? best : inner;
+    return best >= 0 ? best : inner >= 0 ? inner : any;
   }
 
   // ---------- 输入 ----------
