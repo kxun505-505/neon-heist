@@ -358,12 +358,12 @@
   })() : null;
   const lag = (e) => Math.max(0, performance.now() - e.timeStamp).toFixed(0); // 事件从发生到被处理等了多久
   if (DIAG) {
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => cv.addEventListener(type, (e) => Diag.log(type.replace('pointer', '') + ' #' + e.pointerId + ' wait ' + lag(e) + 'ms moves ' + diagMv + ' ' +
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => cv.addEventListener(type, (e) => Diag.log(type.replace('pointer', '') + ' #' + e.pointerId + ' wait ' + lag(e) + 'ms moves ' + diagMv + ' touchmoves ' + diagTm + ' src ' + (drag && drag.src || '-') + ' ' +
       (drag ? 'drag #' + drag.id + ' turned ' + (drag.total / DEG).toFixed(0) + '° moveWait max ' + (drag.wmax || 0) + 'ms' : 'no drag'))));
   }
   cv.addEventListener('pointerdown', (e) => {
     if (!DIAG) { onDown(e); return; }
-    diagMv = 0; const w = lag(e), t0 = performance.now(), r = onDown(e);
+    diagMv = 0; diagTm = 0; const w = lag(e), t0 = performance.now(), r = onDown(e);
     Diag.log('down #' + e.pointerId + ' ' + e.pointerType + ' wait ' + w + 'ms run ' + (performance.now() - t0).toFixed(1) + 'ms → ' + r);
   });
   function onDown(e) {
@@ -399,13 +399,37 @@
     return 'grab ring' + i;
   }
 
-  let diagMv = 0;
+  let diagMv = 0, diagTm = 0;
   function onMove(e) {
     if (DIAG) diagMv++;
-    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag || e.pointerId !== drag.id || drag.src === 't') return;
+    drag.src = 'p';
     if (DIAG) { drag.wmax = Math.max(drag.wmax || 0, +lag(e)); drag.nm = (drag.nm || 0) + 1; }
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-    for (const ev of (evs.length ? evs : [e])) {
+    moveBy(evs.length ? evs : [e]);
+  }
+  // 12-05 iPhone 实测（?diag）：有时按住环拖，Safari 一个 pointermove 都不发（moves 0），要按三四下才拖得动。
+  // 对策：canvas 上的 touchstart/touchmove 一律 preventDefault（不让系统手势抢这次触摸），
+  // 并且 pointermove 没来时用 touchmove 驱动拖动（同一次拖动只认先到的那一种，不会转两遍）。
+  const tFind = (e) => { for (const t of e.changedTouches) if (drag && t.identifier === drag.tid) return t; return null; };
+  cv.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    if (drag && drag.tid == null && e.changedTouches.length) drag.tid = e.changedTouches[0].identifier; // pointerdown 先到，这里记下是哪根手指
+  }, { passive: false });
+  cv.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (DIAG) diagTm++;
+    if (!drag || drag.src === 'p') return;
+    const t = tFind(e); if (!t) return;
+    drag.src = 't';
+    if (DIAG) drag.nm = (drag.nm || 0) + 1;
+    moveBy([t]);
+  }, { passive: false });
+  const tEnd = (e) => { if (drag && drag.src === 't' && tFind(e)) endDrag(null); };
+  cv.addEventListener('touchend', tEnd);
+  cv.addEventListener('touchcancel', tEnd);
+  function moveBy(evs) {
+    for (const ev of evs) {
       if (!drag) break;
       const p = toLogical(ev), R = G.rings[drag.i];
       if (drag.bar) {
