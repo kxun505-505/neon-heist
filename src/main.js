@@ -817,8 +817,12 @@
       const r = e.go();
       if (r && r.items && r.items.length) { reset(); q = r.items; k = 0; endOpt = r.end || null; show(); }
     }
-    // 右上 Skip：视频条里播的，先跳到收尾卡；已经在收尾卡上就关掉
-    function skip() { if (!ending && endOpt) { showEnd(); return; } finish(); }
+    // 12-04 用户：视频条里播的，右上从「跳过」改成「‹ 返回」，点了回到视频条（和右下箭头不再功能重叠）；过关弹窗、相册里照旧是「跳过 ›」
+    const skipBtn = $('btnStorySkip');
+    function skipLabel(back) {
+      skipBtn.innerHTML = back ? '‹ <span data-i18n="storyBack">' + t('storyBack') + '</span>' : '<span data-i18n="skip">' + t('skip') + '</span> ›';
+    }
+    function skip() { finish(); }
     function tap() {
       // 新图还没出来，或刚出来不到 0.3 秒（防连点跳页）：不翻页
       if (waiting || performance.now() - readyAt < 300) return;
@@ -842,7 +846,7 @@
     }
     function play(items, cb, end) {
       if (!items.length) { if (cb) cb(); return; }
-      q = items; k = 0; done = cb || null; endOpt = end || null;
+      q = items; k = 0; done = cb || null; endOpt = end || null; skipLabel(!!end);
       box.classList.add('show');
       show();
     }
