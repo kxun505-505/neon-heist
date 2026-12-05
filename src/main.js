@@ -771,12 +771,49 @@
   const storyUnlocked = (n) => ownUnlocked(n) || (Store.sub.active() && (() => { const s = storyOf(n); return !!(s && !s.pages); })());
   const Story = (() => {
     const box = $('story'), img = $('storyImg'), vid = $('storyVid'), zones = { top: box.querySelector('.sz-top'), c: box.querySelector('.sz-c'), bot: box.querySelector('.sz-bot') };
+    const spos = box.querySelector('.spos'), stails = box.querySelector('.stails');
     let q = [], k = 0, done = null, shown = 0, total = 0, timers = [], waiting = false, readyAt = 0;
+    // 12-05 气泡摆在说话人旁边（src/storylayout.js + src/storypos.js）：cur 记着这一页的气泡，窗口变了重新摆
+    let cur = null;
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    function layoutPage() {
+      if (!cur) return;
+      const c = cur, r = c.box.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const cs = getComputedStyle(zones.top), cb = getComputedStyle(zones.bot);
+      const iw = img.naturalWidth || 1080, ih = img.naturalHeight || 1920, cv = StoryLayout.cover(r.width, r.height, iw, ih);
+      // 手摆数据里的 w = 气泡最宽占图片宽度的百分比（窄的地方让字多折几行，不去压脸）
+      c.els.forEach((e, i) => { const d = (c.pos.bubbles || []).find((b) => b.i === i); e.style.maxWidth = d && d.w ? Math.round(d.w / 100 * cv.dw) + 'px' : ''; });
+      const items = c.els.map((e) => ({ w: e.offsetWidth, h: e.offsetHeight }));
+      const res = StoryLayout.place({ W: r.width, H: r.height, iw, ih,
+        top: parseFloat(cs.top) || 58, bottom: parseFloat(cb.bottom) || 52, margin: 12, page: c.pos, items });
+      stails.textContent = '';
+      c.els.forEach((e, i) => {
+        const p = res[i]; if (!p) return;
+        e.style.left = Math.round(p.x) + 'px'; e.style.top = Math.round(p.y) + 'px';
+        if (!p.tail) return;
+        const t = p.tail, st = getComputedStyle(e), pt = (a) => a.x.toFixed(1) + ',' + a.y.toFixed(1);
+        const g = document.createElementNS(SVGNS, 'g'), f = document.createElementNS(SVGNS, 'polygon'), l = document.createElementNS(SVGNS, 'polyline');
+        g.setAttribute('class', 'st' + (e.classList.contains('show') ? ' show' : ''));
+        g.dataset.i = i;
+        g.style.transformOrigin = Math.round(p.x + p.w / 2) + 'px ' + Math.round(p.y + p.h / 2) + 'px';
+        f.setAttribute('points', [t.i1, t.b1, t.tip, t.b2, t.i2].map(pt).join(' ')); f.setAttribute('fill', st.backgroundColor);
+        l.setAttribute('points', [t.b1, t.tip, t.b2].map(pt).join(' ')); l.setAttribute('fill', 'none');
+        l.setAttribute('stroke', st.borderTopColor); l.setAttribute('stroke-width', '3'); l.setAttribute('stroke-linejoin', 'round');
+        g.appendChild(f); g.appendChild(l); stails.appendChild(g);
+      });
+    }
+    function revealBubble(i) {
+      const e = cur && cur.els[i]; if (e) e.classList.add('show');
+      const g = stails.querySelector('.st[data-i="' + i + '"]'); if (g) g.classList.add('show');
+    }
+    window.addEventListener('resize', () => { if (cur && box.classList.contains('show')) layoutPage(); });
     // 12-04：从剧情视频条点开的视频，播完不直接关，出一张收尾卡（下一集 / 请订阅或兑换 / 即将更新）
     let endOpt = null, ending = null;
     function reset() {
       timers.forEach(clearTimeout); timers = []; waiting = false; box.classList.remove('loading');
       Object.values(zones).forEach((z) => { z.innerHTML = ''; });
+      spos.textContent = ''; stails.textContent = ''; cur = null;
       vid.onended = null; vid.pause();
       ending = null; box.classList.remove('ending', 'end-next', 'end-locked', 'end-soon');
     }
@@ -797,13 +834,18 @@
           if (k !== myK || !waiting) return;
           waiting = false; box.classList.remove('loading'); readyAt = performance.now();
           // 对白一个接一个冒出来（0.35 秒开始，之后每 0.9 秒一个）；点一下立刻全部出来
+          const pos = window.StoryLayout && window.RRStoryPos && window.RRStoryPos[it.page.img];
+          const usePos = !!(pos && pos.bubbles && pos.bubbles.length === bs.length);
+          const els = [];
           bs.forEach((b, i) => {
             const el = document.createElement('div');
-            el.className = 'sb at-' + b.at + ' who-' + b.who;
+            el.className = 'sb at-' + b.at + ' who-' + b.who + (usePos ? ' pos' : '');
             el.textContent = b[I18N.lang] || b.en;
-            (b.at === 'c' ? zones.c : /^t/.test(b.at) ? zones.top : zones.bot).appendChild(el);
-            timers.push(setTimeout(() => { el.classList.add('show'); shown = i + 1; }, 350 + i * 900));
+            els.push(el);
+            if (usePos) spos.appendChild(el); else (b.at === 'c' ? zones.c : /^t/.test(b.at) ? zones.top : zones.bot).appendChild(el);
+            timers.push(setTimeout(() => { if (usePos) revealBubble(i); else el.classList.add('show'); shown = i + 1; }, 350 + i * 900));
           });
+          if (usePos) { cur = { els, pos, box: spos }; layoutPage(); }
         };
         vid.style.display = 'none'; img.style.display = '';
         img.onload = ready;
@@ -849,7 +891,7 @@
       if (q[k] && q[k].video) { if (vid.paused) vid.play().catch(() => {}); return; }
       if (q[k] && q[k].page && shown < total) {
         timers.forEach(clearTimeout); timers = [];
-        box.querySelectorAll('.sb').forEach((e) => e.classList.add('show')); shown = total;
+        box.querySelectorAll('.sb').forEach((e) => e.classList.add('show')); stails.querySelectorAll('.st').forEach((g) => g.classList.add('show')); shown = total;
         return;
       }
       next();

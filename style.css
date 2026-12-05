@@ -539,9 +539,9 @@ body:has(#menu.show):not(:has(#album.show)):not(:has(#settings.show)):not(:has(#
 .story .sb.who-nico { background: #1a0b2e; color: #fff4e0; border-color: #fff4e0; box-shadow: 0 4px 0 rgba(0,0,0,0.5); }
 .story .sb.who-nico::after { left: 22px; top: -9px; transform: rotate(225deg); background: #1a0b2e; border-color: #fff4e0; }
 /* 贴在物件上的字（餐巾纸上的口红字）：没有框 */
-.story .sb.who-note { background: none; border: 0; box-shadow: none; color: #ff4f9a; font: 400 34px/1 Anton, Impact, sans-serif; letter-spacing: 1px;
-  transform: rotate(-6deg) scale(0.9); text-shadow: 0 2px 0 rgba(26,11,46,0.35); }
-.story .sb.who-note.show { transform: rotate(-6deg); }
+.story .sb.who-note { background: rgba(26,11,46,0.82); border: 2px solid #ff4f9a; border-radius: 6px; box-shadow: 0 0 12px rgba(255,79,154,0.55); color: #ff8fc0; font: 800 15px/1.35 -apple-system, system-ui, sans-serif; letter-spacing: 0.5px;
+  transform: rotate(-3deg) scale(0.9); }
+.story .sb.who-note.show { transform: rotate(-3deg); }
 .story .stopbar { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 14px; right: 14px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
 .story .scount { font: 700 13px -apple-system, system-ui, sans-serif; color: #fff4e0; text-shadow: 0 1px 2px #000; }
 .story .sskip { padding: 7px 14px; border-radius: 999px; background: rgba(26,11,46,0.7); color: #fff4e0; border: 2px solid #fff4e0; font: 800 13px -apple-system, system-ui, sans-serif; }
@@ -1199,3 +1199,10 @@ html.guide-nohint #btnHint { opacity: 0.3; pointer-events: none; }
 .rlsub:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a0b2e; }
 .rlcash[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .hcnt.pop, .wgift em, .hintout, .hpass .sheet, .hpass .subtoast { animation: none; transition: none; } }
+
+/* 12-05 气泡摆在说话人旁边：位置由 src/storylayout.js 算出来，尾巴是单独的一层 svg（画在气泡上面，盖住气泡边框，接口是开的） */
+.story .spos, .story .stails { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.story .sb.pos { position: absolute; left: 0; top: 0; width: max-content; max-width: min(62%, 270px); align-self: auto; }
+.story .sb.pos::after { display: none; }
+.story .stails .st { opacity: 0; transform: translateY(8px) scale(0.92); transition: opacity .18s, transform .22s cubic-bezier(.2,1.6,.4,1); }
+.story .stails .st.show { opacity: 1; transform: none; }

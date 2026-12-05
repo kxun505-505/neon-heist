@@ -62,6 +62,7 @@ grep -o "/Users/zhanghanchao/.codex/generated_images/[^ ]*\.png" log.txt   # 出
 | 点右下女生（剧情视频条） | 12-04 上线第三个链接：照效果页 `tools/mockup/win-reel.html` 右图，只放视频、左右滑；最右一段黑白锁着，点了提示「通关第 N 关，或花 $X 买下」。钱包 = 首通进账总和 − 买视频花的，价格 = 那一关进账 × 3 | `docs/reel-unlock.md` |
 | 引导道具 + HEIST PASS 订阅 | 12-04 上线第三个链接（网页版）：月订阅 $9.99，无限提示 + 全部剧情视频 + 免广告；手电筒数字、金币条「+」、订阅页、过章 +1。没接苹果内购，现在是测试购买。条款 `terms.html`、隐私 `privacy.html`。暂缓：原生壳、推送 | `docs/subscription.md`，DEVLOG 12-04 |
 | 剧情 | **第 3 章 41-60 集已在游戏里**（分镜 `docs/ch3-storyboard-41-60.md`，插画 `assets/ch3/story/`，译文 ja/ko/pt/ru 是我翻译的）；第 1 章 1-20 集、第 2 章 21-40 集在游戏里；点右下角色打开剧情回放；断网缓存 | `docs/ch1-storyboard-06-60.md`、`docs/ch2-gpt-delivery-21-40.md`、`docs/story-reel-gpt.md` |
+| 剧情气泡摆位 | 12-05 第三个链接：第 1-10 关手摆（`src/storypos.js`，百分比坐标，气泡放人物旁边空地，尾巴指脸外缘）；`src/storylayout.js` 换算和避让；第 11 关起仍是旧分区，等用户看过再摆 | DEVLOG 12-05 |
 | 美术规范 | GTA 加载画面式漫画风（墨线、硬边赛璐珞、网点） | `docs/art-bible.md` |
 
 ## 6. 停着 / 待办（用户没开口前不要做）
