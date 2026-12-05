@@ -53,6 +53,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; }
   background: rgba(8,2,22,0.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   opacity: 0; pointer-events: none; transition: opacity .25s; }
 .overlay.show { opacity: 1; pointer-events: auto; }
+/* 12-05 iPhone 实测：选关页关上后，里面人物的点击块（.bvslot .hit/.tag 自带 pointer-events: auto）还透明地盖在棋盘上，
+   手指按到那里环就拖不动。没打开的面板，里面任何东西都不接手指。 */
+.overlay:not(.show), .overlay:not(.show) * { pointer-events: none !important; }
 .panel { width: min(92vw, 420px); padding: 26px 22px 22px; border-radius: 22px; text-align: center;
   background: linear-gradient(170deg, rgba(55,12,95,0.92), rgba(18,4,40,0.95));
   border: 1px solid rgba(255,90,210,0.5); box-shadow: 0 0 40px rgba(255,60,200,0.3), 0 0 20px rgba(40,231,255,0.15) inset;
