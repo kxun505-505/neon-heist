@@ -32,6 +32,7 @@ cd wt-pub && zsh tools/stamp.sh && git add <文件> && git commit -m "…" && gi
 # 等约 90 秒，用 curl 看线上 sw.js 的 V 是不是新版本号
 ```
 
+- 过关弹窗缩略图不晃：`NODE_PATH=... ./node/bin/node wt-pub/tools/win-thumb-check.js 8131`，4 关都要 OK（角度 / 位置 / 动画数全 0）。
 - 冒烟：`tools/smoke-run.js` 用 WebKit 打开 `tools/smoke.html`（电脑版和 iphone 各 58 项）。
 - 每次发布后在 `docs/DEVLOG.md` 末尾加一条（主目录和 wt-pub 两份都加，只追加）：做了什么、用户原话、否掉的方案和原因。
 

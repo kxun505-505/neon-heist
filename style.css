@@ -762,14 +762,16 @@ body:has(#menu.show):not(:has(#album.show)):not(:has(#settings.show)):not(:has(#
 .wstory.soon:active { transform: rotate(-1deg); }
 .wstory.soon .wframe img { filter: saturate(0.35) brightness(0.6); }
 .wstory.soon .wplay { display: none; }
-/* 进场：横幅先落下，漫画格滑入，角标最后“盖章” */
+/* 进场：只有横幅落下一下。12-04 用户：过关弹窗的缩略图展示时要先晃一下 → 查到原因并固定：
+   原来有三层动作叠在缩略图上（①面板自己 translateY(12px)+scale(.98) 的 .3s 过渡；②缩略图自己的 wsIn：延迟 .14s，
+   从 -4° 带过冲转回 -1°，同时下滑 16px；③角标 wsStamp 放大 1.7 倍、转 -12° 盖章），看起来就是先晃一下。
+   现在：弹窗面板、缩略图、角标都不再有任何位移 / 旋转 / 缩放动画，只随整个弹窗淡入（.25s），缩略图一出现就停在最终位置（-1°）。
+   以后不要再给 #win 里的 .wstory 加 transform 动画；tools/win-thumb-check.js 会量这个。 */
 .overlay.show .winp .wtitle { animation: wbDrop .32s cubic-bezier(.2,1.4,.4,1) both; }
-.overlay.show .winp .wstory { animation: wsIn .36s .14s cubic-bezier(.2,1.2,.4,1) both; }
-.overlay.show .winp .wstory .wtag { animation: wsStamp .26s .42s cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes wbDrop { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes wsIn { from { transform: translateY(16px) rotate(-4deg); opacity: 0; } to { transform: rotate(-1deg); opacity: 1; } }
-@keyframes wsStamp { from { transform: scale(1.7) rotate(-12deg); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .overlay.show .winp .wtitle, .overlay.show .winp .wstory, .overlay.show .winp .wstory .wtag { animation: none; } }
+#win .panel, #win.show .panel { transform: none; transition: none; }
+.winp .wstory, .winp .wstory .wtag { animation: none; }
+@media (prefers-reduced-motion: reduce) { .overlay.show .winp .wtitle { animation: none; } }
 /* 开关：开着是热粉色；这一关没有剧情时不显示 */
 .winp .storytog { margin: 0 auto 12px; }
 .winp .storytog.hide { display: none; }

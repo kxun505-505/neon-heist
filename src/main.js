@@ -626,11 +626,11 @@
       $('winInfo').textContent = levelIndex === LEVELS.length - 1 ? t('demoDone') : '';
       syncWinNext();
       HAP.fire('win');
-      $('win').classList.add('show');
-      Subs.syncBadge(!!gift);
-      // 标题必须一行：放不下就缩字（最小 18px）
+      // 标题必须一行：放不下就缩字（最小 18px）。要在弹窗显示「之前」缩好：显示之后再缩，标题变矮会把下面的缩略图顶得跳一下（12-04）
       const wt = $('winTitle'); wt.style.fontSize = '';
       for (let fs = 28; fs > 18 && wt.scrollWidth > wt.clientWidth; fs -= 1) wt.style.fontSize = fs - 1 + 'px';
+      $('win').classList.add('show');
+      Subs.syncBadge(!!gift);
     }, (HEIST ? 2600 : 1900) + guideExtra);
   }
   // 主按钮：这一关有新剧情、开关开着、还没在弹窗里看过 →「看剧情 ▶」（看完自动进下一关）；否则「下一关 ›」
