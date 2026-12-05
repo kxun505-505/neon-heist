@@ -1066,16 +1066,24 @@ html.guide-nohint #btnHint { opacity: 0.3; pointer-events: none; }
 /* 12-04 视频条里播完的收尾卡：画面停在最后一帧、压暗，中间一张卡；右上 Skip 照旧 */
 .story .send { display: none; position: absolute; left: 50%; top: 50%; z-index: 3; transform: translate(-50%, -50%); width: min(80vw, 320px); padding: 16px 16px 14px;
   text-align: center; background: var(--cream, #fff4e0); color: var(--ink, #1a0b2e); border: 3px solid var(--ink, #1a0b2e); border-radius: 16px; box-shadow: 0 5px 0 var(--ink, #1a0b2e); }
-.story.ending .send { display: block; animation: sendIn .28s cubic-bezier(.2,1.3,.4,1) both; }
-.story.ending .sstage::after { content: ''; position: absolute; inset: 0; background: rgba(8,2,22,0.55); }
+.story.ending:not(.end-next) .send { display: block; animation: sendIn .28s cubic-bezier(.2,1.3,.4,1) both; }
+.story.ending:not(.end-next) .sstage::after { content: ''; position: absolute; inset: 0; background: rgba(8,2,22,0.55); }
 .story.ending .shint, .story.ending .snet { display: none; }
 .story .send p { margin: 0; font: 800 16px/1.35 -apple-system, system-ui, sans-serif; }
-.story.end-next .send p { font: 400 15px/1.2 Anton, Impact, sans-serif; letter-spacing: 1px; color: rgba(26,11,46,0.7); }
 .story .sendbtn { margin-top: 12px; padding: 11px 22px; font: 400 20px/1 Anton, Impact, sans-serif; letter-spacing: 1px; color: var(--ink, #1a0b2e);
   background: linear-gradient(180deg, var(--sun1, #ffc93c), var(--sun2, #ff8a4c)); border: 3px solid var(--ink, #1a0b2e); border-radius: 14px; box-shadow: 0 4px 0 var(--ink, #1a0b2e); }
 .story .sendbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink, #1a0b2e); }
-/* 下一集：按钮一直往右轻推，像箭头在引导 */
-.story.end-next .sendbtn { animation: sendNudge 1.1s ease-in-out infinite; }
+/* 12-04 下一集：不出卡，右下一个霓虹夕阳色的粗箭头（墨线描边 + 硬投影 + 速度线），一直往右轻推 */
+.story .snext { display: none; position: absolute; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 118px); /* 视频底部有字幕条，箭头放在字幕上面 */ z-index: 3; width: 104px; height: 66px;
+  padding: 0; background: none; border: 0; cursor: pointer; filter: drop-shadow(0 0 10px rgba(255,79,154,0.55)); }
+.story.end-next .snext { display: block; animation: snextIn .3s cubic-bezier(.2,1.4,.4,1) both, sendNudge 1.1s .3s ease-in-out infinite; }
+.story .snext svg { width: 100%; height: 100%; overflow: visible; }
+.story .snext .sh { fill: #1a0b2e; }
+.story .snext .ar { fill: url(#snGrad); stroke: #1a0b2e; stroke-width: 5; stroke-linejoin: round; }
+.story .snext .hl { fill: none; stroke: rgba(255,255,255,0.85); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.story .snext .sp { fill: none; stroke: #fff4e0; stroke-width: 5; stroke-linecap: round; opacity: 0.9; }
+.story .snext:active { transform: translate(3px, 4px) scale(0.96); }
+@keyframes snextIn { from { opacity: 0; transform: translateX(-24px) scale(0.8); } to { opacity: 1; transform: none; } }
 @keyframes sendIn { from { opacity: 0; transform: translate(-50%, -40%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%); } }
 @keyframes sendNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(7px); } }
-@media (prefers-reduced-motion: reduce) { .story.ending .send, .story.end-next .sendbtn { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .story.ending .send, .story.end-next .snext { animation: none; } }

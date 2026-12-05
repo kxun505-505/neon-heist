@@ -805,8 +805,10 @@
       const e = endOpt; endOpt = null;
       reset(); ending = e;
       box.classList.add('ending', 'end-' + e.kind);
-      $('storyEndText').textContent = e.text;
-      const b = $('storyEndBtn'); b.textContent = e.btn || ''; b.style.display = e.btn ? '' : 'none';
+      // 下一集：不出卡，只在右下显示箭头（CSS 按 end-next 切换）
+      $('storyEndText').textContent = e.kind === 'next' ? '' : e.text;
+      const b = $('storyEndBtn'); b.textContent = e.kind === 'next' ? '' : e.btn || ''; b.style.display = e.btn && e.kind !== 'next' ? '' : 'none';
+      $('storyNextBtn').setAttribute('aria-label', t('storyNextEp'));
       $('storyCount').textContent = '';
     }
     // 收尾卡上的按钮：下一集接着播（不关播放器）；兑换回到视频条并打开购买提示
@@ -844,8 +846,9 @@
       box.classList.add('show');
       show();
     }
-    box.addEventListener('click', (e) => { if (!e.target.closest('#btnStorySkip, #storyEndBtn') && box.classList.contains('show')) tap(); });
+    box.addEventListener('click', (e) => { if (!e.target.closest('#btnStorySkip, #storyEndBtn, #storyNextBtn') && box.classList.contains('show')) tap(); });
     btn('storyEndBtn', endGo);
+    btn('storyNextBtn', endGo);
     // 有的 iPhone 不加载 WebP（锁定模式）：换成同名 .jpg
     img.addEventListener('error', () => {
       const u = img.getAttribute('src') || '';
