@@ -11,17 +11,18 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Neon Heist">
   <!-- 12-02：iPhone 按网址缓存主屏图标。换图就换文件名（icons/kira-*.png 是第一次出现的新网址），每种尺寸都给，iOS 不会退回旧图 -->
-  <link rel="apple-touch-icon" href="icons/kira-180.png?v=12041714">
-  <link rel="apple-touch-icon" sizes="120x120" href="icons/kira-120.png?v=12041714">
-  <link rel="apple-touch-icon" sizes="152x152" href="icons/kira-152.png?v=12041714">
-  <link rel="apple-touch-icon" sizes="167x167" href="icons/kira-167.png?v=12041714">
-  <link rel="apple-touch-icon" sizes="180x180" href="icons/kira-180.png?v=12041714">
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=12041714">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/kira-192.png?v=12041714">
+  <link rel="apple-touch-icon" href="icons/kira-180.png?v=12042225">
+  <link rel="apple-touch-icon" sizes="120x120" href="icons/kira-120.png?v=12042225">
+  <link rel="apple-touch-icon" sizes="152x152" href="icons/kira-152.png?v=12042225">
+  <link rel="apple-touch-icon" sizes="167x167" href="icons/kira-167.png?v=12042225">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/kira-180.png?v=12042225">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=12042225">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/kira-192.png?v=12042225">
   <title>NEON HEIST · Ring Puzzle</title>
-  <link rel="stylesheet" href="style.css?v=12041714">
+  <link rel="stylesheet" href="style.css?v=12042225">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-inf" viewBox="0 0 36 18"><path fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" d="M18 9c-3-5-6-6.5-9-6.5a6.5 6.5 0 0 0 0 13c3 0 6-1.5 9-6.5s6-6.5 9-6.5a6.5 6.5 0 0 1 0 13c-3 0-6-1.5-9-6.5z"/></symbol></defs></svg>
   <canvas id="game"></canvas>
   <div class="scanlines"></div>
 
@@ -34,7 +35,8 @@
       <button id="lvName" type="button" aria-haspopup="dialog"><span id="lvNameText"></span><i class="chev" aria-hidden="true"></i></button>
       <div id="lvNum"></div>
     </div>
-    <div id="scoreBox"><span id="score">0</span></div>
+    <!-- 12-04 用户：点金币条或右边的「+」进订阅页 -->
+    <div id="scoreBox" role="button" tabindex="0" aria-label="Subscribe"><span id="score">0</span><i class="plus" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1.5v9M1.5 6h9" stroke="#1a0b2e" stroke-width="2.6" stroke-linecap="round"/></svg></i></div>
   </header>
 
   <div id="banner"><span id="bannerText">HARD</span></div>
@@ -43,8 +45,10 @@
   <footer id="tools">
     <!-- 图标直接写进 HTML（原来先显示旧版「⟲ Restart / ✦ Hint」文字，脚本跑完才换成图标） -->
     <button id="btnReset" aria-label="Restart"><i class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path fill="currentColor" d="M3.2 3.6v6h6z"/></svg></i></button>
-    <button id="btnHint" aria-label="Hint"><i class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 21h6v-1.6H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg></i></button>
+    <button id="btnHint" aria-label="Hint"><i class="bi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 21h6v-1.6H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg></i><!-- 12-04 引导道具数量：右上角小圆标；用完不显示，订阅后换成 ∞ --><span id="hintCnt" class="hcnt" hidden></span></button>
   </footer>
+  <!-- 12-04 引导道具用完了：点手电筒弹这条，带「订阅」键 -->
+  <div id="hintOut" class="hintout" role="alert"><span id="hintOutText"></span><button id="hintOutGo" type="button"></button></div>
 
   <!-- 陪玩角色（右下角） -->
   <div id="girl" class="girl" aria-hidden="true">
@@ -117,7 +121,7 @@
       </div>
       <!-- 12-04：只放剧情视频，左右滑；已解锁的在左，最右是下一段（黑白、锁着，点了提示解锁关卡或花钱买） -->
       <div id="rlStrip" class="rlstrip"></div>
-      <div id="rlLock" class="rllock"><p id="rlLockText"></p><button id="rlBuy" class="rlbuy" type="button"></button></div>
+      <div id="rlLock" class="rllock"><p id="rlLockText"></p><button id="rlBuy" class="rlbuy" type="button"></button><button id="rlSub" class="rlsub" type="button"></button></div>
       <div id="rlFoot" class="rlfoot"></div>
     </div>
   </section>
@@ -152,11 +156,48 @@
         <span class="wnet" data-i18n="needNet">Connect to the internet to see this part of the story</span>
       </button>
       <div id="winBg" class="winbg"><b data-i18n="newBg">New background unlocked!</b><span id="winBgName"></span></div>
+      <!-- 12-04 过完一章（第 20、40、60 关第一次通关）送 1 个引导道具 -->
+      <div id="winGift" class="wgift"><span class="gi"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 21h6v-1.6H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg></span><b><span id="winGiftT"></span><small id="winGiftS"></small></b><em>+1</em></div>
       <!-- 每关后看剧情：默认打开，记住玩家的选择 -->
       <button id="togStory" class="storytog" type="button"><span class="sw"><i></i></span><span data-i18n="storyAuto">Play story after each level</span></button>
       <div class="row one">
         <button id="btnNext" class="primary"><span id="btnNextLabel" data-i18n="next">Next ›</span></button>
       </div>
+    </div>
+  </section>
+
+  <!-- 12-04 HEIST PASS 订阅页（月订阅 $9.99）：金币条 / 「+」/ 用完提示条 / 视频条里锁着的下一集 都进这里。效果页 tools/mockup/hint-sub.html -->
+  <section id="sub" class="overlay hpass" aria-label="HEIST PASS">
+    <div class="sheet">
+      <div class="sh-top"><button id="subRestore" class="rs" type="button"></button><button id="subClose" class="x" type="button" aria-label="Close">×</button></div>
+      <div class="sh-body">
+        <h2 class="sh-t">HEIST PASS</h2>
+        <div id="subSub" class="sh-s"></div>
+        <div class="fan">
+          <div class="c l"><img src="assets/ch1/story/v01-poster.jpg" alt="" loading="lazy"></div>
+          <div class="c r"><img src="assets/ch2/story/ch2-v01-poster.jpg" alt="" loading="lazy"></div>
+          <div class="c m"><img src="assets/ch1/story/v03-poster.jpg" alt="" loading="lazy"><i class="pl"></i></div>
+          <span id="subNew" class="bell"></span>
+        </div>
+        <div class="perk"><span class="ic v"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4l14 8-14 8z"/></svg></span><div><b id="subP1"></b><small id="subP1s"></small></div><span class="ok">✓</span></div>
+        <div class="perk"><span class="ic h"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 21h6v-1.6H9zm3-19a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2z"/></svg><span class="hcnt inf"><svg viewBox="0 0 36 18" aria-hidden="true"><use href="#i-inf"/></svg></span></span><div><b id="subP2"></b><small id="subP2s"></small></div><span class="ok">✓</span></div>
+        <div class="perk"><span class="ic a"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7.5 15l2-6 2 6M8.2 13h2.6M14 9v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 21L21 3" stroke="#ff4f9a" stroke-width="2.6" stroke-linecap="round"/></svg></span><div><b id="subP3"></b><small id="subP3s"></small></div><span class="ok">✓</span></div>
+        <p id="subFine" class="fine only-free"></p>
+      </div>
+      <div class="buy">
+        <div class="only-free">
+          <div class="price"><span id="subPrice"></span><small id="subPer"></small></div>
+          <button id="subCta" class="cta" type="button"></button>
+          <div id="subSand" class="sand"></div>
+        </div>
+        <div class="only-paid">
+          <div id="subDone" class="done"></div>
+          <div id="subUntil" class="until"></div>
+          <button id="subManage" class="manage" type="button"></button>
+        </div>
+        <div class="foot"><a id="subTerms" href="terms.html" target="_blank" rel="noopener"></a><a id="subPrivacy" href="privacy.html" target="_blank" rel="noopener"></a></div>
+      </div>
+      <div id="subToast" class="subtoast"></div>
     </div>
   </section>
 
@@ -196,18 +237,19 @@
     <button id="btnCloseViewer" class="close" aria-label="Close">×</button>
   </section>
 
-  <script src="src/i18n.js?v=12041714"></script>
-  <script src="src/haptics.js?v=12041714"></script>
-  <script src="src/core.js?v=12041714"></script>
-  <script src="src/layout.js?v=12041714"></script>
-  <script src="src/levels.js?v=12041714"></script>
-  <script src="src/chapters.js?v=12041714"></script>
-  <script src="src/audio.js?v=12041714"></script>
-  <script src="src/heist-audio.js?v=12041714"></script>
-  <script src="src/bg.js?v=12041714"></script>
+  <script src="src/i18n.js?v=12042225"></script>
+  <script src="src/haptics.js?v=12042225"></script>
+  <script src="src/core.js?v=12042225"></script>
+  <script src="src/layout.js?v=12042225"></script>
+  <script src="src/levels.js?v=12042225"></script>
+  <script src="src/chapters.js?v=12042225"></script>
+  <script src="src/audio.js?v=12042225"></script>
+  <script src="src/heist-audio.js?v=12042225"></script>
+  <script src="src/bg.js?v=12042225"></script>
   <!-- 11-30 用户：第三个链接只保留第 1-40 关；12-03 放开到第 1-60 关（第 1-3 章），其余隐藏。去掉 data-max-level 就恢复 100 关 -->
   <script>(function () { var m = +document.documentElement.dataset.maxLevel || 0; if (!m) return;
     RRLevels.length = Math.min(RRLevels.length, m); RRChapters.list.length = Math.ceil(RRLevels.length / RRChapters.PER_CHAPTER); })();</script>
-  <script src="src/main.js?v=12041714"></script>
+  <script src="src/store.js?v=12042225"></script>
+  <script src="src/main.js?v=12042225"></script>
 </body>
 </html>

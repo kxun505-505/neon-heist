@@ -1087,3 +1087,109 @@ html.guide-nohint #btnHint { opacity: 0.3; pointer-events: none; }
 @keyframes sendIn { from { opacity: 0; transform: translate(-50%, -40%) scale(0.92); } to { opacity: 1; transform: translate(-50%, -50%); } }
 @keyframes sendNudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(7px); } }
 @media (prefers-reduced-motion: reduce) { .story.ending .send, .story.end-next .snext { animation: none; } }
+
+/* ---------- 12-04 引导道具数字 + HEIST PASS 订阅页（效果页 tools/mockup/hint-sub.html）---------- */
+/* 金币条：整条可点，右端一个圆形「+」。比原来宽 16px，关卡名条自动窄一点 */
+.look-e #scoreBox { width: 128px; padding: 0 6px 0 30px; cursor: pointer; gap: 4px; }
+.look-e #scoreBox .plus { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--sun1); border: 2.5px solid var(--ink); box-shadow: 0 2px 0 var(--ink);
+  display: grid; place-items: center; transform: skewX(6deg); }
+.look-e #scoreBox.subbed .plus { display: none; }
+.look-e #scoreBox .plus svg { width: 11px; height: 11px; display: block; }
+.look-e #score { flex: 1; text-align: center; }
+.look-e #scoreBox:active { transform: translateY(3px) skewX(-6deg); box-shadow: 0 1px 0 var(--ink); }
+/* 手电筒右上角的数字：没有数字 = 用完；订阅中 = 金色 ∞ */
+.look-e #tools button#btnHint { overflow: visible; }
+.hcnt { position: absolute; right: -10px; top: -11px; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 12px; display: grid; place-items: center; box-sizing: border-box;
+  font: 400 15px/1 Anton, Impact, sans-serif; letter-spacing: 0; color: #fff4e0; background: #ff4f9a; border: 2.5px solid #1a0b2e; box-shadow: 0 2px 0 #1a0b2e; pointer-events: none; }
+.hcnt[hidden] { display: none; }
+.hcnt.inf { min-width: 30px; background: #ffc93c; color: #1a0b2e; }
+.hcnt svg { width: 18px; height: 9px; display: block; }
+.look-e #tools button .hcnt { display: grid; font-size: 15px; }
+.look-e #tools button .hcnt[hidden] { display: none; }
+.hcnt.pop { animation: cntPop .35s cubic-bezier(.2,1.7,.4,1); }
+@keyframes cntPop { 40% { transform: scale(1.5); } }
+/* 用完了：从上面弹一条，带订阅键 */
+.hintout { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 74px); z-index: 6; transform: translate(-50%, -6px); width: max-content; max-width: min(330px, 86vw); padding: 10px 14px 12px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  background: #1a0b2e; color: #fff4e0; border: 3px solid #fff4e0; border-radius: 10px; box-shadow: 0 4px 0 rgba(26,11,46,0.9); font-weight: 800; font-size: 14px; line-height: 1.35; }
+.hintout.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.hintout button { padding: 6px 14px; font: 400 16px/1 Anton, Impact, sans-serif; letter-spacing: 1px; color: #1a0b2e; background: linear-gradient(180deg, #ffc93c, #ff8a4c); border: 2.5px solid #fff4e0; border-radius: 8px; }
+.hintout button:active { transform: translateY(2px); }
+/* 订阅页：从底部升起的奶白纸张 */
+.overlay.hpass { z-index: 9; align-items: flex-end; justify-content: center; background: rgba(10,3,30,.62); }
+.hpass .sheet { position: relative; width: min(100%, 520px); height: calc(100% - 46px - env(safe-area-inset-top, 0px)); display: flex; flex-direction: column; box-sizing: border-box;
+  padding: 14px 18px max(16px, env(safe-area-inset-bottom)); background: #fff4e0; color: #1a0b2e; border: 3px solid #1a0b2e; border-bottom: 0; border-radius: 24px 24px 0 0;
+  transform: translateY(40px); transition: transform .28s cubic-bezier(.2,1,.3,1); overflow: hidden; font-family: -apple-system, "PingFang SC", system-ui, sans-serif; letter-spacing: 0; text-shadow: none; text-transform: none; font-style: normal; }
+.overlay.hpass.show .sheet { transform: none; }
+.hpass .sh-top { flex: none; display: flex; align-items: center; justify-content: space-between; }
+.hpass .rs { background: none; color: rgba(26,11,46,.65); font-weight: 800; font-size: 13px; text-decoration: underline; padding: 4px 0; }
+.hpass .x { width: 36px; height: 36px; border-radius: 10px; border: 2.5px solid #1a0b2e; background: #ff4f9a; color: #fff; font: 900 18px/1 sans-serif; box-shadow: 0 3px 0 #1a0b2e; display: grid; place-items: center; padding: 0; }
+.hpass .x:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a0b2e; }
+.hpass .sh-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 2px 6px; }
+.hpass .sh-t { margin: 4px 0 0; text-align: center; font: 400 clamp(34px, 11vw, 48px)/1 Anton, Impact, sans-serif; letter-spacing: 2px; text-shadow: 3px 3px 0 #ff4f9a; }
+.hpass .sh-s { text-align: center; font-weight: 800; font-size: 14px; color: rgba(26,11,46,.7); margin-top: 6px; }
+.hpass .fan { position: relative; height: clamp(120px, 21vh, 190px); margin: 12px 0 8px; }
+.hpass .fan .c { position: absolute; top: 10px; height: 82%; aspect-ratio: 116 / 184; border: 3px solid #1a0b2e; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 0 #1a0b2e; background: #2a0f4a; }
+.hpass .fan .c img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hpass .fan .c.l { left: calc(50% - 150px); transform: rotate(-9deg); }
+.hpass .fan .c.r { left: calc(50% + 34px); transform: rotate(9deg); }
+.hpass .fan .c.m { left: calc(50% - 58px); top: 0; z-index: 2; height: 94%; }
+.hpass .fan .pl { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: rgba(255,244,224,.92); border: 2.5px solid #1a0b2e; }
+.hpass .fan .pl::after { content: ''; position: absolute; left: 12px; top: 8px; border-left: 12px solid #1a0b2e; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.hpass .fan .bell { position: absolute; z-index: 3; right: calc(50% - 168px); top: -4px; padding: 4px 9px 5px; font: 400 12px/1 Anton, Impact, sans-serif; letter-spacing: 1px; color: #fff4e0; background: #ff4f9a; border: 2.5px solid #1a0b2e; border-radius: 6px; box-shadow: 0 3px 0 #1a0b2e; transform: rotate(5deg); white-space: nowrap; }
+.hpass .perk { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px 12px; background: #fff; border: 3px solid #1a0b2e; border-radius: 14px; box-shadow: 0 4px 0 #1a0b2e; }
+.hpass .perk .ic { position: relative; flex: none; width: 44px; height: 44px; border-radius: 12px; border: 3px solid #1a0b2e; display: grid; place-items: center; color: #1a0b2e; }
+.hpass .perk .ic > svg { width: 24px; height: 24px; display: block; }
+.hpass .perk .ic.v { background: #ff4f9a; color: #fff4e0; }
+.hpass .perk .ic.h { background: linear-gradient(180deg, #ffc93c 0 55%, #ff8a4c 55% 100%); }
+.hpass .perk .ic.a { background: #2dd4bf; }
+.hpass .perk .ic .hcnt { right: -11px; top: -11px; min-width: 30px; height: 22px; }
+.hpass .perk .ic .hcnt svg { width: 18px; height: 9px; }
+.hpass .perk b { display: block; font-size: 15.5px; line-height: 1.2; }
+.hpass .perk small { display: block; margin-top: 2px; font-weight: 700; font-size: 12.5px; color: rgba(26,11,46,.65); }
+.hpass .perk .ok { margin-left: auto; flex: none; width: 26px; height: 26px; border-radius: 50%; background: #2fbf71; border: 2.5px solid #1a0b2e; color: #fff; display: none; place-items: center; font: 900 14px/1 sans-serif; }
+.hpass.paid .perk .ok { display: grid; }
+.hpass .buy { flex: none; padding-top: 8px; text-align: center; }
+.hpass .price { font: 400 38px/1 Anton, Impact, sans-serif; letter-spacing: 1px; }
+.hpass .price small { margin-left: 6px; font: 800 14px/1 -apple-system, "PingFang SC", sans-serif; letter-spacing: 0; color: rgba(26,11,46,.65); }
+.hpass .cta { display: block; width: 100%; margin-top: 8px; padding: 13px 0; font: 400 24px/1 Anton, Impact, sans-serif; letter-spacing: 1.5px; color: #1a0b2e; background: linear-gradient(180deg, #ffc93c, #ff8a4c); border: 3px solid #1a0b2e; border-radius: 16px; box-shadow: 0 5px 0 #1a0b2e; }
+.hpass .cta:active { transform: translateY(4px); box-shadow: 0 1px 0 #1a0b2e; }
+.hpass .cta:disabled { opacity: .7; }
+.hpass .sand { margin-top: 6px; font-size: 11.5px; font-weight: 800; color: #ff4f9a; }
+.hpass .fine { margin: 10px 0 0; text-align: center; font-size: 10.5px; line-height: 1.35; font-weight: 600; color: rgba(26,11,46,.55); }
+.hpass .done { padding: 12px 0; font: 400 22px/1 Anton, Impact, sans-serif; letter-spacing: 1.5px; color: #fff; background: #2fbf71; border: 3px solid #1a0b2e; border-radius: 16px; box-shadow: 0 5px 0 #1a0b2e; text-shadow: 0 2px 0 #1a0b2e; }
+.hpass .done::before { content: '✓ '; }
+.hpass .until { margin-top: 8px; font-size: 13px; font-weight: 800; color: rgba(26,11,46,.7); }
+.hpass .manage { margin-top: 6px; padding: 6px 0; background: none; font-weight: 800; font-size: 13px; color: rgba(26,11,46,.65); text-decoration: underline; }
+.hpass .foot { display: flex; justify-content: center; gap: 18px; margin-top: 8px; font-size: 12px; font-weight: 700; }
+.hpass .foot a { color: rgba(26,11,46,.6); text-decoration: underline; }
+.hpass .only-paid { display: none; }
+.hpass .sh-body .only-free { display: block; }
+.hpass.paid .sh-body .only-free { display: none; }
+.hpass.paid .only-free { display: none; }
+.hpass.paid .only-paid { display: block; }
+.hpass .subtoast { position: absolute; left: 50%; bottom: 200px; transform: translate(-50%, -6px); max-width: 300px; padding: 9px 14px; background: #1a0b2e; color: #fff4e0; border: 3px solid #fff4e0; border-radius: 10px;
+  font-weight: 800; font-size: 14px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 3; }
+.hpass .subtoast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-height: 700px) {
+  .hpass .fan { display: none; } .hpass .sh-s { margin-bottom: 4px; }
+  .hpass .perk { margin-top: 8px; padding: 7px 10px; } .hpass .perk .ic { width: 38px; height: 38px; } .hpass .perk b { font-size: 14.5px; } .hpass .perk small { font-size: 12px; }
+  .hpass .price { font-size: 32px; } .hpass .cta { padding: 10px 0; font-size: 21px; } .hpass .fine { font-size: 10px; }
+}
+/* 过关弹窗：过完一章送 1 个引导道具 */
+.wgift { display: none; align-items: center; gap: 10px; margin: 0 0 12px; padding: 8px 10px; background: #fff4e0; color: #1a0b2e; border: 3px solid #1a0b2e; border-radius: 12px; box-shadow: 0 3px 0 #1a0b2e; text-align: left; }
+.wgift.show { display: flex; }
+.wgift .gi { flex: none; width: 40px; height: 40px; border-radius: 12px; border: 3px solid #1a0b2e; background: linear-gradient(180deg, #ffc93c 0 55%, #ff8a4c 55% 100%); display: grid; place-items: center; box-shadow: 0 3px 0 #1a0b2e; }
+.wgift .gi svg { width: 22px; height: 22px; }
+.wgift b { flex: 1; font-size: 14px; line-height: 1.25; }
+.wgift small { display: block; font-size: 12px; font-weight: 700; color: rgba(26,11,46,.6); }
+.wgift em { font: 400 24px/1 Anton, Impact, sans-serif; font-style: normal; color: #ff4f9a; text-shadow: 1.5px 1.5px 0 #1a0b2e; animation: giftIn .7s cubic-bezier(.2,1.7,.4,1) both; }
+@keyframes giftIn { from { transform: scale(.3) rotate(-12deg); opacity: 0; } }
+/* 视频条里锁着的那段：购买键旁边多一个订阅键 */
+.rllock { flex-wrap: wrap; }
+.rllock p { flex: 1 1 100%; }
+.rllock .rlbuy { flex: 1 1 auto; }
+.rlsub { flex: none; padding: 8px 10px; font: 400 15px/1 Anton, Impact, sans-serif; letter-spacing: 1px; color: #fff4e0; background: #ff4f9a; border: 2.5px solid #1a0b2e; border-radius: 10px; box-shadow: 0 3px 0 #1a0b2e; }
+.rlsub:active { transform: translateY(2px); box-shadow: 0 1px 0 #1a0b2e; }
+.rlcash[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .hcnt.pop, .wgift em, .hintout, .hpass .sheet, .hpass .subtoast { animation: none; transition: none; } }

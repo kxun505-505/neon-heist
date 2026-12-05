@@ -107,6 +107,10 @@
   const sumOf = (o) => Object.values(o).reduce((a, b) => a + (+b || 0), 0);
   const wallet = () => sumOf(progress) - sumOf(bought);
   const videoPrice = (n) => 3 * payout(n);
+  // 12-04 引导道具 + HEIST PASS 订阅（数据在 src/store.js，规则见 docs/subscription.md）。
+  // 第一次启动：新玩家 3 个；老玩家 3 个 + 已通关的每章 1 个
+  const Store = RRStore;
+  Store.hints.init(CH.list.map((c, ci) => ci).filter(chapterDone));
 
   // ---------- 关卡状态 ----------
   let levelIndex = 0, G = null, S = null, bounds = null;
@@ -147,7 +151,7 @@
     const urls = [];
     for (let n = 0; n < LEVELS.length; n++) {
       const st = storyOf(n), ch = chapterOf(n);
-      if (!st || !storyUnlocked(n)) continue;
+      if (!st || !ownUnlocked(n)) continue; // 订阅解锁的视频不预存（太大），看的时候在线放
       if (st.pages) st.pages.forEach((pg) => urls.push(pg.img)); else urls.push(st.video, st.poster);
       if (ch.thumbs && ch.thumbs[n]) urls.push(ch.thumbs[n][0]);
     }
@@ -574,6 +578,10 @@
     if (isNew) markNew(ci, rw.kind, rw.i);
     // 这一关打完正好凑齐本章 20 关 → 解锁下一章的背景
     const newBg = firstClear && ci + 1 < CH.list.length && chapterDone(ci);
+    // 12-04 过完一章送 1 个引导道具（同一章只送一次；订阅中也照样累计，到期后还能用）
+    const gift = firstClear && chapterDone(ci) ? Store.hints.grant(ci) : 0;
+    $('winGift').classList.toggle('show', !!gift);
+    if (gift) { $('winGiftT').textContent = t('giftTitle'); $('winGiftS').textContent = t('giftSub'); }
     // 过关：没用提示、没碰壁算“干净利落”，说夸奖的台词；表情都是 wink
     const cleanRun = !hintUsed && blockedTotal === 0;
     const guideExtra = Guide.onWin(levelIndex); // 引导关：台词由 Guide 说，结算弹窗往后推
@@ -619,6 +627,7 @@
       syncWinNext();
       HAP.fire('win');
       $('win').classList.add('show');
+      Subs.syncBadge(!!gift);
       // 标题必须一行：放不下就缩字（最小 18px）
       const wt = $('winTitle'); wt.style.fontSize = '';
       for (let fs = 28; fs > 18 && wt.scrollWidth > wt.clientWidth; fs -= 1) wt.style.fontSize = fs - 1 + 'px';
@@ -643,10 +652,17 @@
   // ---------- 提示：求解器算出下一步，用手指动画演示 ----------
   function showHint(auto) {
     if (won || !G) return;
+    // 12-04 引导道具：只有玩家手动点手电筒才扣 1 个（自动提示、新手引导里的提示不扣；同一个提示还亮着时再点不重复扣）。
+    // 订阅中不扣。一个都没有 → 弹「用完了」条，带订阅键
+    const charge = !auto && !Guide.any() && !(hint && !hint.auto);
+    if (charge && !Store.hints.canUse()) { Subs.outOfHints(); return; }
     const m = C.hintMove(G, S, C.hintBudget(G));
-    if (!m) { showTip(t('tipDead')); return; }
+    if (!m) { showTip(t('tipDead')); return; } // 没解（死局）不扣
     hint = { i: m.ring, delta: m.delta, t0: performance.now(), auto: !!auto };
-    if (!auto) { hintUsed = true; showTip(t('tipHint'), 2600); Girl.react('hint'); }
+    if (!auto) {
+      hintUsed = true; showTip(t('tipHint'), 2600); Girl.react('hint');
+      if (charge && Store.hints.use() === 'spent') Subs.syncBadge(true);
+    }
   }
 
   // ---------- 按钮 ----------
@@ -750,7 +766,9 @@
     if (!st) return [];
     return st.pages ? st.pages.map((page) => ({ n, page })) : [{ n, video: st.video, poster: st.poster }];
   }
-  const storyUnlocked = (n) => UNLOCK_ALL || cleared(n) || bought[n] != null; // 买下的视频也算解锁
+  // 自己赚来的解锁：通关、或花钱买下。订阅只多解锁「视频」，到期后回到这个规则
+  const ownUnlocked = (n) => UNLOCK_ALL || cleared(n) || bought[n] != null;
+  const storyUnlocked = (n) => ownUnlocked(n) || (Store.sub.active() && (() => { const s = storyOf(n); return !!(s && !s.pages); })());
   const Story = (() => {
     const box = $('story'), img = $('storyImg'), vid = $('storyVid'), zones = { top: box.querySelector('.sz-top'), c: box.querySelector('.sz-c'), bot: box.querySelector('.sz-bot') };
     let q = [], k = 0, done = null, shown = 0, total = 0, timers = [], waiting = false, readyAt = 0;
@@ -1118,7 +1136,7 @@
     const box = $('reel');
     let ci = 0;
     const has = (n) => !!storyOf(n);
-    const unseen = (n) => has(n) && storyUnlocked(n) && !storySeen[n];
+    const unseen = (n) => has(n) && ownUnlocked(n) && !storySeen[n]; // 订阅解锁的不算「新」，不然每关都弹手指引导
     function countNew() { let k = 0; for (let n = 0; n < LEVELS.length; n++) if (unseen(n)) k++; return k; }
     // 12-03 用户：NEW 角标不再显示，改成每关第 10 秒的手指点击引导（tapGuide）
     function badge() {
@@ -1151,7 +1169,8 @@
       box.classList.remove('show'); lastN = n; redeemN = null;
       Story.play(storyItems(n), () => {
         badge(); open(ci, true, redeemN != null ? redeemN : lastN);
-        if (redeemN != null) { const c = $('rlStrip').querySelector('.rlvc[data-n="' + redeemN + '"]'); if (c) askLock(redeemN, c); }
+        // 12-04 用户：不做兑换码，「请订阅」直接进订阅页（关掉后回到视频条）
+        if (redeemN != null) { redeemN = null; Subs.open(); }
       }, endFor(n));
     }
     let lockN = null;
@@ -1183,6 +1202,7 @@
       $('rlName').textContent = 'STORY REELS';
       $('rlLine').textContent = nm && line ? nm + (/^(zh|ja)$/.test(I18N.lang) ? '：' : ': ') + line : line;
       $('rlCash').textContent = money(wallet());
+      $('rlCash').hidden = Store.sub.active(); // 订阅后视频全开，不再显示钱包
       const st = $('rlStrip'); st.innerHTML = '';
       const card = (n, locked) => {
         const th = thumbOf(n), fresh = !locked && !storySeen[n], c = document.createElement('button');
@@ -1234,6 +1254,7 @@
       $('rlLockText').textContent = t('reelLock', { n: lockN + 1, m: money(price) });
       b.disabled = !ok; b.classList.toggle('no', !ok);
       b.textContent = ok ? t('reelBuy', { m: money(price) }) : t('reelNeed', { m: money(price - have) });
+      $('rlSub').textContent = t('subCta') + ' ›';
       box2.classList.add('on');
     }
     btn('rlBuy', () => {
@@ -1252,6 +1273,7 @@
       if (el) { el.classList.add('bought'); }
       setTimeout(() => { if (box.classList.contains('show')) playVid(n); }, 700); // 买下后直接播
     });
+    btn('rlSub', () => Subs.open());
     $('girlHit').addEventListener('click', () => { if (!drag) open(); });
     btn('btnCloseReel', close);
     box.addEventListener('click', (e) => { if (e.target.id === 'reel') close(); });
@@ -1263,8 +1285,81 @@
       try { localStorage.setItem('neonheist-reel-tip', '1'); } catch (e) { /* 隐私模式 */ }
       setTimeout(() => { if (!won && !document.querySelector('.overlay.show')) Girl.say(Girl.line('reelTip')); }, 1600);
     }
-    return { open, close, badge, tip, countNew };
+    // 订阅状态变了：视频条还开着就按新状态重画（锁、钱包、「下一集」都跟着变）
+    function refresh() { if (box.classList.contains('show')) { const c = $('rlStrip').querySelector('.rlvc.c'); render(c ? +c.dataset.n : undefined); } }
+    return { open, close, badge, tip, countNew, refresh };
   })();
+
+  /*
+   * 12-04 引导道具数字（手电筒右上角）+ HEIST PASS 订阅页。规则见 docs/subscription.md：
+   * 月订阅 $9.99：无限提示、解锁全部剧情视频、免广告。订阅结束后提示恢复正常次数，订阅期间赚到的道具照常累计。
+   * 没接苹果内购（window.NeonIAP）时，「订阅」是测试购买，不扣钱。
+   */
+  const Subs = (() => {
+    const box = $('sub'), cnt = $('hintCnt'), out = $('hintOut');
+    let busy = false, outTimer = 0, toastTimer = 0;
+    const INF = '<svg viewBox="0 0 36 18" aria-hidden="true"><use href="#i-inf"/></svg>';
+    // 手电筒数字：有数字 = 剩几个；没有数字 = 用完；订阅中 = ∞
+    function syncBadge(pop) {
+      const inf = Store.sub.active(), n = Store.hints.left(), show = inf || n > 0;
+      cnt.hidden = !show; cnt.classList.toggle('inf', inf);
+      $('scoreBox').classList.toggle('subbed', inf); // 12-04 用户：订阅后不保留金币条上的「+」
+      if (inf) cnt.innerHTML = INF; else cnt.textContent = String(n);
+      if (pop && show) { cnt.classList.remove('pop'); void cnt.offsetWidth; cnt.classList.add('pop'); }
+    }
+    const fmt = (ms) => { try { return new Date(ms).toLocaleDateString(I18N.lang, { year: 'numeric', month: 'short', day: 'numeric' }); } catch (e) { return new Date(ms).toDateString(); } };
+    function syncText() {
+      const on = Store.sub.active(), P = Store.price();
+      box.classList.toggle('paid', on);
+      const set = (id, k, v) => { $(id).textContent = t(k, v); };
+      set('subSub', on ? 'subSubOn' : 'subSub'); set('subNew', 'subNew'); set('subRestore', 'subRestore');
+      set('subP1', 'subP1'); set('subP1s', 'subP1s'); set('subP2', 'subP2'); set('subP2s', 'subP2s'); set('subP3', 'subP3'); set('subP3s', 'subP3s');
+      $('subPrice').textContent = P; set('subPer', 'subPer'); set('subFine', 'subFine', { p: P });
+      if (!busy) set('subCta', 'subCta');
+      $('subCta').disabled = busy;
+      set('subDone', 'subActive'); $('subUntil').textContent = on ? t('subUntil', { d: fmt(Store.sub.exp()) }) : ''; set('subManage', 'subManage');
+      set('subTerms', 'subTerms'); set('subPrivacy', 'subPrivacy');
+      $('subTerms').href = 'terms.html?lang=' + I18N.lang; $('subPrivacy').href = 'privacy.html?lang=' + I18N.lang;
+      const sd = $('subSand'); sd.textContent = Store.sandbox() ? t('subSand') : ''; sd.hidden = !Store.sandbox();
+    }
+    function toast(s) {
+      const el = $('subToast'); el.textContent = s; el.classList.add('on');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+    }
+    function open() { syncText(); box.classList.add('show'); Store.sub.refresh(); }
+    function close() { box.classList.remove('show'); }
+    // 点用完的手电筒：弹一条「用完了」，带订阅键
+    function outOfHints() {
+      $('hintOutText').textContent = t('hintOut'); $('hintOutGo').textContent = t('hintOutBtn');
+      out.classList.add('on'); clearTimeout(outTimer); outTimer = setTimeout(() => out.classList.remove('on'), 4200);
+      HAP.fire('blocked');
+    }
+    btn('scoreBox', open);
+    btn('hintOutGo', () => { out.classList.remove('on'); open(); });
+    btn('subClose', close);
+    box.addEventListener('click', (e) => { if (e.target === box) close(); });
+    btn('subCta', async () => {
+      if (busy) return;
+      busy = true; $('subCta').textContent = t('subBusy'); $('subCta').disabled = true;
+      try { await Store.sub.purchase(); toast(t('subWelcome')); HAP.fire('win'); if (HEIST) HA.vault(); }
+      catch (e) { if (!/cancel/i.test(String((e && (e.message || e.code)) || e))) toast(t('subFail')); }
+      busy = false; syncText();
+    });
+    btn('subRestore', async () => {
+      if (busy) return;
+      busy = true;
+      try { toast(t((await Store.sub.restore()) ? 'subRestoreOk' : 'subRestoreNone')); } catch (e) { toast(t('subFail')); }
+      busy = false; syncText();
+    });
+    btn('subManage', () => { window.open('https://apps.apple.com/account/subscriptions', '_blank', 'noopener'); });
+    // 订阅状态或道具数变了：数字、订阅页、视频条一起刷新；订阅到期提醒一次
+    Store.on((what) => {
+      syncBadge(false); syncText(); Reel.refresh();
+      if (what === 'expired') showTip(t('subEnded'), 4200, true);
+    });
+    return { open, close, syncBadge, outOfHints };
+  })();
+  Subs.syncBadge(false);
 
   // 主页顶部的相册条：这一章的 16 张照片 + 4 段视频，按关卡顺序；滑到最新解锁的那张，下一张模糊预览
   function renderStrip(ci) {

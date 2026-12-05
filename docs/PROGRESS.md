@@ -59,7 +59,7 @@ grep -o "/Users/zhanghanchao/.codex/generated_images/[^ ]*\.png" log.txt   # 出
 | 选关（点左上关卡条） | **v3 沙滩排球图已接进游戏**（12-03）：低机位、右下斜看，6 个人按远近叠放，第 4 章女主留了空位 | `docs/beach-select-gpt.md` |
 | 新手引导（1-3 关） | 12-04 上线第三个链接：Kira 示范、点不动和提示键、只做一次。存档键 `neonheist-guide`；老玩家、`?level=`、`?noguide`、iframe 里不触发 | DEVLOG 12-04 |
 | 点右下女生（剧情视频条） | 12-04 上线第三个链接：照效果页 `tools/mockup/win-reel.html` 右图，只放视频、左右滑；最右一段黑白锁着，点了提示「通关第 N 关，或花 $X 买下」。钱包 = 首通进账总和 − 买视频花的，价格 = 那一关进账 × 3 | `docs/reel-unlock.md` |
-| 引导道具 + 订阅页 | 12-04 只出了效果页 `tools/mockup/hint-sub.html`，未开发。等用户确认价格档位、买断还是订阅、原生壳、推送、道具扣法等 | DEVLOG 12-04「引导道具 + 订阅页」 |
+| 引导道具 + HEIST PASS 订阅 | 12-04 上线第三个链接（网页版）：月订阅 $9.99，无限提示 + 全部剧情视频 + 免广告；手电筒数字、金币条「+」、订阅页、过章 +1。没接苹果内购，现在是测试购买。条款 `terms.html`、隐私 `privacy.html`。暂缓：原生壳、推送 | `docs/subscription.md`，DEVLOG 12-04 |
 | 剧情 | **第 3 章 41-60 集分镜已写好**（`docs/ch3-storyboard-41-60.md`，40 页 + 4 段视频，等用户确认后做 GPT 交付包）；第 1 章 1-20 集、第 2 章 21-40 集在游戏里；点右下角色打开剧情回放；断网缓存 | `docs/ch1-storyboard-06-60.md`、`docs/ch2-gpt-delivery-21-40.md`、`docs/story-reel-gpt.md` |
 | 美术规范 | GTA 加载画面式漫画风（墨线、硬边赛璐珞、网点） | `docs/art-bible.md` |
 
